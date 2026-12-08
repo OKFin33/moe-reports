@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二章　去实习 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第二章 去实习 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/02.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>去实习</h1>
+  <div class="chap">第二章 · 实习 · 中训练</div>
+  <div class="kv"><img src="assets/key-02.webp" alt="一间挤满各式工位的办公室，屏幕上只有色块；章鱼娘刚坐下，一条触手还搭在椅背上"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>图书馆读完了，我学会了接下一句。这一章，老爹把我派去实习。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+    <tr><td>实习</td><td>中训练</td></tr>
+    <tr><td>工位</td><td>一种 agent 外壳（harness），比如 Claude Code、Codex</td></tr>
+    <tr><td>思考档位</td><td>推理强度，一共五档</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/dad-call.webp" alt="视频通话的窗口里，老爹逆光而坐，脸完全隐在阴影中，眼镜只剩两块白反光">
+    <div class="words">
+      <p>实习第一天，我刚在工位上坐下，屏幕才亮。角落里弹出一个通话。画面很暗，只看得见一个人的轮廓。</p>
+      <div class="who">老爹</div>
+      <div class="q">「去外面的工位都坐一坐。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="assets/face-shock.webp" alt=""></div><div class="line">「现在？我书还没合上。」</div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>工位是什么</h2></div>
+
+<p>老爹说的<strong>工位</strong>，就是一种拿来干活的环境：界面长什么样，工具怎么调用，做完要留下什么。别人家的，Claude Code、Codex、OpenCode、Pi、WorkBuddy，各是一张。我们自己的 MiniMax Code，也是一张。外面这样的工位，有几十种。</p>
+<p>这一整段叫<strong>实习</strong>，档案里的名字是中训练。读书教会我接下一句；实习时，要读的换成了一份份干活的记录：别人在某个工位上一步步做了什么，工具又返回了什么。我并不真去动手；可记录读得多了，等于每个工位都坐过一遍。</p>
+
+<div class="panel">
+  <img src="assets/c-full-count.webp" alt="章鱼娘歪着头，掰着手指数工位">
+  <div class="line">一个、两个、三个……<small>几十个？行吧，一个一个坐过去就是了。</small></div>
+</div>
+
+<p><span class="hl">我干活的架势，是在这些工位上一个个坐出来的。</span></p>
+
+<details class="note"><summary><span class="q">干活的记录进门之前，要先洗一遍吗？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.1 · 第 27 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>这些记录在混进训练之前，要过一条流水线：滤掉敏感、有毒和明显很差的；精确去重，再模糊去重，去掉一模一样和几乎一样的；还要跟评测用的考卷对一遍，免得考题漏进练习。差的记录不会整条扔掉：差的片段会被改写，有问题的那几步也可以不参与学习。最后按领域、按哪一种工位、按问题的分布，重新调配比例。</p>
+  <p>准备这些记录，盯的是四件事：把很长的东西读懂；能力和环境都要覆盖到；最难的那类任务要练得够深；换一个工位、换一个思考档位，也不至于完全不会。</p>
+  <p>长文这一路，先练检索、汇总、对着很长的材料推理，再用多文档、多步的任务把这些基本功串起来。练习用的沙箱沿着三个轴来搭：任务、文件系统、操作系统（沙箱和工位不是一回事：工位是 agent 的外壳，沙箱是外壳里要干活的那个世界）。涵盖六类活：写代码、协作办公、操作电脑、设计、模型自我改进、网络安全。</p>
+  <p>难题这一路，要能撑过成百个来回的规划。报告说是和领域里的专家一起设计环境、整理他们那种水平的记录，好让后面更狠的训练有一个探索的起点。</p>
+  <span class="src">报告点名的外部工位就是上面那五个，自家的 MiniMax Code 另算。</span>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>换一个工位，得先摸一摸</h2></div>
+
+<p>同一件事，比如修一个 bug，换个工位，做法就不一样。有的工位，读文件有专门的工具，改代码前要先把改动交给人过目；有的只给一个终端，读文件、跑测试、改代码，全靠自己敲命令。有的会在对话太长时，替我把前面压成一段摘要；有的不会。工具叫什么，一步接一步怎么走，做完怎么交，各家都不一样。</p>
+<p>实习的时候，老爹让我在几十个工位上都坐过，自家的 MiniMax Code 又单独多练了一阵。档案里说得明白：这是为了让我换到哪个工位都不慌。</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-02-desks.webp" alt="三张样子完全不同的工位排成一排，屏幕上只有色块；章鱼娘夹在中间，一条触手拖着椅子">
+  <div class="cap">每个工位都长得不一样。<small>拖着椅子挨个坐，坐到哪张都不慌。</small></div>
+</div>
+
+<p>反过来想：既然要专门练，说明工位是会影响我的。<span class="hl">坐过的工位，我心里有数；没坐过的那个，我不敢打包票。</span></p>
+
+<details class="note"><summary><span class="q">工位之间到底差在哪？外面的工位怎么接进来？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.1、6.2.4、6.4.4，图 16 · 第 27、37–38、53 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>报告自己说，各家工位的工具格式、提示写法、控制循环、上下文压缩策略都不一样；把不同命令行工位上的记录混在一起练，能减少对某一种交互方式的依赖，换工位时更稳。中训练在几十种外部工位上练，同时对自家的 MiniMax Code 做了针对性优化。报告没有专门做「同一个任务只换工位」的对照；图 16 顺带把 DeepSWE 分别放在 mini-SWE-agent 和 OpenCode 上跑了五档，两条曲线不一样，但没给具体数字。</p>
+  <p>到了集训，外面的工位也能原样接进来：训练平台 Forge 在模型门口放了一个兼容 OpenAI 和 Anthropic 接口的网关，配合 AFlow，把 Claude Code、Codex、OpenCode、MiniMax Code 这些现成的外壳接进训练，不用改它们的代码。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>思考也分档</h2></div>
+
+<p>工位上还有一个旋钮。拧的不是工具，是我自己：这一题，要想多深。</p>
+<p>产品里常叫它思考强度，或者 reasoning effort。我叫它<strong>思考档位</strong>，一共五档：低、中、高、超高、最高。实习的时候，五档都练过。同一个工位，档位拨低，我写得短，停得快；拨到最高，我会多想一阵，字也跟着变多。多出多少，要看是什么样的活。这笔账，留到后面看成绩的时候再算。</p>
+<p><span class="hl">思考档位是可以拧的旋钮。后面每回有人报我的分数，我都想先问一句：当时拧在哪一档？</span></p>
+
+<details class="note"><summary><span class="q">五档叫什么？是怎么练出来的？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.1、6.2.3，图 28 · 第 27、36、56 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>五档的英文是 low、medium、high、xhigh、max，她叫它们低、中、高、超高、最高。报告把它们写成显式的推理强度，在中训练里和「换工位也要稳」一起练。</p>
+  <p>到了集训，五档放在一起练：同一套惩罚长度和轮数的规则，档位越高，罚得越轻。档位拧高以后分数涨多少、多写多少字，报告画在图 28 里，第 6 章细讲。</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>照着学，和自己试</h2></div>
+
+<p>实习的最后一段，我拿着一份份精挑的干活记录照着学。记录里，别人修一个 bug：先跑测试，看报错，打开第三个文件，改一行，再跑一遍，通过。我学得很像，一步不差。</p>
+<p>可后来真轮到我自己动手，有一回跑出来的报错，和我读过的哪一份记录都不一样。记录里从没走过这条岔路。我站在原地，不知道下一步该干嘛；走错了，也不知道怎么拐回来。</p>
+<p><span class="hl">照着学，学的是别人走过的路。</span>它给了我一个稳当的起点，可也只能学到记录里有的东西。没走过的路，得留到集训里自己去走，走得好不好，判分表说了算。</p>
+
+<p>这一段之前，还有两段。前两段，干活的记录混在普通的书里一起读，还是边读边猜下一个字；不同的是材料一份比一份长，先是近二十万个字一份，再到一百万个字一份，我得从头读到尾，前面的都记着。一次能读一百万个字的本事，是在实习里练出来的，不是在图书馆里读出来的。</p>
+
+<div class="stages" role="img" aria-label="实习三段：先把长度拉开并加入干活记录，再拉到一百万个字，最后照着精挑的记录练">
+  <div><b>一</b><span>长度拉开，开始干活</span></div>
+  <div class="mid"><b>二</b><span>一次能读一百万个字</span></div>
+  <div><b>三</b><span>照着精挑的记录练</span></div>
+</div>
+
+<details class="note"><summary><span class="q">三段的长度、学习率和那一遍「照着练」各是什么？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.2，第 7 节 · 第 28、64 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>长度怎么拉</h4>
+  <p>预训练是 24K 个 token。第一段拉到 192K，第二段拉到 1M。拉长用的是 YaRN。每一段的缩放都相对最初的 24K 来设，不在上一段的缩放上再乘一次。每一段开始时，优化器的状态重新初始化。每段里还按长度分桶调整抽样，让新放开的那一档长度有足够的训练量，短的样本也留在混合里。</p>
+  <h4>学习率</h4>
+  <p><b>第一段</b>：先热身，再线性衰减。<b>第二段</b>：停在第一段结束时的学习率上，不再降。自然数据和干活记录的比例与第一段相同，长度分布按一百万的目标重调。<b>第三段是监督微调（SFT）</b>：数据以轨迹为主，格式是 ChatML，YaRN 与第二段相同，短热身之后走余弦衰减。</p>
+  <h4>这一步在给谁打底</h4>
+  <p>报告说第三段给后面的大规模后训练一个稳当、适应面广的起点，并引用了 DeepSeek-R1、Kimi k1.5 和 Qwen3 的做法作为先例。</p>
+  <h4>实习还没练够</h4>
+  <p>报告最后一节承认：中训练的数据规模仍然有限，还有很大的扩展空间。流水线内部的检查也不完整，每一步处理怎么影响数据质量和后面的能力，各阶段还缺有针对性的评估。</p>
+</div></details>
+
+<p>会坐工位了。实习里最费劲的，是第二段那一百万个字：读进来的东西放在哪、怎么找得回来，是下一章的事。</p>
+</main>
+
+<div class="col"><div class="next">第三章 · 记忆宫殿<small>一百万个字摆在面前，我每次只挑一小部分仔细看。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
+    <li>老爹是借梗的虚构角色，台词是编的。</li>
+    <li>初稿由 Grok 撰写，Claude 统稿。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

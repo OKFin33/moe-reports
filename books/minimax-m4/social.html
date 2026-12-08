@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>分享图 · 我是怎么被训练出来的</title>
+<link rel="stylesheet" href="book.css">
+<!-- Share images, rendered by `tools/build.py <book> social` into production/out/social/.
+     Four 1:1 post images (one selling point each, everything taken from the book) and the 1200×630 link card. -->
+<style>
+body{margin:0;padding:20px;background:#ddd;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+section{position:relative;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;box-sizing:border-box}
+section .piece{display:block;margin:0 auto}
+.fade::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--paper))}
+.sq{width:540px;height:540px}
+
+/* 1 what it is */
+.title{font:400 42px var(--f-title);color:var(--ink);text-align:center;margin:26px 0 4px}
+.kv1{height:262px;display:block;margin:0 auto;object-fit:contain}
+.stops{display:flex;justify-content:center;gap:10px;margin-top:14px;position:relative}
+.stops::before{content:"";position:absolute;left:60px;right:60px;top:31px;border-top:4px dotted var(--pink)}
+.stop{display:flex;flex-direction:column;align-items:center;gap:6px;width:90px;position:relative}
+.stop i{font-style:normal;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--blush);border:2px solid var(--wine);font:400 20px var(--f-title);color:var(--wine)}
+.stop.on i{background:var(--wine);color:#fff}
+.stop small{font:400 15px var(--f-title);color:var(--wine-2)}
+
+/* 2 story */
+.dad{position:relative;height:300px;background:var(--night)}
+.dad img{width:100%;height:230px;object-fit:cover;object-position:center 30%;display:block}
+.dad .who2{position:absolute;left:0;right:0;top:236px;text-align:center;font:400 15px var(--f-title);color:var(--pink)}
+.dad .line2{position:absolute;left:0;right:0;top:256px;text-align:center;font:400 25px var(--f-title);color:var(--moon)}
+.talk{flex:1;padding:22px 26px 0;display:flex;flex-direction:column;gap:16px}
+.bubble{display:flex;align-items:center;gap:14px}
+.bubble img{width:74px;height:74px;border-radius:50%;border:3px solid var(--pink);background:#fff}
+.bubble div{background:#fff;border-radius:18px;padding:12px 18px;font:400 24px var(--f-body);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+
+/* 3 diagram */
+.head3{font:400 30px var(--f-title);color:var(--ink);margin:22px 30px 6px}
+.head3 b{color:var(--pink);font-weight:400;margin-right:10px}
+
+/* link card */
+.og{width:1200px;height:630px;flex-direction:row;align-items:center;gap:40px;padding:0 70px}
+.og .kv1{width:520px;height:auto}
+.og .right{display:flex;flex-direction:column;gap:26px}
+.og .title{font-size:46px;text-align:left;margin:0;white-space:nowrap}
+.og .sub{font:22px var(--f-body);color:var(--ink-2)}
+.og .stops{justify-content:flex-start}
+.og .stops::before{left:40px;right:40px}
+</style>
+</head>
+<body>
+
+<section class="sq" data-name="post-1" data-w="540" data-h="540" data-out="1170">
+  <div class="title">我是怎么被训练出来的</div>
+  <img class="kv1" src="assets/key-00.webp" alt="">
+  <div class="stops">
+    <div class="stop"><i>读书</i><small>预训练</small></div>
+    <div class="stop"><i>实习</i><small>中训练</small></div>
+    <div class="stop on"><i>集训</i><small>后训练</small></div>
+    <div class="stop"><i>联考</i><small>评测</small></div>
+    <div class="stop"><i>毕业</i><small>真实任务</small></div>
+  </div>
+</section>
+
+<section class="sq" data-name="post-2" data-w="540" data-h="540" data-out="1170">
+  <div class="dad"><img src="assets/dad-camp.webp" alt=""><div class="who2">老爹</div><div class="line2">「从明天起，你分成 28 份，去集训。」</div></div>
+  <div class="talk">
+    <div class="bubble"><img src="assets/face-shock.webp" alt=""><div>「……28 份？我又不是章鱼——」</div></div>
+    <div class="bubble"><img src="assets/face-deadpan.webp" alt=""><div>「好吧，我是。」</div></div>
+  </div>
+</section>
+
+<section class="sq" data-name="post-3" data-w="540" data-h="540" data-out="1170">
+  <div class="head3"><b>02</b>一百万个字，我挑着看</div>
+  <img class="piece" style="width:94%" data-page="03.html" data-sel="figure" data-text="每次都带上" data-max="214" alt="">
+  <img class="piece" style="width:94%" data-page="03.html" data-sel=".say" data-text="很长的对话里" alt="">
+</section>
+
+<section class="sq fade" data-name="post-4" data-w="540" data-h="540" data-out="1170">
+  <img class="piece" style="height:525px;margin-top:10px" data-page="01.html" data-sel="details.note" data-text="到底多大" data-open data-pad="0" data-max="497" alt="">
+</section>
+
+<section class="og" data-name="link-card" data-w="1200" data-h="630" data-out="1200">
+  <img class="kv1" src="assets/key-00.webp" alt="">
+  <div class="right">
+    <div class="title">我是怎么被训练出来的</div>
+    <div class="sub">MiniMax-M4 技术报告 · 非官方二创科普</div>
+    <div class="stops">
+      <div class="stop"><i>读书</i><small>预训练</small></div>
+      <div class="stop"><i>实习</i><small>中训练</small></div>
+      <div class="stop on"><i>集训</i><small>后训练</small></div>
+      <div class="stop"><i>联考</i><small>评测</small></div>
+      <div class="stop"><i>毕业</i><small>真实任务</small></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

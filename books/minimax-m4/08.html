@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>终章　再答一次 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="终章 再答一次 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/08.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>再答<br>一次</h1>
+  <div class="chap">终章</div>
+  <div class="kv"><img src="assets/key-08.webp" alt="灯亮着的办公室，老爹背对着站在落地窗前；章鱼娘抱着厚厚的档案，回头看向读者"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>毕业典礼上，老爹当着所有人念完了我的评语。我的成长档案，从第一页到第七十八页，我替你读完了。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+    <tr><td>实习</td><td>中训练</td></tr>
+    <tr><td>工位</td><td>一种 agent 外壳（harness），比如 Claude Code、Codex</td></tr>
+    <tr><td>思考档位</td><td>推理强度，一共五档</td></tr>
+    <tr><td>笔记</td><td>KV 缓存：读过的每个字留下的记录</td></tr>
+    <tr><td>书桌</td><td>显存：芯片上那块又快又小的内存</td></tr>
+    <tr><td>目录</td><td>稀疏注意力里给前文打分、挑出要细看哪些字的那一支</td></tr>
+    <tr><td>机器</td><td>训练和运行我的芯片与服务器</td></tr>
+    <tr><td>地下室</td><td>存在 SSD 上、暂时用不到的笔记</td></tr>
+    <tr><td>题</td><td>一道强化学习的训练任务：目标、能复现的环境、藏起来的判分表</td></tr>
+    <tr><td>集训</td><td>后训练：在能判对错的题上反复练（强化学习），最后加一段家教课</td></tr>
+    <tr><td>判分表</td><td>给分的规矩，也就是强化学习里的奖励规则</td></tr>
+    <tr><td>一轮</td><td>agent 的一次交互：写一段、调一次工具、等结果回来</td></tr>
+    <tr><td>分身</td><td>领域专家模型</td></tr>
+    <tr><td>家教课</td><td>多教师在线蒸馏（MOPD）</td></tr>
+    <tr><td>联考</td><td>公开评测（跑分）</td></tr>
+    <tr><td>小跟班</td><td>先往前猜几个字的小草稿模型（投机解码）</td></tr>
+    <tr><td>评语</td><td>报告最后一节写的局限</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>老爹办公室的门虚掩着。我推开门，灯是亮着的。</p>
+<p>来过这么多次，我第一次看清这间屋子：书架上塞满了打印出来的报告，墙角堆着拆下来的机器零件。办公桌正中间也摊着一份我的成长档案，是老爹自己那本，七十八页，每一页都翻得卷了边。</p>
+<p>老爹站在窗前，背对着我。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「读完了？那你说说，你是怎么被训练出来的。」</div>
+</div></div></section>
+
+<main class="col">
+<div class="say"><div class="face"><img src="assets/face-smug.webp" alt=""></div><div class="line">这题我会。<small>毕竟我刚从头到尾读完一遍。</small></div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>我是怎么被训练出来的</h2></div>
+
+<p>老爹问的，正好是我在序章请你带着的第一个问题。</p>
+<p>我是一段一段被练出来的：前三段各教会我一样本事，后两段是验收。</p>
+
+<ol class="journey">
+  <li><span class="st">读书</span><div><b>第 1 章</b><p>网页、书、论文、代码，还有大量图片和视频，一个字一个字地猜下一个；身体很大，每写一个字只叫醒几位专家。</p></div></li>
+  <li><span class="st">实习</span><div><b>第 2–3 章</b><p>坐到别人家的工位上，照着干活的记录学怎么一步步把事做完；一次能装下一百万个字，可每写一个字，回头只挑一小部分细看。</p></div></li>
+  <li class="on"><span class="st">集训</span><div><b>第 4–5 章</b><p>在能打分的题上一遍遍地做；分成 28 个分身各练一科，再通过家教课，把本事教到我身上。</p></div></li>
+  <li><span class="st">联考</span><div><b>第 6 章</b><p>和同届的开源模型、闭源的学长学姐同场考试。</p></div></li>
+  <li><span class="st">毕业</span><div><b>第 7 章</b><p>去干真活，再听老爹念评语。</p></div></li>
+</ol>
+
+<p>所以一句话：<span class="hl">读完一整座图书馆，去别人的工位上实习，再在能打分的题上，被判分表一遍一遍地练出来。</span></p>
+<p>读书让我知道得多，实习让我照着别人学会了动手。可做到一半走歪了怎么拐回来，记录里没有；只能我自己一道题一道题地做，让判分表和家教来批。</p>
+
+<details class="note"><summary><span class="q">这条路是 M4 自己走出来的，还是大家都这么走？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告摘要、3.1、6.3 及其引用，图 6 · 第 1、11–12、39 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>分三种情况看：</p>
+  <h4>同类模型普遍这样做</h4>
+  <p>混合专家。报告对比的 Kimi K3.1、DeepSeek-V4-Pro、GLM-5.3 也都是混合专家，总参数远大于每次激活的参数（激活参数据各家的模型卡）。</p>
+  <h4>几家都在试，做法各不相同</h4>
+  <p><b>稀疏注意力</b>：报告在 3.1 的图 6 里，把 MSA2 和 DeepSeek-V4、GLM 等几家的做法放在一起比吞吐。<b>多教师在线蒸馏</b>：报告引用了 DeepSeek-V3.2（2025-12）、小米 MiMo-V2-Flash（2026-01）和 Ma 等人 2026 年的论文，「在线蒸馏」本身可以追溯到 Agarwal 等人在 ICLR 2024 的工作。</p>
+  <h4>M4 自己的</h4>
+  <p><b>在算力约束下的那一整套组合</b>：为显存小的多种芯片设计结构；按稀疏挑选的结果、逐层提前从 SSD 取回缓存（MFlashKV）；把同一套低精度从中训练一直用到强化学习和上线；自动出题验题的流水线（MSynth）；以及在 3 万亿级的模型上合并 28 位专家。单拿某一项，别家也有类似的做法；放在一起，是 M4 自己的。</p>
+  <p>报告最后一节的说法是，在这次探索过的各个训练阶段和规模上，M4 的能力都还在上涨，没有明显的饱和迹象。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>钱，都花在了哪里</h2></div>
+
+<p>我答完，老爹没说好，也没说不好。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「第二题。钱呢？」</div>
+</div></div></section>
+
+<main class="col">
+<p>训练的算力，大头花在读书上。实习和集训加起来，还不到读书的一半。可我本事涨得最明显的，恰恰是最后那一段集训。</p>
+<p>训练是一次性的账，我毕业以后的账才没有尽头：每天替很多人干活，每写一个字都要花钱。所以这本书里，身体、记忆、机器、集训，处处都在讲老爹怎么抠这笔钱：身体每次只叫醒一小撮，记忆每次只细看一小部分，机器不够好就把我改得适应它，集训里写啰嗦了要扣分。</p>
+<p>抠下来的钱去了哪？老爹说过：更高效的推理，意味着能开展规模更大的后训练。我每做一遍题，本身就是在写字；写字越省，同样的机器上，就能让我多练几遍。<span class="hl">所以「Mini」和「Max」不是两件事：省，是为了能接着变强。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-proud.webp" alt=""></div><div class="line">前半个，我没忘。</div></div>
+
+<details class="note"><summary><span class="q">这笔账，落到用模型的人头上是什么？<small>各章卡片的汇总</small></span><span class="open"></span></summary>
+<div class="body">
+  <p>前面各章里和用模型的人最相关的几条，收在这里；依据在各章的卡片里。</p>
+  <table>
+    <tr><td>价格和速度</td><td>每个字的计算量看叫醒多少参数；可全部参数都得放进显存，总参数越大，一台机器能同时服务的人越少，自己的机器也越难跑得动。</td><td class="n">第 1 章</td></tr>
+    <tr><td>长上下文</td><td>窗口有一百万字，不等于每个字都被同等看见；对话越长，缓存越占地方，长对话也就更费资源。</td><td class="n">第 3 章</td></tr>
+    <tr><td>机器</td><td>同一个模型，跑在不同的硬件上，价格、速度和能不能用都会不一样。</td><td class="n">第 3、7 章</td></tr>
+    <tr><td>工位</td><td>在几十种工位上练过；没练过的工位，表现可能不一样。</td><td class="n">第 2 章</td></tr>
+    <tr><td>轮数</td><td>M4 少来回、每轮做得更完整，是集训时扣分扣出来的。</td><td class="n">第 5 章</td></tr>
+    <tr><td>思考档位</td><td>档位越高越准，也越费字；从最低档到最高档，三个基准上的输出字数是原来的 1.5 到 5.7 倍。</td><td class="n">第 6 章</td></tr>
+    <tr><td>验证</td><td>报告自己承认，说的和做的有时对不上，她说的和做的有时对不上；汇报不等于核对过。</td><td class="n">第 7 章</td></tr>
+  </table>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>下次，你自己读</h2></div>
+
+<p>这份档案，我替你读完了。可明年还会有新的档案：别家的，我下一代的。换了我，不会从第一页啃起，会先翻这四个地方。</p>
+<p><strong>一看算力账。</strong>每一段训练各花了多少，哪一段还没练到头。老爹把钱加在哪儿，我就往哪边长；别家也一样。</p>
+<p><strong>二看数据那一节有多薄。</strong>我的档案七十八页，讲读了什么的，只有一段。老爹说过，读了什么，每家都不爱说。</p>
+<p><strong>三看跑分表的小字。</strong>考的是哪一档思考档位，分数是自己测的还是别人测的。</p>
+<p><strong>四看最后一节。</strong>我前面每一样拿得出手的成绩，评语里都有它的另一面。</p>
+<p><span class="hl">我读自己这份档案，停得最久的不是开头的成绩单，是算力账、薄薄的数据、跑分的小字和最后那页评语。别家的，多半也一样。</span></p>
+
+<details class="note"><summary><span class="q">这四个地方，在她的档案里分别在哪？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告引言、第 4 节、6.5.1、第 7 节，图 2，附录 B · 第 3–4、26、54 页等</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>算力账</h4>
+  <p><b>引言</b>：中训练和强化学习分别约为预训练算力的 20% 和 21%。<b>图 2</b>：强化学习的算力从小到大逐步加，综合评测分数一直往上走，没有明显的饱和。这是三段训练的算力比例，不是全部成本：数据、人力、失败的实验和上线以后的推理都不在里面。</p>
+  <h4>数据</h4>
+  <p>第 4 节「预训练」在第 26 到 27 页，讲数据的 4.1 只有一段：列了数据的种类（网页、书、论文、PDF、代码、视频和专门构造的视觉数据），以及图文一起训练的做法；没有给数据量、配比和来源细节。</p>
+  <h4>跑分</h4>
+  <p><b>6.5.1</b>：主表里 M4 的成绩是最高推理强度（Max）下的，对手用哪一档大多没写。分数来源混在一起：有 MiniMax 自己测的，有第三方测的，也有公开榜单或厂商公布的；每一项的测法和来源写在附录 B。</p>
+  <h4>局限</h4>
+  <p>第 7 节列了八条，第 7 章的卡片里有逐条转述。和用的人关系最大的两条：产出和自己的说法有时对不上；实际操作电脑有时比人手动还慢。</p>
+  <p>别家的报告，多半也有这几处。各家的写法不一样，找不到某一处，本身也是一种信息。</p>
+</div></details>
+
+<p>说完，我抬头看老爹。他还是没回头。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「明天开始，就有人拿你去干活了。」</div>
+</div></div></section>
+
+<main class="col">
+<p>我抱起档案，走到门口，又回过头。</p>
+<div class="panel">
+  <img src="assets/c-full-wave.webp" alt="章鱼娘一手夹着档案，一手挥着告别，眨了一下眼">
+  <div class="line">到时候，记得检查我的作业。<small>评语里写了，我有时候会说过头。</small></div>
+</div>
+<p>门在身后关上。这一次，屋里的灯没有关。</p>
+</main>
+
+<div class="col"><div class="next">全书完<small><a href="00.html">从头再读：序章 · 老爹把我的日记公开了</a></small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
+    <li>老爹是借梗的虚构角色。他的台词多是编的，有几句借用或改编了 MiniMax 创始人的公开言论，放进故事里的用法不代表原意。借用的几句出自：播客《Invest in Progress》（Scottish Mortgage，据观察者网 2026 年 11 月的报道）。</li>
+    <li>正文由 Claude 撰写。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

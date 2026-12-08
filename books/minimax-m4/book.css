@@ -1,0 +1,223 @@
+/* 这是她亲手写的回忆录：奶油色纸页，酒红墨水；想深挖的地方夹着一张张折起来的便签。
+   老爹一出场，页面就被逆光的夜色吞掉一截。色彩全部取自她自己：粉发、酒红触手、黑裙、金框眼镜。 */
+@font-face{font-family:"WenKai";src:url(fonts/wk-reg.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"WenKai";src:url(fonts/wk-med.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Deyi";src:url(fonts/smiley.woff2) format("woff2");font-display:swap}
+:root{
+  --paper:#FBF6EE; --paper-2:#F4ECDF; --ink:#2A1E22; --ink-2:#6E5A60; --rule:#E6D9C7;
+  --wine:#8E1F3D; --wine-2:#B23A5B; --pink:#F2A7BA; --blush:#FDE3E9; --gold:#C9A24A;
+  --night:#0D1322; --night-2:#18233D; --moon:#E9EEF8; --tape:rgba(242,167,186,.55);
+  --f-title:"Deyi","WenKai","PingFang SC",sans-serif;
+  --f-body:"WenKai","Songti SC","PingFang SC",serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.95;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 600px at 50% -200px,rgba(242,167,186,.18),transparent 70%),var(--paper)}
+img{display:block;max-width:100%}
+.col{max-width:720px;margin:0 auto;padding:0 24px}
+p{margin:0 0 1.05em}
+strong{color:var(--wine);font-weight:600}
+.aha{display:block;margin:22px 0;padding:14px 20px;border-left:4px solid var(--wine);background:linear-gradient(90deg,var(--blush),rgba(253,227,233,0));
+  font-family:var(--f-title);font-size:23px;line-height:1.45;color:var(--wine)}
+
+/* 扉页 */
+.cover{max-width:1100px;margin:0 auto;padding:46px 24px 10px}
+.cover .series{font-family:var(--f-title);font-size:17px;letter-spacing:.08em;color:var(--wine-2)}
+.cover h1{font-family:var(--f-title);font-weight:400;font-size:clamp(44px,7.2vw,84px);line-height:1.02;margin:10px 0 0}
+.cover h1 .num{color:var(--wine);font-size:1.18em}
+.cover .chap{font-family:var(--f-title);font-size:22px;color:var(--ink-2);margin-top:6px}
+.cover .kv{margin-top:26px;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px -24px rgba(142,31,61,.45)}
+
+/* 折起来的东西：前情、便签、注释 */
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.recap{max-width:720px;margin:18px auto 0;padding:0 24px;font-size:15.5px;color:var(--ink-2)}
+.recap summary{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-title);font-size:15px;color:var(--wine-2)}
+.recap summary::before{content:"+";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pink);font-size:13px;line-height:1}
+.recap[open] summary::before{content:"–"}
+.recap p{margin:8px 0 0;padding-left:26px}
+
+.note{position:relative;margin:28px 0 30px 6px;background:#FFFDF8;border:1px solid var(--rule);border-radius:4px;
+  box-shadow:0 14px 30px -22px rgba(42,30,34,.55);transform:rotate(-.3deg)}
+.note:nth-of-type(even){transform:rotate(.3deg)}
+.note::before{content:"";position:absolute;top:-11px;left:28px;width:92px;height:22px;background:var(--tape);transform:rotate(-3deg)}
+.note summary{padding:18px 22px 16px;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.note summary .q{font-family:var(--f-title);font-size:19px;line-height:1.4;color:var(--wine)}
+.note summary .q small{display:block;font-family:var(--f-body);font-size:13px;color:var(--ink-2);letter-spacing:.02em}
+/* the locator line is the citation: one link to the source, pages included (tools/build.py cite) */
+.note summary .q small a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--wine-2)}
+.note summary .q small a::after{content:"↗";font-size:.85em;margin-left:1px;color:var(--wine-2)}
+.note summary .open{font-family:var(--f-title);font-size:14px;color:var(--wine-2);border:1.5px solid var(--pink);border-radius:999px;padding:1px 12px;white-space:nowrap}
+.note[open] summary .open{background:var(--blush)}
+.note summary .open::before{content:"展开"}
+.note[open] summary .open::before{content:"收起"}
+.note .body{padding:0 22px 20px;font-size:16px;line-height:1.9;border-top:1px dashed var(--rule)}
+.note .body p{margin:.8em 0 0}
+.note .body h4{font-family:var(--f-title);font-weight:400;font-size:16px;color:var(--wine-2);margin:1.1em 0 0}
+.note .body p b{font-family:var(--f-title);font-weight:400;color:var(--wine-2)}
+.note table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 0}
+.note td{padding:4px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.note td.n{text-align:right;font-family:var(--f-title);color:var(--wine);font-size:16px}
+.note .src{display:block;margin-top:.9em;font-size:13px;color:var(--ink-2)}
+
+/* 小节标题 */
+.sec{margin:64px 0 18px;display:flex;align-items:baseline;gap:14px}
+.sec .n{font-family:var(--f-title);font-size:46px;line-height:1;color:var(--pink)}
+.sec h2{font-family:var(--f-title);font-weight:400;font-size:31px;line-height:1.2;margin:0}
+
+/* 对白 */
+.say{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start;margin:20px 0}
+.say .face{width:76px;height:76px;border-radius:50%;overflow:hidden;background:var(--blush);border:2px solid #fff;box-shadow:0 0 0 2px var(--pink)}
+.say .face img{width:100%;height:100%;object-fit:cover}
+.say .line{position:relative;background:#fff;border-radius:18px;padding:12px 18px;font-weight:600;box-shadow:0 1px 0 var(--rule),0 8px 22px -18px rgba(42,30,34,.5)}
+.say .line::before{content:"";position:absolute;left:-7px;top:22px;width:14px;height:14px;background:#fff;transform:rotate(45deg)}
+.say .line small{display:block;font-weight:400;color:var(--ink-2);font-size:15.5px;line-height:1.75;margin-top:2px}
+.scene{margin:28px -60px;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -26px rgba(42,30,34,.55)}
+
+/* 老爹 */
+.night{background:linear-gradient(180deg,var(--night),var(--night-2));color:var(--moon);margin:40px 0}
+.night .stage{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:8px}
+.night .stage img{width:100%;height:100%;object-fit:cover;min-height:300px}
+.night .words{padding:34px 32px}
+.night .who{font-family:var(--f-title);color:var(--pink);font-size:16px;letter-spacing:.12em}
+.night .q{font-family:var(--f-title);font-size:clamp(21px,2.3vw,28px);line-height:1.4;margin:6px 0 12px}
+.night .q sup{font-size:.45em;color:var(--gold);margin-left:2px}
+.night p{color:#C9D2E6;font-size:16.5px}
+.night.slim .stage{grid-template-columns:1fr}
+.night.slim .words{text-align:center;padding:36px 24px}
+
+/* 图解 */
+figure{margin:30px 0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duel>div{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.duel h5{margin:0 0 8px;font-family:var(--f-title);font-weight:400;font-size:17px;color:var(--ink-2)}
+.duel h5 b{color:var(--wine);font-weight:400}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps i{width:13px;height:13px;border-radius:3px;background:var(--paper-2)}
+.steps i.s{background:var(--wine)}
+.steps i.t{background:var(--pink)}
+.duel p{margin:8px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink-2)}
+.tokens{display:flex;flex-wrap:wrap;gap:8px 6px;padding:18px;background:#fff;border-radius:16px;border:1px solid var(--rule)}
+.tok{position:relative;padding:4px 9px 14px;border-radius:8px;background:var(--paper);font-weight:600;font-size:17px}
+.tok i{position:absolute;left:0;right:0;bottom:3px;margin:auto;width:70%;height:5px;border-radius:3px;background:#D8CFC2}
+.tok.up i{background:var(--wine)}.tok.up{background:var(--blush)}.tok.down i{background:#3E8E63}.tok.down{background:#E6F1EA}
+.keys{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink-2);margin-top:8px}
+.keys span::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.bars{padding:18px 20px;background:#fff;border-radius:16px;border:1px solid var(--rule)}
+.bar{display:grid;grid-template-columns:9.5em 1fr 5em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px}
+.bar .t{height:16px;border-radius:8px;background:var(--paper-2);position:relative;overflow:hidden}
+.bar .t b{position:absolute;inset:0 auto 0 0;border-radius:8px;background:linear-gradient(90deg,var(--wine),var(--pink))}
+.bar.base .t b{background:#B9AEA0}
+.bar .v{font-family:var(--f-title);font-size:17px;color:var(--wine)}.bar.base .v{color:var(--ink-2)}
+
+.next{margin:34px auto 0;max-width:720px;padding:18px 24px;border:2px dashed var(--pink);border-radius:18px;text-align:center;font-family:var(--f-title);font-size:21px;color:var(--wine)}
+.next small{display:block;font-family:var(--f-body);font-size:15px;color:var(--ink-2)}
+
+/* 出处与注释 */
+.refs{max-width:720px;margin:40px auto 0;padding:0 24px}
+.refs summary{font-family:var(--f-title);font-size:17px;color:var(--ink-2);padding:12px 0;border-top:1px solid var(--rule)}
+.refs summary::after{content:" +";color:var(--wine-2)}
+.refs[open] summary::after{content:" –"}
+.refs ol{margin:0 0 10px;padding-left:1.3em;font-size:14.5px;line-height:1.85;color:var(--ink-2)}
+.refs a{color:var(--wine);text-decoration:none;border-bottom:1px solid var(--pink)}
+.foot{max-width:720px;margin:8px auto 60px;padding:0 24px;font-size:13px;color:var(--ink-2)}
+
+@media (max-width:1100px){.scene{margin:28px 0}}
+@media (max-width:760px){
+  body{font-size:17px}
+  .night .stage{grid-template-columns:1fr}.night .stage img{min-height:220px;max-height:300px}
+  .say{grid-template-columns:58px 1fr}.say .face{width:58px;height:58px}
+  .bar{grid-template-columns:7.5em 1fr 4.2em;font-size:14px}
+  .duel{grid-template-columns:1fr}
+  .aha{font-size:20px}
+}
+.gloss{margin:10px 0 4px 26px;border-collapse:collapse;font-size:14.5px}
+.gloss td{padding:3px 14px 3px 0;border-bottom:1px dashed var(--rule)}
+.gloss td:first-child{font-family:var(--f-title);color:var(--wine);white-space:nowrap}
+sup.ref{font-size:.6em;color:var(--gold);margin:0 1px}
+/* 分格：她在场的一刻，像一格漫画。头探出格子，气泡贴着她的头；自成一格，不靠旁边的文字填空。
+   背景默认是网点；情绪到顶的那一格加 .burst，换成从她身上放出去的集中线。 */
+.panel{position:relative;display:flex;align-items:flex-start;min-height:212px;margin:62px 0 32px;padding:30px 28px 22px 290px;
+  border:2.5px solid var(--ink);border-radius:8px;background:linear-gradient(100deg,var(--blush),#FFF8F4 72%);--cx:150px}
+.panel::before{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+  background:radial-gradient(circle,rgba(142,31,61,.2) 1.3px,transparent 1.8px) 0 0/9px 9px;
+  -webkit-mask:linear-gradient(100deg,#000,transparent 55%);mask:linear-gradient(100deg,#000,transparent 55%)}
+.panel.burst::before{background:repeating-conic-gradient(from 0deg at var(--cx) 45%,rgba(142,31,61,.16) 0 1deg,transparent 1deg 4.5deg);
+  -webkit-mask:radial-gradient(circle at var(--cx) 45%,transparent 70px,#000 230px);mask:radial-gradient(circle at var(--cx) 45%,transparent 70px,#000 230px)}
+.panel>img{position:absolute;left:24px;bottom:0;z-index:1;width:250px;height:calc(100% + 46px);object-fit:cover;object-position:top}
+.panel .line{position:relative;z-index:2;background:#fff;border:2px solid var(--ink);border-radius:26px;padding:16px 24px;font-weight:600;font-size:21px;line-height:1.6;text-wrap:balance}
+.panel .line::before{content:"";position:absolute;left:-15px;top:20px;border:9px solid transparent;border-right:15px solid var(--ink);border-left:0}
+.panel .line::after{content:"";position:absolute;left:-10px;top:22px;border:7px solid transparent;border-right:12px solid #fff;border-left:0}
+.panel .line small{display:block;font-weight:400;color:var(--ink-2);font-size:15.5px;line-height:1.7;margin-top:2px}
+@media (max-width:760px){
+  .panel{min-height:150px;margin:48px 0 26px;padding:14px 14px 14px 150px;--cx:85px}
+  .panel>img{left:6px;width:150px;height:calc(100% + 30px)}
+  .panel .line{font-size:17px;padding:10px 14px;border-radius:18px}
+  .panel .line small{font-size:14px}
+}
+.scene-wrap{position:relative;margin:28px -60px}
+.scene-wrap .scene{margin:0}
+.scene-wrap .cap{margin:10px 24px 0;padding:0 0 0 14px;border-left:3px solid var(--pink);font-weight:600;font-size:16.5px}
+.scene-wrap .cap small{display:block;font-weight:400;color:var(--ink-2);font-size:14.5px}
+@media (max-width:1100px){.scene-wrap{margin:28px 0}}
+@media (max-width:760px){.scene-wrap .cap{margin:8px 0 0}}
+.hl{color:var(--wine);font-weight:600;background:linear-gradient(transparent 58%,rgba(242,167,186,.55) 58%);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.night .words b{color:#fff;font-weight:600}
+.recap + main{margin-top:30px}
+/* 一生的路：终章把各章串成一条竖着的路，手机上也能读 */
+.journey{list-style:none;margin:26px 0 28px;padding:0;position:relative}
+.journey::before{content:"";position:absolute;left:25px;top:26px;bottom:26px;border-left:4px dotted var(--pink)}
+.journey li{position:relative;display:grid;grid-template-columns:54px 1fr;gap:16px;align-items:center;margin:12px 0}
+.journey .st{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--blush);border:2px solid var(--wine);font-family:var(--f-title);font-size:17px;color:var(--wine)}
+.journey li.on .st{background:var(--wine);color:#fff}
+.journey b{font-family:var(--f-title);font-weight:400;font-size:15px;color:var(--wine-2)}
+.journey p{margin:0;font-size:16.5px;line-height:1.75}
+.next a{color:inherit}
+/* 记忆宫殿：一页页笔记的示意 */
+.pages{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;padding:16px;background:#fff;border:1px solid var(--rule);border-radius:16px}
+.pages i{aspect-ratio:3/4;border-radius:2px;background:var(--paper-2)}
+.pages i.p{background:var(--pink)}
+.pages i.k{background:var(--wine)}
+@media (max-width:760px){.pages{gap:2px;padding:10px}}
+/* 实习的三段 */
+.stages{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:6px 0 2px}
+.stages div{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:14px 10px 12px;text-align:center}
+.stages b{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 8px;border-radius:50%;background:var(--blush);color:var(--wine);font-family:var(--f-title);font-weight:400;font-size:22px;border:2px solid var(--wine)}
+.stages .mid{background:var(--blush)}
+.stages .mid b{width:74px;height:74px;background:var(--wine);color:#fff;border:0;font-size:16px}
+.stages span{display:block;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+@media (max-width:760px){.stages{grid-template-columns:1fr}}
+/* 卡片里的编号列表 */
+.note .body ol{margin:.7em 0 0;padding-left:1.35em}
+.note .body li{margin:.35em 0}
+/* 合订本（index.html）：一次一章，底部翻页条，目录面板 */
+body.bound{padding-bottom:92px}
+.leaf .next.go{cursor:pointer;transition:background .15s}
+.leaf .next.go:hover{background:var(--blush)}
+.leaf .next.go::after{content:"翻到下一章 ›";display:block;margin-top:6px;font-family:var(--f-title);font-size:14px;color:var(--wine-2)}
+.pager{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:6px;padding:6px;
+  background:rgba(255,253,248,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--rule);border-radius:999px;box-shadow:0 14px 34px -18px rgba(42,30,34,.55)}
+.pager button{font:inherit;border:0;background:none;color:var(--wine);cursor:pointer;border-radius:999px}
+.pager .pg-prev,.pager .pg-next{width:44px;height:44px;font-size:28px;line-height:1;font-family:var(--f-title)}
+.pager .pg-prev:hover,.pager .pg-next:hover,.pager .pg-toc:hover{background:var(--blush)}
+.pager button:disabled{color:var(--rule);cursor:default;background:none}
+.pager .pg-toc{display:flex;align-items:baseline;gap:10px;padding:10px 18px;font-family:var(--f-title);font-size:17px;white-space:nowrap}
+.pager .pg-label{font-family:var(--f-body);font-size:12px;color:var(--ink-2)}
+.toc{position:fixed;inset:0;z-index:30;background:rgba(13,19,34,.55);display:grid;place-items:center;padding:20px}
+.toc[hidden]{display:none}
+.toc-in{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--paper);border-radius:22px;padding:18px 22px 22px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.toc-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-title);font-size:22px;color:var(--wine);margin-bottom:10px}
+.toc-close{font:inherit;font-size:28px;line-height:1;border:0;background:none;color:var(--ink-2);cursor:pointer}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--rule)}
+.toc a:hover{border-color:var(--pink);background:var(--blush)}
+.toc a.on{border:2px solid var(--wine)}
+.toc img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none}
+.toc a.toc-home{display:inline-block;margin-top:16px;padding:0;border:0;background:none;color:var(--wine);font-size:15px;border-bottom:1px solid var(--pink);border-radius:0}
+.toc span{font-family:var(--f-title);font-size:17px;line-height:1.25}
+.toc small{display:block;font-size:13px;color:var(--wine-2)}
+.toc em{font-style:normal;color:var(--ink-2);font-size:.82em}
+@media (max-width:760px){.toc ol{grid-template-columns:1fr}.pager{bottom:12px;gap:2px;padding:4px}.pager .pg-prev,.pager .pg-next{width:38px;height:38px;font-size:24px}.pager .pg-toc{padding:8px 10px;gap:8px;font-size:15px}}

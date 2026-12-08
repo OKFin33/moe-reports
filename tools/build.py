@@ -1,0 +1,425 @@
+"""Build helpers for a book. Run from the repository root:
+
+  uv run --with pillow --with fonttools --with brotli --with pypdf --with websockets python tools/build.py <book-dir> <command>
+
+  fonts                 subset <book>/fonts/*.woff2 to the characters used in <book>/*.html and book.css
+  art NAME [--cutout]   convert <book>/production/out/NAME.png to <book>/assets/NAME.webp (cutout removes a plain white background)
+  faces                 crop round-avatar faces from every <book>/assets/c-bust-*.webp into face-*.webp
+  book                  bind all chapters into <book>/index.html, one chapter per page, with a pager and a contents panel
+  gloss                 copy the glossary in <book>/world.md into each chapter's recap table (terms up to that chapter)
+  shots [PAGE]          screenshot pages into <book>/production/shots/ with Google Chrome: NN.png (1280px) and NN-m.png (390px phone)
+  single                pack the bound index.html, its stylesheet, fonts and pictures into one offline file in <book>/production/out/
+  social                render <book>/social.html (post images and the link card) into <book>/production/out/social/;
+                        the link card is also copied to <book>/share.png for link previews
+  meta                  write link-preview tags (og:*, from <book>/source.json "site" and "description") into every chapter;
+                        `book` writes them into index.html
+  cite                  turn each card's locator line (「报告 6.2.3，图 16」) into one link to the report, with the pages
+                        worked out from <book>/production/source/report.pdf; the report URL is in <book>/source.json,
+                        other sources come from the card's data-also="定位 · 页码|网址;…" (needs pypdf)
+"""
+import os, re, sys, glob, subprocess
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+BOOK = OUT = None
+def _chrome():
+    import shutil
+    mac = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    return (os.environ.get("CHROME_PATH") or (mac if os.path.exists(mac) else None)
+            or next((p for p in map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")) if p), mac))
+CHROME = _chrome()
+
+def fonts():
+    src = os.path.join(TOOLS, "fonts-src")
+    if not os.path.isdir(src):
+        sys.exit("run tools/fetch-fonts.sh first")
+    text = ""
+    for f in glob.glob(os.path.join(BOOK, "*.html")) + [os.path.join(BOOK, "book.css")]:
+        text += re.sub(r"<[^>]+>", "", open(f, encoding="utf-8").read())
+    text += "0123456789·…—「」『』（）？！，。：；、%–+" + "".join(chr(c) for c in range(32, 127))
+    chars = os.path.join(OUT, "chars.txt"); os.makedirs(os.path.dirname(chars), exist_ok=True)
+    open(chars, "w").write("".join(sorted(set(text))))
+    for s, d in [("wk-reg.ttf", "wk-reg.woff2"), ("wk-med.ttf", "wk-med.woff2"), ("SmileySans-Oblique.ttf", "smiley.woff2")]:
+        subprocess.run(["pyftsubset", os.path.join(src, s), f"--text-file={chars}", "--flavor=woff2",
+                        f"--output-file={os.path.join(BOOK, 'fonts', d)}", "--layout-features=*"], check=True)
+    # Smiley Sans reserves its names (SIL OFL), so the subset, a modified version, carries a name of its own.
+    from fontTools.ttLib import TTFont
+    f = TTFont(os.path.join(BOOK, "fonts", "smiley.woff2"))
+    for rec in f["name"].names:
+        if rec.nameID in (1, 3, 4, 6, 16, 17, 18, 21, 22):
+            rec.string = {3: "DeyiSubset-Oblique", 4: "Deyi Subset Oblique", 6: "DeyiSubset-Oblique", 17: "Oblique", 18: "Deyi Subset Oblique", 22: "Oblique"}.get(rec.nameID, "Deyi Subset")
+    f.save(os.path.join(BOOK, "fonts", "smiley.woff2"))
+    print("fonts subset:", len(set(text)), "characters")
+
+def art(name, cutout=False, maxw=1600):
+    from PIL import Image, ImageDraw, ImageFilter
+    im = Image.open(os.path.join(OUT, name + ".png")).convert("RGB"); w, h = im.size
+    if cutout:
+        mask = im.copy()
+        for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1)]:
+            ImageDraw.floodfill(mask, seed, (255, 0, 255), thresh=28)
+        m = Image.new("L", (w, h), 255); mp, mm = mask.load(), m.load()
+        for y in range(h):
+            for x in range(w):
+                if mp[x, y] == (255, 0, 255): mm[x, y] = 0
+        im = im.convert("RGBA"); im.putalpha(m.filter(ImageFilter.GaussianBlur(0.8)))
+        maxw = 700
+    if im.width > maxw: im = im.resize((maxw, int(im.height * maxw / im.width)), Image.LANCZOS)
+    im.save(os.path.join(BOOK, "assets", name + ".webp"), "WEBP", quality=88, method=6)
+    print("wrote", os.path.join(BOOK, "assets", name + ".webp"))
+
+def faces():
+    from PIL import Image
+    for p in glob.glob(os.path.join(BOOK, "assets", "c-bust-*.webp")):
+        n = os.path.basename(p)[7:-5]; im = Image.open(p).convert("RGB"); W, H = im.size
+        s = 0.40 * W; cx, cy = 0.5 * W, 0.205 * H
+        im.crop((int(cx - s / 2), int(cy - s / 2), int(cx + s / 2), int(cy + s / 2))).resize((240, 240), Image.LANCZOS) \
+          .save(os.path.join(BOOK, "assets", "face-%s.webp" % n), "WEBP", quality=88, method=6)
+        print("face", n)
+
+def share(title, page):
+    """Link-preview tags for a page (shown when its address is pasted into X and the like), from <book>/source.json."""
+    import json, html as H
+    cfg = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8"))
+    site, desc = cfg.get("site"), cfg.get("description", "")
+    if not site:
+        return ""
+    url = site + ("" if page == "index.html" else page)
+    tags = [("og:type", "website"), ("og:title", title), ("og:description", desc), ("og:url", url),
+            ("og:image", site + "share.png"), ("og:image:width", "1200"), ("og:image:height", "630")]
+    return "\n".join(['<!-- share -->', '<meta name="description" content="%s">' % H.escape(desc)]
+                     + ['<meta property="%s" content="%s">' % (k, H.escape(v)) for k, v in tags]
+                     + ['<meta name="twitter:card" content="summary_large_image">', '<!-- /share -->'])
+
+def meta():
+    for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
+        s = open(p, encoding="utf-8").read()
+        s = re.sub(r"\n<!-- share -->.*?<!-- /share -->", "", s, flags=re.S)
+        title = re.search(r"<title>(.*?)</title>", s).group(1).replace("　", " ")
+        s = s.replace("</title>\n", "</title>\n%s\n" % share(title, os.path.basename(p)), 1)
+        open(p, "w", encoding="utf-8").write(s)
+        print("meta", os.path.basename(p))
+
+def home_link():
+    """A way back from the book to the project's home page (source.json "home"), shown under the contents."""
+    import json, html as H
+    home = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8")).get("home")
+    return '\n  <a class="toc-home" href="%s">← 回到 moe-reports 书架</a>' % H.escape(home) if home else ""
+
+def book():
+    """Bind NN.html chapters into one page-turning index.html (chapter scripts kept, the #open helper dropped)."""
+    import html as H
+    leaves, toc, scripts, series = [], [], [], ""
+    for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
+        n = os.path.basename(p)[:2]; s = open(p, encoding="utf-8").read()
+        title = re.search(r"<title>(.*?)</title>", s).group(1).split(" · ")
+        series = series or title[1].strip()
+        label, name = (title[0].split("　") + [""])[:2]
+        kv = re.search(r'<div class="kv"><img src="([^"]+)"', s)
+        chap = re.search(r'<div class="chap">(.*?)</div>', s)
+        parts = [x.strip() for x in (chap.group(1) if chap else label).split("·")]
+        short = parts[-1] if len(parts) > 1 else ""  # pager: the chapter's short name, e.g. 预训练
+        body = s[s.index("<body>") + 6:s.index("</body>")]
+        for js in re.findall(r"<script>(.*?)</script>", body, flags=re.S):
+            js = re.sub(r'if\(location\.hash==="#open"\).*?\n', "", js).strip()
+            if js: scripts.append(js)
+        body = re.sub(r"\s*<script>.*?</script>\s*", "\n", body, flags=re.S)
+        body = re.sub(r'href="(\d\d)\.html"', r'href="#\1"', body)
+        body = body.replace("<img ", '<img loading="lazy" ')  # hidden chapters load their pictures only when turned to
+        leaves.append('<article class="leaf" id="c%s" data-title="%s" data-label="%s" data-short="%s" hidden>%s</article>' % (
+            n, H.escape(title[0].strip()), H.escape(label.strip()), H.escape(short), body))
+        topic = parts[-1] if len(parts) > 2 else ""  # contents: 「第一章 · 读书 · 预训练」 adds 「 · 预训练」 after the title
+        toc.append('<li><a href="#%s">%s<span><small>%s</small>%s%s</span></a></li>' % (
+            n, '<img loading="lazy" src="%s" alt="">' % kv.group(1) if kv else "", H.escape(label), H.escape(name),
+            '<em> · %s</em>' % H.escape(topic) if topic else ""))
+    page = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(series)s</title>
+%(share)s
+<link rel="stylesheet" href="book.css">
+<noscript><style>.leaf[hidden]{display:block!important}.pager{display:none}</style></noscript>
+</head>
+<body class="bound">
+<!-- 由 tools/build.py book 从各章生成，不要手改 -->
+%(leaves)s
+<nav class="pager" aria-label="翻页">
+  <button class="pg-prev" aria-label="上一章">‹</button>
+  <button class="pg-toc"><small class="pg-label"></small><span class="pg-name"></span></button>
+  <button class="pg-next" aria-label="下一章">›</button>
+</nav>
+<div class="toc" hidden><div class="toc-in">
+  <div class="toc-head"><span>%(series)s</span><button class="toc-close" aria-label="关闭">×</button></div>
+  <ol>%(toc)s</ol>%(home)s
+</div></div>
+<script>
+(function(){
+  const leaves=[...document.querySelectorAll(".leaf")], toc=document.querySelector(".toc"), key="bound:"+location.pathname;
+  const $=s=>document.querySelector(s); let cur=-1;
+  function show(i,keepScroll){
+    i=Math.max(0,Math.min(leaves.length-1,i)); if(i===cur)return;
+    leaves.forEach((l,k)=>l.hidden=k!==i); cur=i; const l=leaves[i];
+    document.title=l.dataset.title+" · %(series)s";
+    $(".pg-label").textContent=l.dataset.short?l.dataset.label:""; $(".pg-name").textContent=l.dataset.short||l.dataset.label;
+    $(".pg-prev").disabled=i===0; $(".pg-next").disabled=i===leaves.length-1;
+    if(location.hash!=="#"+l.id.slice(1))history.replaceState(null,"","#"+l.id.slice(1));
+    try{localStorage.setItem(key,i)}catch(e){}
+    document.querySelectorAll(".toc a").forEach((a,k)=>a.classList.toggle("on",k===i));
+    if(!keepScroll)window.scrollTo(0,0); toc.hidden=true;
+  }
+  const fromHash=()=>leaves.findIndex(l=>"#"+l.id.slice(1)===location.hash);
+  let start=fromHash(); if(start<0){try{start=+localStorage.getItem(key)||0}catch(e){start=0}}
+  show(start,false);
+  addEventListener("hashchange",()=>{const i=fromHash(); if(i>=0)show(i)});
+  $(".pg-prev").onclick=()=>show(cur-1); $(".pg-next").onclick=()=>show(cur+1);
+  $(".pg-toc").onclick=()=>{toc.hidden=false}; $(".toc-close").onclick=()=>{toc.hidden=true};
+  toc.onclick=e=>{if(e.target===toc)toc.hidden=true};
+  document.querySelectorAll(".leaf .next").forEach(b=>{if(!b.querySelector("a")){b.classList.add("go");b.onclick=()=>show(cur+1)}});
+  addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==="ArrowRight")show(cur+1); else if(e.key==="ArrowLeft")show(cur-1); else if(e.key==="Escape")toc.hidden=true});
+  let t0=null; addEventListener("touchstart",e=>{const t=e.touches[0]; t0=(t.clientX>30&&t.clientX<innerWidth-30)?[t.clientX,t.clientY]:null},{passive:true});
+  addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
+    if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
+  if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
+})();
+%(scripts)s
+</script>
+</body>
+</html>
+""" % {"series": series, "share": share(series, "index.html"), "home": home_link(), "leaves": "\n".join(leaves), "toc": "".join(toc),
+       "scripts": "\n".join("(function(){%s})();" % j for j in scripts)}
+    open(os.path.join(BOOK, "index.html"), "w", encoding="utf-8").write(page)
+    print("bound", len(leaves), "chapters into", os.path.join(BOOK, "index.html"))
+
+def single():
+    """One self-contained HTML file: stylesheet, fonts and pictures inlined, so it opens offline from anywhere."""
+    import base64, mimetypes
+    page = open(os.path.join(BOOK, "index.html"), encoding="utf-8").read()
+    def data(rel):
+        path = os.path.join(BOOK, rel)
+        kind = {".woff2": "font/woff2", ".webp": "image/webp"}.get(os.path.splitext(rel)[1]) or mimetypes.guess_type(rel)[0]
+        return "data:%s;base64,%s" % (kind, base64.b64encode(open(path, "rb").read()).decode())
+    css = open(os.path.join(BOOK, "book.css"), encoding="utf-8").read()
+    css = re.sub(r"url\(([^)\"']+)\)", lambda m: "url(%s)" % data(m.group(1)), css)
+    page = page.replace('<link rel="stylesheet" href="book.css">', "<style>\n%s\n</style>" % css)
+    # pictures go straight into src, so the file still shows them where scripts don't run (some phone previews)
+    cache = {}
+    page = re.sub(r'src="(assets/[^"]+)"', lambda m: 'src="%s"' % cache.setdefault(m.group(1), data(m.group(1))), page)
+    left = re.findall(r'(?:src|href)="(?!data:|https?:|#|mailto:)([^"]+)"', page)
+    if left: sys.exit("not inlined: %s" % sorted(set(left)))
+    out = os.path.join(OUT, os.path.basename(BOOK.rstrip("/")) + ".html"); os.makedirs(OUT, exist_ok=True)
+    open(out, "w", encoding="utf-8").write(page)
+    print("packed", out, "%.1f MB" % (os.path.getsize(out) / 1e6))
+
+def pagemap(pdf):
+    """Report page of every numbered section, figure, table and appendix, found by reading the PDF page by page."""
+    import logging, pypdf
+    logging.disable(logging.CRITICAL)
+    m, refs = {}, False  # appendix headings count only after the "Appendix" heading
+    for i, text in enumerate((p.extract_text() or "") for p in pypdf.PdfReader(pdf).pages):
+        if "Contents" in text[:300]:
+            continue
+        for line in text.split("\n"):
+            s = line.strip()
+            refs = refs or s == "Appendix"
+            g = re.match(r"^(\d+(?:\.\d+){0,3})\.?\s+[A-Z][A-Za-z]", s)
+            if g and int(g.group(1).split(".")[0]) <= 12:
+                m.setdefault(g.group(1), i + 1)
+            g = re.match(r"^([A-H])\.?\s+[A-Z][A-Za-z]", s)
+            if g and refs:
+                m.setdefault("附录 " + g.group(1), i + 1)
+        for g in re.finditer(r"(Figure|Table)\s*(\d+)\s*[|:]", text):
+            m.setdefault(("图 " if g.group(1) == "Figure" else "表 ") + g.group(2), i + 1)
+    m["摘要"], m["_last"] = 1, len(pypdf.PdfReader(pdf).pages)
+    return m
+
+def locate(line, m):
+    """Pages for a locator line such as 「报告引言、6.2.3–6.2.5，图 16、图 17」; unknown items stop the build."""
+    pages, nxt = set(), lambda k: min([v for kk, v in m.items() if (kk[0].isdigit() or kk.startswith("附录")) and v > m[k]] + [m["_last"] + 1]) - 1
+    s = re.sub(r"第\s*(\d+)\s*节引言", r"\1", line)
+    s = re.sub(r"第\s*(\d+)\s*节全文", r"\1全文", s)
+    s = re.sub(r"第\s*(\d+)\s*节", r"\1", s)
+    s = s.replace("引言", "1").replace("目录", "").replace("及其引用", "")
+    s = re.sub(r"\d+(?:\.\d+)+\s*脚注\s*\d+", "", s)
+    for g in re.finditer(r"(图|表)\s*(\d+)(?:\s*[–-]\s*(\d+))?", s):
+        for n in range(int(g.group(2)), int(g.group(3) or g.group(2)) + 1):
+            pages.add(m[g.group(1) + " " + str(n)])
+    s = re.sub(r"(图|表)\s*\d+(?:\s*[–-]\s*\d+)?", "", s)
+    for g in re.finditer(r"附录\s*([A-H])", s):
+        pages.add(m["附录 " + g.group(1)])
+    s = re.sub(r"附录\s*[A-H]", "", s)
+    if "摘要" in s:
+        pages.add(1)
+    for g in re.finditer(r"(\d+(?:\.\d+)*)(?:\s*[–-]\s*(\d+(?:\.\d+)*))?(全文)?", s):
+        a, b, whole = g.group(1), g.group(2), g.group(3)
+        if a not in m or (b and b not in m):
+            sys.exit("no page for %r in %r" % (b if a in m else a, line))
+        pages.update(range(m[a], (nxt(b) if b else nxt(a) if whole else m[a]) + 1))
+    return sorted(pages)
+
+def pagelabel(pages):
+    runs = []
+    for p in pages:
+        if runs and p == runs[-1][1] + 1: runs[-1][1] = p
+        else: runs.append([p, p])
+    words = ["%d" % a if a == b else "%d–%d" % (a, b) for a, b in runs]
+    return "第 %s 页" % ("、".join(words) if len(words) <= 4 else "、".join(words[:3])) + ("" if len(words) <= 4 else "等")
+
+def cite():
+    import json, html as H
+    cfg = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8"))
+    m = pagemap(os.path.join(BOOK, "production", "source", "report.pdf"))
+    def link(label, url):
+        return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (H.escape(url), label)
+    def card(c):
+        c = c.group(0)
+        small = re.search(r"<small>(.*?)</small>", c)
+        loc = re.sub(r"<[^>]+>", "", small.group(1)).split("；")[0].split(" · ")[0].strip()
+        if loc.startswith("报告"):
+            pages = locate(loc[2:], m)
+            parts = [link(loc + (" · " + pagelabel(pages) if pages else ""), cfg["report"])]
+        else:
+            parts = [H.escape(loc)]
+        also = re.search(r'data-also="([^"]*)"', c)
+        for item in ([x for x in also.group(1).split(";") if x.strip()] if also else []):
+            label, url = item.split("|")
+            parts.append(link(label, url))
+        return c[:small.start()] + "<small>%s</small>" % "；".join(parts) + c[small.end():]
+    for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
+        s = open(p, encoding="utf-8").read()
+        s2, n = re.subn(r'<details class="note"[^>]*>.*?</div></details>', card, s, flags=re.S)
+        if s2 != s: open(p, "w", encoding="utf-8").write(s2)
+        print("cite", os.path.basename(p), n, "cards")
+
+def social():
+    """Render <book>/social.html with Chrome over the DevTools protocol. Each <section data-name data-w data-h data-out>
+    becomes production/out/social/NAME.png, data-out pixels wide. An <img data-page="03.html" data-sel="figure"> is
+    filled with a 390px-wide phone screenshot of that element of that chapter; data-text picks the first match whose
+    text contains it, data-until extends the clip to a later element (data-until-text narrows it), data-open opens
+    every card first, data-pad adds space above and below (default 6), data-max caps the height."""
+    import asyncio, json, shutil, socket, tempfile, time, base64, urllib.request
+    import websockets
+    src = os.path.join(BOOK, "social.html")
+    out = os.path.join(OUT, "social"); os.makedirs(out, exist_ok=True)
+    tmp = tempfile.mkdtemp(prefix="social-")
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+    chrome = subprocess.Popen([CHROME, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={tmp}/profile",
+                               "--allow-file-access-from-files", "--hide-scrollbars", "about:blank"],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    ws_url = None
+    for _ in range(100):
+        try:
+            pages = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list"))
+            ws_url = next(p["webSocketDebuggerUrl"] for p in pages if p["type"] == "page"); break
+        except Exception:
+            time.sleep(0.1)
+    if not ws_url:
+        chrome.kill(); sys.exit("could not start Chrome at " + CHROME)
+
+    async def run():
+        async with websockets.connect(ws_url, max_size=None) as ws:
+            seq = 0
+            async def send(method, params=None):
+                nonlocal seq
+                seq += 1; mine = seq
+                await ws.send(json.dumps({"id": mine, "method": method, "params": params or {}}))
+                while True:
+                    m = json.loads(await ws.recv())
+                    if m.get("id") == mine:
+                        return m
+            async def js(expr):
+                m = await send("Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True})
+                if m["result"].get("exceptionDetails"):
+                    raise SystemExit(m["result"]["exceptionDetails"].get("exception", {}).get("description", expr))
+                return m["result"]["result"].get("value")
+            async def load(path, width, scale):
+                await send("Emulation.setDeviceMetricsOverride", {"width": width, "height": 900, "deviceScaleFactor": scale, "mobile": width < 600})
+                await send("Page.navigate", {"url": "file://" + path})
+                await asyncio.sleep(1.5)
+                await js("document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode().catch(() => 0)))).then(() => 1)")
+            async def shot(clip, path):
+                m = await send("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True, "clip": dict(clip, scale=1)})
+                open(path, "wb").write(base64.b64decode(m["result"]["data"]))
+            await send("Page.enable")
+            # 1. the pieces each section asks for, cut from the chapters at phone width
+            await load(src, 1300, 1)
+            pieces = await js('[...document.querySelectorAll("img[data-page]")].map(i => ({ ...i.dataset }))')
+            for n, p in enumerate(pieces):
+                await load(os.path.join(BOOK, p["page"]), 390, 3)
+                if "open" in p:
+                    await js('document.querySelectorAll("details").forEach(d => d.open = true); 1'); await asyncio.sleep(0.3)
+                clip = await js("""(() => {
+                  const pick = (sel, text, after) => [...document.querySelectorAll(sel)].find(e =>
+                    (!text || e.textContent.includes(text)) && (after == null || e.getBoundingClientRect().top + scrollY >= after));
+                  const y = (e, edge) => e.getBoundingClientRect()[edge] + scrollY;
+                  const a = pick(%(sel)s, %(text)s);
+                  if (!a) throw new Error("not found: " + %(sel)s + " " + %(text)s);
+                  const b = %(until)s ? pick(%(until)s, %(untilText)s, y(a, "top")) : a;
+                  if (!b) throw new Error("not found: " + %(until)s);
+                  const h = y(b, "bottom") - y(a, "top") + 2 * %(pad)s;
+                  return { x: 0, y: y(a, "top") - %(pad)s, width: 390, height: Math.min(h, %(max)s) };
+                })()""" % {k: json.dumps(v) for k, v in dict(sel=p["sel"], text=p.get("text", ""), until=p.get("until", ""),
+                           untilText=p.get("untilText", ""), pad=float(p.get("pad", 6)), max=float(p.get("max", 1e9))).items()})
+                await shot(clip, os.path.join(tmp, f"piece-{n}.png"))
+            # 2. fill them in and render each section at its own size
+            await load(src, 1300, 1)
+            await js('(() => { [...document.querySelectorAll("img[data-page]")].forEach((i, n) => i.src = %s + "/piece-" + n + ".png"); return 1; })()' % json.dumps("file://" + tmp))
+            await js("Promise.all([...document.images].map(i => i.decode().catch(() => 0))).then(() => 1)")
+            for s in await js('[...document.querySelectorAll("section[data-name]")].map(s => ({ ...s.dataset }))'):
+                w = float(s["w"])
+                await send("Emulation.setDeviceMetricsOverride", {"width": 1300, "height": 900, "deviceScaleFactor": float(s.get("out", s["w"])) / w, "mobile": False})
+                await asyncio.sleep(0.2)
+                r = await js("""(() => { const r = document.querySelector('section[data-name=%s]').getBoundingClientRect();
+                  return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()""" % json.dumps(s["name"]))
+                path = os.path.join(out, s["name"] + ".png"); await shot(r, path); print("social", path)
+    try:
+        asyncio.run(run())
+    finally:
+        chrome.kill(); time.sleep(0.3); shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copy(os.path.join(out, "link-card.png"), os.path.join(BOOK, "share.png"))
+
+def gloss():
+    rows = []
+    for line in open(os.path.join(BOOK, "world.md"), encoding="utf-8"):
+        m = re.match(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(序章|终章|第\s*(\d+)\s*章)\s*\|", line)
+        if m:
+            n = 0 if m.group(3) == "序章" else 99 if m.group(3) == "终章" else int(m.group(4))
+            rows.append((m.group(1), m.group(2), n))
+    for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
+        n = int(os.path.basename(p)[:2]); s = open(p, encoding="utf-8").read()
+        body = "".join("\n    <tr><td>%s</td><td>%s</td></tr>" % (a, b) for a, b, k in rows if k <= n)
+        new = re.sub(r'(<table class="gloss">).*?(\s*</table>)', lambda m: m.group(1) + body + m.group(2), s, count=1, flags=re.S)
+        if new != s: open(p, "w", encoding="utf-8").write(new); print("gloss", os.path.basename(p))
+
+def shots(page=None):
+    import tempfile
+    d = os.path.join(BOOK, "production", "shots"); os.makedirs(d, exist_ok=True)
+    pages = [os.path.join(BOOK, page)] if page else sorted(p for p in glob.glob(os.path.join(BOOK, "*.html")) if not p.endswith("social.html"))
+    for p in pages:
+        out = os.path.join(d, os.path.basename(p).replace(".html", ".png"))
+        with tempfile.TemporaryDirectory() as tmp:  # own Chrome profile per run, so parallel runs don't collide
+            # Desktop at 1280px; phone at 390px through an iframe (headless Chrome won't lay out a window that narrow).
+            phone = os.path.join(tmp, "phone.html")
+            open(phone, "w").write('<body style="margin:0"><iframe src="file://%s" style="width:390px;height:14000px;border:0"></iframe>' % p)
+            for url, size, o in [("file://" + p, "1280,14000", out), ("file://" + phone, "390,14000", out[:-4] + "-m.png")]:
+                subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=4000",
+                                "--allow-file-access-from-files", f"--user-data-dir={tmp}/profile", f"--window-size={size}",
+                                f"--screenshot={o}", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                print("shot", o)
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3: sys.exit(__doc__)
+    BOOK = os.path.abspath(sys.argv[1]); OUT = os.path.join(BOOK, "production", "out")
+    a = sys.argv[2:]
+    if a[0] == "fonts": fonts()
+    elif a[0] == "gloss": gloss()
+    elif a[0] == "book": book()
+    elif a[0] == "art": art(a[1], "--cutout" in a)
+    elif a[0] == "faces": faces()
+    elif a[0] == "shots": shots(a[1] if len(a) > 1 else None)
+    elif a[0] == "single": single()
+    elif a[0] == "cite": cite()
+    elif a[0] == "meta": meta()
+    elif a[0] == "social": social()
+    else: sys.exit(__doc__)

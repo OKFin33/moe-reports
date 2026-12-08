@@ -1,0 +1,23 @@
+# moe-reports
+
+A method for turning a frontier-model technical report into an illustrated Chinese popular-science memoir told by the model itself, plus the books made with it.
+
+**Asked to make a book from a report? Follow `skills/moe-report/SKILL.md`.** It walks the user through the decisions and you through the rest. Read `README.md` for what the repository is and `method/README.md` for the method behind the skill.
+
+## Where things are
+
+- `skills/moe-report/`: the skill an agent follows to make a new book with a user (`SKILL.md`, candidate examples in `references/`).
+- `method/`: how a book is made (`README.md`), designing the cast (`world-building.md`), the editor's reading checklist (`checks.md`). Book-neutral; examples cite the first book.
+- `templates/`: starting files for a new book (chapter page, `book.css`, outline, world sheet, `plan.md` for decisions and progress, image prompt, writer brief).
+- `tools/`: `build.py <book-dir> <command>` (see its docstring: card citations with report pages, link-preview tags, font subsets, glossary sync from `world.md`, bound book `index.html`, offline single file, post images, art conversion and cutout, avatar crops, screenshots), `doctor.sh` (environment check), `fetch-fonts.sh`, `fetch-report.sh <book-dir> <pdf-url>`. `tools/fonts-src/` is local and ignored.
+- `books/<name>/`: one book. Chapter pages (`00.html` …), `book.css`, `assets/`, `fonts/` (subsets plus their OFL texts), `source.json` (report URL, site URL, description), `social.html` (post images), `share.png` (link-preview image), `outline.md` (chapter plan and the facts each chapter may use, with report section numbers), `world.md` (glossary and cast), `production/prompts/`. `production/out/`, `shots/` and `source/` are local and ignored.
+- `docs/decisions.md`: design decisions and their reasons.
+
+## Rules
+
+- Content follows the report. Every factual statement must trace to a report section; numbers are the publisher's self-reported figures. Interpretations are marked as the narrator's and noted in the card.
+- Main text stays at the "aha" level; mechanisms, numbers and report details go into folded cards (`method/README.md`, sweet spot).
+- Run the `method/checks.md` read before handing a chapter over. Rewrite flawed passages as whole blocks.
+- After any text change, regenerate citations (`build.py <book> cite`), rebuild the font subsets (`fonts`), rebind the book (`book`, which regenerates `index.html`; never edit it by hand) and check the page in a browser screenshot (`shots`).
+- Keep the method book-neutral: anything specific to one report or one cast lives under that book's directory.
+- Keep the repository publishable: no private notes, no process transcripts, no redistributed report text. Process belongs in git history, not in files.

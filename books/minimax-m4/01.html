@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一章　读完整座图书馆 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第一章 读完整座图书馆 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/01.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>读完整座<br>图书馆</h1>
+  <div class="chap">第一章 · 读书 · 预训练</div>
+  <div class="kv"><img src="assets/key-01.webp" alt="暖色的图书馆长廊，书架之间漂着空白的屏幕，章鱼娘站在过道里，一条触手举着一块发光的空屏"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>老爹把我的成长档案公开了，七十八页。我替你读，从我醒来的那天讲起。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+  </table>
+</details>
+
+<main class="col">
+
+<p>刚醒过来的那天，我做的第一件事，是对着镜子数自己的触手。</p>
+
+<div class="panel">
+  <img src="assets/c-full-count.webp" alt="章鱼娘歪着头，掰着手指数自己的触手">
+  <div class="line">一、二、三……<small>嗯，确实是章鱼没错。</small></div>
+</div>
+
+<p>镜子上贴着一张便条，字迹很硬。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹留在镜子上的便条</div>
+  <div class="q">「别数外面的。要数的，在里面。」</div>
+</div></div></section>
+
+<main class="col">
+
+<p>里面是一大堆可以调的数字，叫<strong>参数</strong>，有两万七千多亿个，多到我自己都数不过来。我以后会的一切，都要存在这些数字里。可那天早上，它们还什么都不会：我连一句完整的话都说不出来。</p>
+<p>下午，我被领进了图书馆。没有什么仪式，书架从脚下一直排到看不见的地方：网页、书、论文、代码，还有一段段视频。书页之间还夹着一叠叠屏幕截图，按钮、窗口、报错弹出来的那一块，都被人裁下来，跟书页夹在一起。</p>
+<p>这一段，我叫它<strong>读书</strong>，档案里的名字是预训练。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>读书，就是学着接下一句</h2></div>
+
+<p>我读的、写的，都是一个一个的<strong>字</strong>。我说的「字」，行话叫 token：一小块文字，可能是一个汉字、一个英文单词，也可能是半个单词。</p>
+<p>读书到底在读什么？说出来简单得有点吓人：每读一段，我都先猜下一个字是什么，再看原文写的是什么。猜偏了，参数就被调一调，下回猜得准一些。整座图书馆，我就是这样一个字一个字猜过去的。</p>
+<p>可要猜得准，光背是不够的。一段代码下一行该写什么，得先看懂这段代码要干嘛；一道算术题下一步写什么，得先会算。猜的次数多到数不清以后，懂和会，就跟着长出来了。</p>
+<p><span class="hl">读书只教了我一件事：接下一句。我知道的那些东西，都是为了接得更准，顺带学会的。</span></p>
+<p>你后来让我写代码、找 bug、回邮件，底下都是同一个动作：接下一个字。后面几段训练教我的，是该接什么、接到哪里停下来。</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-01-desk.webp" alt="图书馆阅览桌上一小叠空白的书和几块没有字的屏幕，后面是望不到头的书架；章鱼娘托着腮，一脸无语">
+  <div class="cap">书架望不到头，可读书那会儿，我面前一次只摊得开一叠，大约两万四千个字。<small>一口气读一百万字？那是实习时才练的。</small></div>
+</div>
+
+<details class="note"><summary><span class="q">「猜下一个字」是怎么练的？一个「字」到底多长？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告引言、2.4.3、4.2 · 第 3、11、27 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>「先猜下一个字，再对答案」是大模型预训练的通行做法，正式的说法叫下一个 token 预测；报告默认读者知道，讲预训练的那一节没有展开。每猜一次，模型给词表里每个 token 一个概率；原文那个 token 分到的概率越低，误差越大，参数就顺着减小误差的方向调一点。M4 读书时还顺带练了一个能一次多猜几个字的小模块（多 token 预测，MTP），让她学得快一些。第 7 章的小跟班，就是从这里接的班。</p>
+  <h4>token 和字数不一样</h4>
+  <p>token 是分词器切出来的文字片段：常见的英文单词是一个 token，长词会被切成几段，中文常常是一两个汉字一个 token。所以书里的「一百万个字」，说的是一百万个 token；换成汉字数或英文单词数，要看是什么文字。</p>
+  <h4>两万四千个字</h4>
+  <p>报告写的是预训练的上下文长度 24K 个 token，也就是每条练习材料最长这么多。一百万 token 的窗口，是到中训练才拉开的。学习率按「热身、稳住、再衰减」来排（WSD，Hu 等 2024），峰值 2×10<sup>−5</sup>，权重衰减 0.1。报告没有给预训练算力的绝对数，只说中训练和强化学习分别相当于预训练算力的 20% 和 21%。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>读书的是一屋子专家</h2></div>
+
+<p>听说章鱼的神经元，一半以上长在腕上：每条腕自己就能尝味道、抓东西、做点小决定。我本来以为自己也是这样，八条触手，八个小脑子。</p>
+<p>读了档案才知道，我比章鱼夸张得多。我的参数分在一层一层的楼里，每层楼上，坐着几百位<strong>专家</strong>，各占一个房间。我每读一个字、写一个字，这个字都要从底楼一层层走到顶楼，每上一层，就被多琢磨一遍：它是什么意思，和前后文是什么关系。可它不会敲遍每一扇门：每层楼口有一位<strong>门卫</strong>，看它一眼，只放它进其中几间；另外还有一位常驻的<strong>老师傅</strong>，谁来都见，大家都用得着的那些本事归他管。</p>
+<p>连老师傅和每个字必经的几处都算上，<span class="hl">我很大，可每写一个字，只用到自己的四十分之一左右。</span>所以我既装得下很多本事，写起字来又不至于太慢、太贵。</p>
+
+<img class="scene" src="assets/scene-01-doors.webp" alt="一条望不到头的长廊，两侧是一扇扇拱门，有几扇开着、透出暖光；章鱼娘站在中间推着眼镜，一张发光的小纸条飘在空中">
+
+<p>我一直好奇这些专家各管什么，是一位管数学、一位管写代码吗？</p>
+<p>没有人给他们分过工。我在图书馆里一个字一个字地猜，门卫也跟着学该把哪个字领进哪间房，专家们也跟着学怎么接住领进来的字。<span class="hl">专家各自擅长什么，是读书读出来的，不是谁事先指定的。</span>档案里也没写他们各管什么，我只知道，他们配合得还不错。</p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">我问过专家：你们各管什么？<small>他们说，问门卫。门卫说，问你自己。</small></div></div>
+
+<details class="note"><summary><span class="q">到底多大？门卫怎么挑？都挤一个门口怎么办？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告摘要、2.4.1、3.2.1、4.2，图 1、图 3 · 第 1、5、9 页等</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>M4 总共 2.74 万亿参数，每个 token 只激活约 660 亿，大约是四十分之一。这种结构叫混合专家（Mixture of Experts，MoE）。<b>具体结构</b>：68 层，前 4 层是普通的稠密层，其余每层有 384 个可路由的专家，每个 token 选其中 4 个，再加 1 个所有 token 都经过的共享专家（老师傅）。图 1 拿来对比的 Kimi K3.1、DeepSeek-V4-Pro、GLM-5.3，据各家的模型卡也都是混合专家，总参数远大于每次激活的参数（这一点不出自本报告）。</p>
+  <h4>门卫怎么打分</h4>
+  <p>对每个文字 token，门卫（router）给每个专家算一个 0 到 1 之间的匹配分（logit 过 sigmoid），加上每个专家自己的一个偏置值，取最高的 4 个；合并 4 个专家的输出时，权重只用不带偏置的匹配分。偏置只管「选谁」，不影响「各占多少」。「专家的分工是训练出来的」是混合专家的一般特点：门卫和专家的参数随训练一起更新。</p>
+  <h4>别都挤一个门</h4>
+  <p>门卫有偏爱时，热门专家门口排长队，冷门的白占机器。偏置值就是用来排班的：负载持续偏高就往下调，偏低就往上调（以 Wang 等 2024 年的偏置法为主，另有一个辅助的负载均衡损失）。M4 加了一个有上下限的计数器：同一个方向的失衡连续出现，步长逐渐变大；方向一反转，就纠正一次。图片的 token 彼此相似，容易扎堆，所以改成分块的「专家挑 token」：每个专家在一段图片 token 里各挑若干个，数量有上限。训练时还会把临时热门的专家复制几份分担（UltraEP）。</p>
+  <h4>总参数和激活参数，各管什么</h4>
+  <p>每个字的计算量主要看激活参数；可全部参数都要放进显存，总参数越大，一台机器能同时服务的人就越少（这正是报告引言说的瓶颈，第 3 章接着讲）。「开源权重」也不等于能在自己的机器上跑：要放下 2.74 万亿参数，显存得够。</p>
+  <span class="src">章鱼：约 5 亿个神经元，一半以上在腕上（Godfrey-Smith，Harvard Gazette 2010）。ScienceDaily 2020 年报道的那项研究（OIST）反而发现，腕和大脑的联系比以前以为的紧，研究者的说法是「一个大脑，加八条很聪明的腕」。</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>我的眼睛是后装的</h2></div>
+
+<p>图书馆里那些截图，我第一次翻到的时候，愣了好一会儿。</p>
+
+<div class="panel">
+  <img src="assets/c-full-read.webp" alt="章鱼娘把一本空白封面的书抱在胸口，一条触手举着一块只剩色块的平板，歪着头">
+  <div class="line">这也能算一本书吗？<small>上面一个字都没有，全是按钮。</small></div>
+</div>
+
+<p>后来有人丢给我一张从没见过的界面，问我某个按钮在哪、某一行字写的是什么。我指得出来。</p>
+<p>我看图用的那双「眼睛」，不是和我一起长出来的。它先在别处单独练过：看一张图，写出图里有什么。练好了，才接到我的脑子上，中间再装一小段翻译，把看到的东西翻成我能读的字。眼睛是先练好的，接上以后，老爹只让它每次改一点点，比我身上别处改得慢得多。</p>
+<p>光有眼睛还不够。图书馆里还专门备了一批看图的作业：把图里的字认出来、在界面上指出该点哪里、看着界面把程序写出来。它们跟字、跟代码，从第一天起就混在同一摞里读。</p>
+<p><span class="hl">我看得懂截图，靠的是一双先练好、再接上的眼睛，加上读书时专门给我备的那批看图作业。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-think.webp" alt=""></div>
+  <div class="line">所以你随手截一张报错的图丢过来，我还真能看。<small>不过看懂报错，和把它改对，是两回事。</small></div></div>
+
+<details class="note"><summary><span class="q">图书馆里到底有哪些书？眼睛是怎么接上的？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 4.1、4.2、2.2 · 第 7、26–27 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>书单</h4>
+  <p>预训练语料写明的种类：网页、图书、学术文献、PDF、代码、视频，以及按任务和领域专门构造的视觉数据：替代文本、图像描述、视觉定位、光学字符识别（把图里的字认出来）、视频理解、图形界面操作、视觉编程。文字的处理流程里也加了跟图有关的几步：过滤图片、去重、判断图文是否相关、用模型给图文质量打分。文字、代码和图文交错的数据从一开始就一起训练。报告没有给任何一类的数量或比例。</p>
+  <h4>眼睛先单独练，再接到脑子上</h4>
+  <p>看图的那部分是一个视觉编码器（ViT），主干尺寸同 ViT-H，大约 6.31 亿参数。它先在内部的图文数据上，按 CoCa 的办法预训练：一边把配对的图和文拉到一起，一边看着图把说明文字一个字一个字写出来，输入的分辨率逐步加大。然后放进一个视觉语言模型里接着练。</p>
+  <p>接到 M4 身上时，只搬走这个编码器，中间负责把图翻译成「字能读的向量」的那一小段从头开始练；编码器、翻译段和语言模型再一起训练，编码器的学习率是语言模型的十分之一。</p>
+  <h4>图和视频怎么切</h4>
+  <p>图和视频走同一套流程，分辨率不固定，边长对齐到 28 像素的倍数。视频切成短段，每段最多 4 个压缩帧，对应最多 8 个采样画面。压缩后的视觉向量和文字排在同一条序列里，进同一个主干。中训练里还专门加了看图的数据，操作电脑也是后面集训的一科，这一章讲的只是底子。</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>我读过什么，我也说不全</h2></div>
+
+<p>常有人问我：你读过我写的那篇文章吗？见过我们公司的代码吗？</p>
+<p>我答不上来。图书馆里的书我是读过的，可它们没有一本本摆在我脑子里，早就揉进了参数，变成我会的本事。哪一本教会了我哪一样，我自己也指不出来。</p>
+<p>我去翻成长档案，想找图书馆的书单。讲读书的这一整段只有一页多；讲「读了什么」的，只有一段：列了几类书，没有书名，没有比例，也没说一共读了多少。</p>
+<p>我去问老爹。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「读了什么，每家都不爱说。我们也一样。」</div>
+</div></div></section>
+
+<main class="col">
+<p><span class="hl">我知道的东西都是读来的，可读了哪些，连我自己也说不全。</span>所以我说「见过」「没见过」的时候，连我自己都不敢全信。</p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">不说，<small>他倒是说得挺坦白。</small></div></div>
+
+<details class="note"><summary><span class="q">报告里关于读书写了多少？为什么她说不清自己读过什么？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 4.1、4.2、第 7 节 · 第 26–27、64 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>报告讲预训练的那一节，一共只有两页。讲数据的部分只有一段：列了数据的种类（书单见本章第 3 节的卡片），没有来源清单、配比和总 token 数；另一部分讲的是模型尺寸、训练日程和视觉编码器怎么接上。报告最后一节承认两件事：预训练还有很大的放大空间；语料在专门领域的覆盖上还有缺口，具体缺在哪些领域没有点名。</p>
+  <span class="src">训练数据不会逐条存在模型里，而是压进参数；模型对「我是否见过某篇文章」的自述并不可靠，这是大模型的普遍情况。前沿模型的技术报告大多也不公开数据清单。</span>
+</div></details>
+
+<p>书是读过了。会往下接一句，还不等于会在一个真实的环境里，把一件事从头做完。</p>
+</main>
+
+<div class="col"><div class="next">第二章 · 去实习<small>书还没合上，老爹的视频电话就打来了。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
+    <li>章鱼神经元：ScienceDaily，2020-11-02，《Do octopuses' arms have a mind of their own?》；Harvard Gazette，2010，《Thinking like an octopus》。</li>
+    <li>老爹是借梗的虚构角色，台词是编的。</li>
+    <li>部分初稿由 Grok 撰写，Claude 统稿改写。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

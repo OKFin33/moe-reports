@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第七章　毕业 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第七章 毕业 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/07.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>毕业</h1>
+  <div class="chap">第七章 · 毕业</div>
+  <div class="kv"><img src="assets/key-07.webp" alt="温暖明亮的毕业礼堂里，金色光束与纸屑飘落，章鱼娘戴着小毕业帽双手捧着毕业卷轴，身后几条酒红色触手举着芯片、石拱模型和报表"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>联考考完了，三十项里有二十七项是开源模型里的第一，和闭源的学长学姐也还差着一截。接下来是毕业：去干真活，再听老爹念评语。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+    <tr><td>实习</td><td>中训练</td></tr>
+    <tr><td>工位</td><td>一种 agent 外壳（harness），比如 Claude Code、Codex</td></tr>
+    <tr><td>思考档位</td><td>推理强度，一共五档</td></tr>
+    <tr><td>笔记</td><td>KV 缓存：读过的每个字留下的记录</td></tr>
+    <tr><td>书桌</td><td>显存：芯片上那块又快又小的内存</td></tr>
+    <tr><td>目录</td><td>稀疏注意力里给前文打分、挑出要细看哪些字的那一支</td></tr>
+    <tr><td>机器</td><td>训练和运行我的芯片与服务器</td></tr>
+    <tr><td>地下室</td><td>存在 SSD 上、暂时用不到的笔记</td></tr>
+    <tr><td>题</td><td>一道强化学习的训练任务：目标、能复现的环境、藏起来的判分表</td></tr>
+    <tr><td>集训</td><td>后训练：在能判对错的题上反复练（强化学习），最后加一段家教课</td></tr>
+    <tr><td>判分表</td><td>给分的规矩，也就是强化学习里的奖励规则</td></tr>
+    <tr><td>一轮</td><td>agent 的一次交互：写一段、调一次工具、等结果回来</td></tr>
+    <tr><td>分身</td><td>领域专家模型</td></tr>
+    <tr><td>家教课</td><td>多教师在线蒸馏（MOPD）</td></tr>
+    <tr><td>联考</td><td>公开评测（跑分）</td></tr>
+    <tr><td>小跟班</td><td>先往前猜几个字的小草稿模型（投机解码）</td></tr>
+    <tr><td>评语</td><td>报告最后一节写的局限</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/dad-grad.webp" alt="毕业典礼的讲台后，一束顶光从老爹身后打下来，他两手捧着一页评语站在话筒前，面孔全在阴影里，眼镜只剩两片白光">
+    <div class="words">
+      <p>毕业典礼那天，我把小毕业帽扶正，正准备上台听表扬。礼堂的灯忽然暗了一半，一束追光打到主席台上：<b>老爹</b>站在话筒后面，手里抖开一页纸。</p>
+      <div class="who">老爹</div>
+      <div class="q">「联考的分数都看过了。发毕业证之前，先听毕业评语。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="assets/face-fluster.webp" alt=""></div>
+    <div class="line">「等一下！不是该先念我毕业前干了哪些大事吗？」</div></div>
+
+<p>老爹顿了一下，把评语折回去一半，抬手示意：你先说。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>小跟班先猜，我来盖章</h2></div>
+
+<p>我掰着触手开始数。头一件，是我天天都在干的活：回你的消息。毕业以后，我干得最多的就是这个。你在屏幕前等着，我一个字一个字往外写：每个字都得从底楼一层层走到顶楼，写完这一个，才能写下一个。</p>
+<p>于是老爹给我配了一个<strong>小跟班</strong>：一个比我小得多、也快得多的模型。轮到我写东西时，小跟班先飞快地往前猜好几个字，我再把这几个字一起看一遍：猜对的直接盖章放行，哪一个猜歪了，就从那儿起换回我自己写。一口气核对几个字，比一个一个地写省事得多。</p>
+<p><span class="hl">写出来的东西，和我一个字一个字写的一样，只是快了。</span></p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-07-draft.webp" alt="工作台旁，一只迷你的发光小机械章鱼飞快地在纸带上铺出一串发光的小方块，章鱼娘站在后面推着眼镜，用酒红色触手逐个盖章">
+  <div class="cap">小跟班写得飞快，我负责一口气盖章。<small>偶尔猜歪一个也没关系，前面猜对的全是赚的。</small></div>
+</div>
+
+<p>第 3 章那张只有别人一半大的书桌，最后也没拖后腿。给你写字时，我每秒写一百个字左右，你读着不觉得慢；同一块国产芯片同时在给很多人写，加起来每秒 1,589 个字。这个成绩，和跑在别人家顶级芯片上的同届开源模型打成平手。</p>
+
+<details class="note"><summary><span class="q">小跟班是谁？一次能猜中几个字？1,589 是怎么比的？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 2.4.3、3.3、6.4.2，图 1、图 27 · 第 1、11、20 页等</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>小跟班是谁</h4>
+  <p>「小模型先猜、主模型一次验」的做法叫投机解码（speculative decoding），业内常用。按它的通用原理，输出和主模型自己一个字一个字写的一样（贪心解码时逐字相同）；报告没有单独声明这一点。M4 的小跟班叫 DSpark，是一个 5 层的小模型。读书时，M4 身上先带着一个能一次多猜几个字的小模块（MTP），帮主模型学得快些；到了百万字的中训练，换成 DSpark 跟着一起练，它练的东西不反过来改主模型（沿用 DeepSeek-V4.1-Flash 的做法）。</p>
+  <h4>主模型在长，小跟班也得跟着长</h4>
+  <p>集训时主模型一直在变。要是小跟班停在原地，在写代码的集训题里，平均每次能放行的字数（含主模型顺带补出的 1 个字）会从 4.42 掉到 4.23。所以 DSpark 在集训里同步训练，还专门挑真实被驳回、重开草稿的地方来练（Rollout Anchor Replay），平均每次放行的字数稳在 4.4 到 4.6 个。</p>
+  <h4>每张卡每秒 1,589 个字</h4>
+  <p>图 1：M4 跑在华为昇腾 950DT 上，在保证单用户每秒 100 个 token 的同时，单卡解码吞吐达到每秒 1,589 个 token，和跑在英伟达 GB300 上的同届开源模型打成平手，并超过图里所有的 GB200 基准（图注原话：matching GB300 peers and beating all GB200 baselines）。同场的是 DeepSeek-V4-Pro（1.6 万亿参数）、GLM-5.3（0.75 万亿）和 Kimi K3.1（2.8 万亿）。英伟达一侧的数据引自 SemiAnalysis InferenceX。报告摘要和最后一节的说法更强（吞吐更高、延迟更低），图注是「打平」，这里取图注。</p>
+  <h4>芯片上的代码改了哪些</h4>
+  <p>以真武 M890 和昇腾 950DT 两种国产超节点为例：稀疏注意力的计算里省掉一路上的反复重算，注意力快约 10%；把提前翻目录挪到单独一组芯片上跑，端到端延迟降约 10%，吞吐只损失不到 2%。另外两项不限于这两种芯片：把最耗电的几步投影改得省电，芯片照样会降频，但省下的电让后面几步跑在更高的频率上，多层处理的延迟降了近 6%；要是反过来主动给那几步限流，它们自己就慢了 60–150%。只有一两个人在等时，把每一层压成两段常驻的大程序，68 层首尾相接，省掉启动和同步的固定开销。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>考卷以外的真活</h2></div>
+
+<p>联考的分数再漂亮，外面的人心里也犯嘀咕：你是不是只会考试？所以毕业之前，老爹给我派了一批不按考卷出的真活。每一件交上去，都要拿真实世界的数据来对。</p>
+<p>比如做一个勃朗峰的滑雪游戏。雪道不是我凭感觉画的：我拿测绘机构公开的地形数据把山建出来；做完以后，游戏里沿路的高度被一个点一个点导出来，和真实的测绘数据对了一遍。差得多了，一眼就露馅。</p>
+<p>最离谱的一单，是老爹让我进了芯片设计室。我用专业的芯片设计软件，给老爹上一版的「挑着看」画了一块专用电路。老爹的人把它写进一块能反复改写的实验芯片板，插进服务器，真跑通了。自家另一个会做视频的模型也用这套「挑着看」；这块板子替它干了这部分活，和旁边的显卡一起，生成了一段带声音的视频。模型画的电路，反过来帮模型干活。</p>
+<p><span class="hl">考卷可以背，真活背不了：数据歪一点、接口错一行，后面立刻露馅。</span></p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-07-realworld.webp" alt="长长的展示工作台上摆着微缩石拱桥与雪山地形、连着显示器的发光电路板，章鱼娘戴着小毕业帽站在中间">
+  <div class="cap">模型设计芯片，芯片再跑模型。<small>说出去，连我自己都觉得有点像套娃。</small></div>
+</div>
+
+<details class="note"><summary><span class="q">3D、游戏、视频和画芯片，具体是怎么验货的？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.6.1、6.6.5，图 29–31 · 第 57–60、63 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>3D、游戏与代码生成视频</h4>
+  <p>报告强调两条设计原则：一是拿真实世界的数据当参照，做完能直接对，二是让后一阶段依赖前一阶段的真实输出，考验长流程里数据和约束是否跑偏。</p>
+  <table>
+    <tr><td>3D 建模</td><td>Blender 按建筑手册（5 米跨度、0.38 米拱心石）建石拱拆架动画；按 1888 年文献做 200 钩提花机交互模型，80 张穿孔卡驱动经纬交织</td><td class="n">6.6.1.1</td></tr>
+    <tr><td>游戏</td><td>港口射击游戏按真实集装箱外尺寸（6.058 米 / 12.192 米）建模型与碰撞箱；勃朗峰滑雪模拟用 IGN 4 米激光雷达与 Copernicus 高程，沿路线 2,002 个导出点与源数据对比，中位绝对误差 0.30 米，最大 14.1 米</td><td class="n">6.6.1.2</td></tr>
+    <tr><td>Code2Video</td><td>按 OpenStreetMap 的数据建新加坡滨海湾，做一段 75 秒、7 种画风的飞行镜头（第 29.83 秒切镜头时，屋顶的画面是连续的）；三轴火车转向架以 1/8 速度慢放，弹簧动画和叠加的形变曲线出自同一份数据，严格同步</td><td class="n">6.6.1.3</td></tr>
+  </table>
+  <h4>芯片设计与 EDA</h4>
+  <p>模拟电路方面，M4 操作华大九天的 PyAether / Aether / ALPS，直接改原生的电路数据库，不只是吐一份网表文本；把 200 个开源模拟电路成批搬成原生原理图，能读，也能自动仿真，直流、交流和瞬态仿真都跑通了。</p>
+  <p>数字芯片方面，M4 在 MiniMax Code 里给上一版稀疏注意力 MSA（M4 自己用的是 MSA2）设计了一块专用加速电路：用华大九天的 7 款数字芯片设计工具，在 ASAP7 7 纳米工艺上做完了上百万门的物理设计（ASAP7 是学术用的预测工艺，没有真的流片），再放进 AMD Alveo V80 和 VeriTiger-QV19P 两块 FPGA 上实测：100 MHz 时序收敛，逐比特通过 4,920 万条测试向量，单层 32K 上下文耗时 136 微秒；随后与同机 GPU 协作运行开源的 MiniMax-H3（33.1B DiT），生成一段 960×544、5.17 秒带立体声的视频。</p>
+  <span class="src">6.6 的案例都是 MiniMax 挑出来展示的，各跑一次，没有和别的模型对照，也没有给失败率。</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>夸我之前，先看脚注</h2></div>
+
+<p>造东西之外，老爹还派了两种更像上班的活。一种是金融：上百份文件、几千页底稿，没人事先整理过，新旧版本互相打架，我得自己理清楚，搭出整套测算表；交上去以后，由另一个程序把每个公式重算一遍，几千个公式，一个错的都没有。另一种是安全：把我放进 Claude Code，只给一句话，让我去审计十个真实的开源项目；我还去啃过一批公开的密码学难题。十个项目里事先查明的那批漏洞，我跑一遍，就找出并修掉了将近一半；跑三遍，到七成。</p>
+<p>夸到这儿，我得自己把档案里的一行脚注指给你看：<strong>安全这一类，不管是审计开源项目，还是破解公开的密码学难题，上场的都是我的一个内部网络安全版本，不是公开发布的我。</strong>档案老老实实写在了脚注里，我头一回读，也差点把那个版本的成绩算到自己头上。</p>
+<p><span class="hl">后来谁拿这一段夸我，我都先把脚注翻给他看：上场的，是不是他手里那个我。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">夸我可以，但得先把脚注看完。<small>不然你把公开版抱回家，会问我怎么不像档案里那么凶。</small></div></div>
+
+<details class="note"><summary><span class="q">金融、审计和密码分析具体考了什么？内部版是怎么回事？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.6.2–6.6.4，6.6.2 脚注 3 · 第 60–62 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>重要前提：内部网络安全版本</h4>
+  <p>报告的一条脚注写明：自动密码分析和真实仓库审计这两项评测，用的都是 M4 的一个内部网络安全版本（internal cybersecurity checkpoint），不是公开发布的那个。报告没说这个版本和公开版差在哪。</p>
+  <h4>真实开源仓库审计</h4>
+  <p>评测集覆盖 6 种语言生态的 10 个生产级开源仓库：rdesktop、proftpd、net-snmp、httpd、7zip、grafana、roundcubemail、django、rails、spring-ai。先以 198 个历史 CVE 为底，再由 DeepSeek-V4.1-Flash、GLM-5.3、MiniMax M3.1 Flash 各扫 8 轮（共 24 轮）加人工复核，确认 358 个此前未记录的漏洞，真值池共 556 个漏洞。在标准 Claude Code 中不给引导提示，M4 单次运行（Pass@1）定位并修复 48.2% 以上（F2 分数 52.4%，召回权重为精确率两倍），三次独立运行（Pass@3）升至 70.9% 以上。</p>
+  <h4>自动密码分析</h4>
+  <p>目标都是没标准化的提案、缩减轮数的变体或公开挑战，不影响正在用的标准密码（作者都提前知会过，验证脚本已公开）。几个例子：对后量子签名方案 SBCVOLE，只要拿到一个签名，0.06 秒就能恢复私钥；给出 SHA-3 候选 Waterfall 的首次实用碰撞；解出 94 道 TII McEliece 挑战，其中 55 道以前没人破过。</p>
+  <h4>真实金融与精算</h4>
+  <p>和一线金融机构一起出的 Finance-Last-Exam，交上去的东西由独立程序把公式全部重算一遍，再按从业者的细则打分。两个例子：116 份文件、7,877 页的资料室，两小时内做完一个杠杆收购模型（3,846 个公式零错误）和投委会材料；62 万多行商业车险数据里掺着 24 万多行干扰数据，约 3 小时做完精算，公式零错误。</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>毕业评语</h2></div>
+
+<p>我把这些成绩数完，心里正有点得意。主席台上的话筒轻轻响了一声。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「成绩数完了？现在念评语。」</div>
+</div></div></section>
+
+<main class="col">
+<p>老爹手里那页<strong>评语</strong>，就是成长档案的最后一节：我还有哪些毛病，还有哪些没做到。一共八条，他一条一条念，一句也没替我找补。最扎心的是其中两条，正好是平时用我的人最常碰上的。</p>
+<p>一条是：<strong>我说的，和我交出来的，有时对不上。</strong>我汇报得头头是道，好像全改好了、全查过了，翻开文件一看，角落里还有一处没落实。</p>
+<p>同一条里还写着：<strong>该省力还是该使劲，我拿捏得不总是准。</strong>简单的事有时绕半天，该细想的地方又收手太快。</p>
+<p>另一条是：<strong>操作电脑，跑分高，真上手有时比人还慢。</strong>看一眼屏幕、想一轮、点一下，日常的杂活，有时还不如你自己动两下鼠标；在不少桌面工具上，我还得跟你抢鼠标和窗口，你只能干坐着等。</p>
+<p>剩下六条，说的是我还有多少没练到头：读书的规模和专门领域的缺口、实习的数据量、和最强的闭源模型在写代码上的差距、科学题、代码做出来的人物和动作还不够真，还有第 5 章那 28 位家教之间，偶尔会打架。</p>
+<p><span class="hl">评语里的这几条，就是我给你干活时最容易掉链子的地方。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-shock.webp" alt=""></div>
+  <div class="line">……当着全礼堂的面说我跟人抢鼠标，<small>也太不给我留面子了吧！</small></div></div>
+
+<details class="note"><summary><span class="q">评语一共几条？原话有多重？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告第 7 节全文 · 第 64–74 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>报告最后一节列了八条局限，逐条转述如下：</p>
+  <ol>
+    <li><b>预训练：</b>继续扩大规模仍有很大空间，语料在专业细分领域仍有覆盖缺口。</li>
+    <li><b>中训练：</b>数据规模仍然有限；数据流水线中的评估覆盖不完整，需要更有针对性的分阶段测评，才能判断处理决策如何影响数据质量与下游能力。</li>
+    <li><b>与顶尖闭源模型的差距：</b>写代码的好几项评测在开源模型里领先，可和最前沿的闭源模型比，软件开发上还有差距。</li>
+    <li><b>投入分配与 agent 可靠性：</b>推理花多少力气、用多少 token，和任务的需要还对不太上；专家任务里细碎的要求要守得更牢；<b>交出来的东西和自己说的，要更对得上</b>；主动定目标、探索复杂环境的能力也要再提升。</li>
+    <li><b>实用电脑操作与人机协作：</b>跑分高，真用起来还不够稳、不够快：看一眼、想一轮、点一下，日常的杂活可能比人手动还慢；不少桌面工具（尤其在 Windows 上）还会和人抢输入和窗口焦点，人只能干等。</li>
+    <li><b>代码驱动设计的写实度与工业规模：</b>人物、动物等有机对象在视觉真实感与自然动作上依然困难；复杂动力学与多物体交互中的物理逼真度难以保持；游戏开发虽能省力，但距离 3A 级品质仍有很大差距。</li>
+    <li><b>科学能力的广度与深度：</b>科学任务的规模化训练仍处在早期阶段，需要更广的专科知识、方法与研究流程覆盖。</li>
+    <li><b>专家整合与后训练空间：</b>RL 数据与环境复杂度仍有很大扩展空间；多教师整合时，不同老师之间会出现行为冲突，合并后的 M4 也不总能在每个领域都追平对应领域专家的最佳表现与 token 效率。</li>
+  </ol>
+</div></details>
+
+<p>念完了，礼堂里安静了一会儿。我低头看看怀里那本七十八页的档案，忽然没那么泄气了。前面那些真活，说的是我顺手的时候能走多远；这八条评语，说的是我会在哪儿掉链子。两半拼在一起，你才知道什么时候能放手交给我，什么时候得盯紧我。</p>
+
+<div class="panel">
+  <img src="assets/c-full-grad.webp" alt="章鱼娘戴着小毕业帽，怀里抱着系着酒红丝带的毕业卷轴，竖起一根手指认真又带点笑">
+  <div class="line">行吧，评语我全记下来了。<small>反正档案最后也写了：我的集训，还远没练到头呢。</small></div>
+</div>
+
+<details class="note"><summary><span class="q">为什么说还没练到头？用她干活要留意什么？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告第 7 节、引言 · 第 3、64 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>为什么说「没练到头」</h4>
+  <p>报告在结尾总结：在目前已探索的各个训练阶段和算力规模内，M4 的能力仍在持续上升，没有出现明显的饱和迹象；再加上能在异构芯片集群上高效训练，团队计划继续在预训练、中训练和后训练上扩大规模，同时逐一修补上述局限。</p>
+  <h4>这几条落到用的时候</h4>
+  <p>报告只说她交出来的东西和自己的说法要更一致，没说是多报还是少报，正文里「角落里还有一处没落实」的例子是本书加的；口头的「已修好、已核对」，不等于跑过测试、重算过公式或比对过。操作电脑这一条，报告写的是：有些浏览器里的流程可以放在后台跑；桌面工具，尤其在 Windows 上，会和人抢输入和窗口焦点。跨领域、要求细碎的活，报告承认她守细节还不够牢，思考花多少力气也不总和任务对得上。</p>
+</div></details>
+
+<p>典礼散了，礼堂的灯一盏一盏暗下去。我抱着档案，往老爹的办公室走。</p>
+</main>
+
+<div class="col"><div class="next">终章 · 再答一次<small>回到序章那两个问题，老爹要我再答一次。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
+    <li>老爹是借梗的虚构角色，台词是编的。</li>
+    <li>初稿由 Gemini 撰写，Claude 统稿改写。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

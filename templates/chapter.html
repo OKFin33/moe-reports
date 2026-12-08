@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第N章　章名 · 书名</title>
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+<!-- 章节模板。各部分的写法见 method/README.md 与 method/checks.md。不用的部分直接删。 -->
+
+<header class="cover">
+  <div class="series">书名</div>
+  <h1>章名第一行<br>第二行</h1>
+  <div class="chap">第N章 · 这一段人生</div>
+  <div class="kv"><img src="assets/key-NN.webp" alt="主视觉的文字描述"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>一两句话：上一章到哪了。</p>
+  <table class="gloss">
+    <tr><td>书里的说法</td><td>真实概念</td></tr>
+  </table>
+</details>
+
+<!-- 开场：相邻两章不用同一种（见 checks 第 12 条）。带图的夜色条： -->
+<section class="night">
+  <div class="stage">
+    <img src="assets/villain-SCENE.webp" alt="反派在这一章场景里的样子">
+    <div class="words">
+      <p>场景交代。</p>
+      <div class="who">反派</div>
+      <div class="q">「他的一句话。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <!-- 台词：头像，只管情绪和笑点 -->
+  <div class="say"><div class="face"><img src="assets/face-shock.webp" alt=""></div><div class="line">「台词。」</div></div>
+
+<!-- 一节 -->
+<div class="sec"><span class="n">01</span><h2>这一节的问题</h2></div>
+<p>处境，主角的经历。<span class="hl">这一节的「原来如此」，就是叙述里的这一句。</span></p>
+
+<!-- 有身体动作的情节：全身立绘和台词放进一个分格；情绪到顶的那一格用 class="panel burst" -->
+<div class="panel">
+  <img src="assets/c-full.webp" alt="动作描述">
+  <div class="line">台词。<small>第二行。</small></div>
+</div>
+
+<!-- 场面：情景图；需要时把台词放进图上的字幕框 -->
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-NN.webp" alt="场面描述">
+  <div class="cap">台词。<small>第二行。</small></div>
+</div>
+</main>
+
+<!-- 转折点：不带图的夜色条，每节最多一次 -->
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">反派</div>
+  <div class="q">「他的一句话。」</div>
+</div></div></section>
+
+<main class="col">
+<!-- 卡片：默认收起，从正文停下的地方往深处讲 -->
+<!-- 小字只写定位，build.py cite 把它变成带页码的链接；报告以外的来源写进 data-also（见 method/checks.md 第 14、15 条） -->
+<details class="note" data-also=""><summary><span class="q">一个让人想点开的问题？<small>报告引言、x.y，图 n</small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>小标题</h4>
+  <p>机制、数字、共识程度。正文不写节号和网址。</p>
+</div></details>
+</main>
+
+<div class="col"><div class="next">下一章 · 章名<small>一句预告。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="报告页面的网址">报告全名</a>（日期）。文中数字均为报告方自报。</li>
+    <li>反派是借梗的虚构角色，台词多是编的，有几句借用或改编了公开言论，用法不代表原意。借用的几句出自：〈出处〉。</li>
+    <li>角色、插图、字体的版权与许可。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

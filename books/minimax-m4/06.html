@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第六章　期末联考 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第六章 期末联考 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/06.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>期末联考</h1>
+  <div class="chap">第六章 · 联考 · 评测</div>
+  <div class="kv"><img src="assets/key-06.webp" alt="开考前的考场，一排排空桌子和空白的卷子；章鱼娘坐在前排，远处的监考席还空着"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>书读完了，工位也坐过了，集训和家教课都上完了。这一章是期末。考场上别的模型只有名字，没有人。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+    <tr><td>实习</td><td>中训练</td></tr>
+    <tr><td>工位</td><td>一种 agent 外壳（harness），比如 Claude Code、Codex</td></tr>
+    <tr><td>思考档位</td><td>推理强度，一共五档</td></tr>
+    <tr><td>笔记</td><td>KV 缓存：读过的每个字留下的记录</td></tr>
+    <tr><td>书桌</td><td>显存：芯片上那块又快又小的内存</td></tr>
+    <tr><td>目录</td><td>稀疏注意力里给前文打分、挑出要细看哪些字的那一支</td></tr>
+    <tr><td>机器</td><td>训练和运行我的芯片与服务器</td></tr>
+    <tr><td>地下室</td><td>存在 SSD 上、暂时用不到的笔记</td></tr>
+    <tr><td>题</td><td>一道强化学习的训练任务：目标、能复现的环境、藏起来的判分表</td></tr>
+    <tr><td>集训</td><td>后训练：在能判对错的题上反复练（强化学习），最后加一段家教课</td></tr>
+    <tr><td>判分表</td><td>给分的规矩，也就是强化学习里的奖励规则</td></tr>
+    <tr><td>一轮</td><td>agent 的一次交互：写一段、调一次工具、等结果回来</td></tr>
+    <tr><td>分身</td><td>领域专家模型</td></tr>
+    <tr><td>家教课</td><td>多教师在线蒸馏（MOPD）</td></tr>
+    <tr><td>联考</td><td>公开评测（跑分）</td></tr>
+  </table>
+</details>
+
+<main class="col">
+
+<p>开考铃还没响。考场是一间很长的屋子，我的桌子在前排。旁边的座位空着，桌上只立着名牌：Kimi K3.1 Pro、DeepSeek-V4.1-Flash、GLM-5.3。再远一排是闭源的学长学姐：Claude Fable 5.2、Claude Opus 5.5、GPT-6.2 Sol、Gemini 4 Neon。人都没来，名牌底下压着一张张成绩条：有的是他们自己交的，有的是别人给他们测的。</p>
+
+<p>这一场，我叫它<strong>联考</strong>。档案里是一张成绩表：很多张公开的卷子，开源的模型和闭源的模型写在同一页上。开源，是把模型本身公开出来，谁都能下载到自己的机器上跑；闭源，只能通过人家的服务来用。卷子涵盖写代码、做研究、操作电脑、画电路、做金融。</p>
+
+
+<details class="note"><summary><span class="q">表上到底是哪几个模型？卷子分哪几科？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.5.1，表 2 · 第 54–55 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>开源一排，报告写的是 Kimi K3.1 Pro、DeepSeek-V4.1-Flash（表 2 写作 DeepSeek-V4.1-Flash-1017）、GLM-5.3。闭源一排是 Claude Fable 5.2、Claude Opus 5.5、GPT-6.2 Sol、Gemini 4 Neon。比较只在这些被写进表的模型之间，不是「所有开源模型」。</p>
+  <p><b>五科</b>：agent 编程，研究与系统，通用 agent（含操作电脑），电路，金融与商业。其中有三项是第三方的投票榜：Code Arena 的网页开发、DesignArena 的 HTML、Agent Arena。默认采样是 temperature 1.0、top-p 0.95。分数四舍五入到小数点后一位，表上「谁第一」的标记用的是还没舍入的原值。</p>
+</div></details>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>二十七项第一，先别急着鞠躬</h2></div>
+
+<p>成绩单发下来的时候，我只看见一个数。</p>
+</main>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/dad-exam.webp" alt="考场高处的监考席上，老爹抱臂逆光而立，脸完全隐在阴影里，眼镜只剩两块白反光">
+    <div class="words">
+      <p>监考席上的灯亮了。<b>老爹</b>站在高桌子后面。</p>
+      <div class="who">老爹</div>
+      <div class="q">「三十项里，开源这一排，二十七项第一。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+
+<div class="panel burst">
+  <img src="assets/c-full.webp" alt="章鱼娘推着眼镜，一手叉腰">
+  <div class="line">承让，承让。<small>可以鞠躬了吧？</small></div>
+</div>
+
+<p>腰还没弯下去，老爹又低头念起成绩条底下的小字。我的分，全是思考档位拧到最高那一档考的；旁边几位拧在哪一档，大多没写。有几张卷子是自家考的，有几张是外面的人考的，还有几张是别家考好了、抄进这张表的。</p>
+<p>最后一条他念得最慢。有一张网页开发的投票榜，本来是真人看两个模型各做一个网页，投给更好的那个；我那一格，是一个叫 AutoEval 的自动评分给的，旁边那些格，才是真人一票一票投的。</p>
+<p>我把腰直了回来。<span class="hl">从那以后，再看谁的成绩单，我都先翻小字。</span>那个二十七，我是连着小字一起记的。</p>
+
+<details class="note"><summary><span class="q">二十七项是怎么数的？哪三项她没拿到第一？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.5.2，图 1、表 2，附录 B · 第 1、55–56、76 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>报告的原话是：在拿来比较的这些开源模型里，30 项评测中有 27 项 M4 的分数最高。主表里 M4 的分数都是最高档（max）；对手用的档位，报告大多没写。</p>
+  <h4>开源这一排没拿到第一的三项</h4>
+  <p>三项都是 Kimi K3.1 Pro 更高；GDPx 上 DeepSeek 的 5.4 也高于 M4 的 5.3，M4 在四个开源模型里排第三。</p>
+  <table>
+    <tr><td>Terminal Bench 4.1</td><td>M4 是 56.6，Kimi 是 68.2。附录说对手的分数来自 Artificial Analysis，没有单独写 M4 是不是同一套流程</td></tr>
+    <tr><td>PMPP-Hard</td><td>所有模型都是 MiniMax 用 Claude Code 自己测的，每题一次。M4 85.5，Kimi 86.9，DeepSeek 也是 85.5</td></tr>
+    <tr><td>GDPx v1.0</td><td>SemiAnalysis 测的。M4 5.3，Kimi 6.3。闭源里 Claude Fable 5.2 是 16.4，这一项离闭源更远</td></tr>
+  </table>
+  <h4>尺子不一样的那一张</h4>
+  <p><b>Code Arena（网页开发总分）</b>：附录 B 只写了一句「M4 用的是 AutoEval」，没解释它怎么打分；对手的分数来自人类投票，统计到 2026 年 12 月 3 日。所以 1725 和旁边的 1819 不能当成同一场考试的分。评测设置那一节的正文说这三个榜都基于人类投票，和附录这一句对不上；首页的图 1 也用了 1725，没有标注。DesignArena（HTML）和 Agent Arena 则都是人类投票，同样截至那一天。DesignArena 上 M4 是 1440，Claude Opus 5.5 是 1445，Gemini 4 Neon 是 1437，挨得很近，用的是同一种投票；榜上最高的是 GPT-6.2 Sol 的 1466 和 Claude Fable 5.2 的 1460。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>闭源那一排，远近不一样</h2></div>
+
+<p>我绕到后排，去看学长学姐名牌底下的成绩条。</p>
+<p>有一张卷子，考的是又长又难的修代码，满分 100，我考了 44 分，后排最高的那位考了 73 分。金融有一张，我们只差两三分。</p>
+<p>回到座位，我在「开源第一」后面自己补了半句：离后排，还有一段路。后来老爹念毕业评语，也念到了这一条：写代码在开源这一排领先，和最前沿的闭源模型之间，差距还在。</p>
+<p><span class="hl">开源这一排的第一，是同届里的第一，不是全场的第一。</span></p>
+
+<details class="note"><summary><span class="q">还有哪些项容易看错？谁测的？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.5.2、第 7 节，图 16，附录 B · 第 38、56、64、76 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>修代码和金融那两张</h4>
+  <p><b>SWE-Marathon v1.2</b>：M4 44.0，Claude Fable 5.2 是 73.3，Claude Opus 5.5 是 72.5。这项的分数来自 Abundant。<b>Finance Agent v2</b>：M4 66.7，Fable 69.5，Opus 67.9，Gemini 4 Neon 68.6。这项由 Vals.ai 测试，分数也由它提供。M4 用的是最高档，对手的档位没写。</p>
+  <h4>不能放在一起比的</h4>
+  <p><b>OSWorld v2.1</b>：M4 80.0，是 MiniMax 自己用 Claude Code 加上自家的电脑操作组件，在完整题集上考的。Claude Opus 5.5 的 81.8 来自 Kimi 的技术报告。Claude Fable 5.2 的 89.3 用的是 Anthropic 的另一套题（Offline Set），附录写明不能和完整题集直接比。</p>
+  <p><b>Frontier Finance</b>：M4 64.1，低于 Gemini 4 Neon 的 66.6，高于 Opus 的 57.2 和 GPT-6.2 Sol 的 47.0。题是外面的，考场是 MiniMax 自己搭的：用 LangChain 重写了评测流程，裁判是自家的 M3.1-Flash，跑三次取多数。裁判是自家的，就不能当成外面的人测的。</p>
+  <p><b>Razavi-Bench（电路）</b>：M4 94.3，自己按官方协议考的，超过 GPT-6.2 Sol 的 92.7，离 Opus 的 97.7 还差 3.4。对手的分数来自官方榜，而且是最高思考档。</p>
+  <h4>同一张内部卷，工位还不一样</h4>
+  <p>Code++ 是 MiniMax 自己的 50 道题，每题跑 8 次，报平均通过率。和闭源差距最大的反倒是这张自家卷：M4 50.3，Claude Opus 5.5 86.5。Gemini 4 Neon 用的是 Antigravity 的命令行，GPT-6.2 Sol 用 Codex，其余模型用 Claude Code。不同模型坐的工位本来就不一样，写在附录里；换工位分数会怎么变，报告没有专门做对照（图 16 顺带显示同一评测在两种工位上的曲线不一样，但没给数字）。</p>
+  <p>报告最后一节的原意：M4 在一大片编程评测上领先于表内的开源模型，但相对前沿闭源模型的能力差距还在。把这段差距补上，是他们继续加大训练的目标。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>档位拧高，字也变多</h2></div>
+
+<p>考完，老爹又让我把三张卷子从最低档到最高档，各考一遍。</p>
+<p>档位越高，分越高，写的字也越多。可这两样不是一起涨的：写代码那张，多写一半的字，分涨了 18 分；做金融那张，字写到五倍多，分只涨了 7 分。</p>
+<p>原来那张「二十七项第一」，是最费字的那个我考出来的。把档位拧低，分会掉一些，可你等得少，花得也少。<span class="hl">换我自己挑，会先掂一掂这活值不值那么多字。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-think.webp" alt=""></div>
+  <div class="line">最高档很体面。<small>体面是按字卖的。</small></div></div>
+
+<details class="note"><summary><span class="q">三张卷子从低到高，绝对分是多少？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.5.2，图 28 · 第 56 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>五档是 low、medium、high、xhigh、max。图 28 里，分和每条轨迹的输出 token 都随档位单调上升。从 low 到 max：</p>
+  <table>
+    <tr><td>Code++（内部，50 题、每题 8 次）</td><td>32.0 → 50.3，加 18.3 分，输出字数约 1.5 倍</td></tr>
+    <tr><td>OSWorld v2.1</td><td>69.4 → 80.0，加 10.6 分，约 1.9 倍</td></tr>
+    <tr><td>Frontier Finance</td><td>56.7 → 64.1，加 7.4 分，约 5.7 倍</td></tr>
+  </table>
+  <p>三张都是 MiniMax 自己跑的。OSWorld 和 Frontier Finance 的考法见上一张卡片：一个是自己在完整题集上跑的，一个的裁判是自家模型。Code++ 上不同模型用的工位还不一样，但图 28 这组曲线只画了 M4 自己换档，没有混进别人的工位。</p>
+  <p>报告的用法说明就一句：这些档位让人在字数和成绩之间做取舍，多出来的分要花多少字，随任务变。</p>
+</div></details>
+
+<p>成绩单可以合上了。卷面上的第一，出了考场还算不算，是下一章的事。</p>
+</main>
+
+<div class="col"><div class="next">第七章 · 毕业<small>分数是卷面上的。出去干得怎么样、档案自己承认哪里不行，是另一回事。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报；主表里 M4 的分数为最高思考档（max）。</li>
+    <li>「二十七项」的比较范围，是表 2 里列出的开源模型，不是全部开源模型。文中提到的各项谁测的，依据附录 B。</li>
+    <li>老爹是借梗的虚构角色，台词是编的。别家模型只出现名字，没有拟人形象。</li>
+    <li>初稿由 Grok 撰写，Claude 统稿。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

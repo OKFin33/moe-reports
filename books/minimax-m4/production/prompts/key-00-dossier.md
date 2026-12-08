@@ -1,0 +1,6 @@
+Use your image generation tool (never draw with code). Generate ONE image and save it as PNG at books/minimax-m4/production/out/key-00.png at the highest resolution available.
+
+Character reference (keep her design identical): books/minimax-m4/assets/c-full.webp and books/minimax-m4/assets/c-bust-smug.webp. Long wavy pink hair with ahoge, thin round gold-rimmed glasses, rose-red eyes, black ribbon with red jewel and a red sound-wave hair clip on the right side of her head, white puff-sleeve blouse with wine-red bow tie, black high-waisted skirt with gold buttons and white frills, wine-red octopus tentacles with pale pink suckers.
+
+Scene, landscape 16:9, chapter key visual: she sits cross-legged on top of an enormous, very thick bound dossier (like a giant hardcover diary or school record book), reading one of its pages, cheeks slightly flushed with embarrassment but a smug half-smile, as if reading her own diary that someone published. Her tentacles hold up several loose pages and sticky notes fanned around her; some pages show tiny unreadable charts and diagrams (no legible text). Soft cream background with faint wine-red ornamental frame lines and small sparkles, airy composition, same polished anime rendering as the references. No text, no letters, no numbers, no logo, no watermark.
+Reply with the saved path and pixel size.

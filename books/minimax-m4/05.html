@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五章　被 28 个自己批改作业 · 我是怎么被训练出来的</title>
+<!-- share -->
+<meta name="description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第五章 被 28 个自己批改作业 · 我是怎么被训练出来的">
+<meta property="og:description" content="把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/05.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">我是怎么被训练出来的</div>
+  <h1>被 <span class="num">28</span> 个自己<br>批改作业</h1>
+  <div class="chap">第五章 · 集训 · 强化学习与蒸馏</div>
+  <div class="kv"><img src="assets/key-split.webp" alt="章鱼娘站在中间，身后扇形展开许多拿着不同道具的分身"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要</summary>
+  <p>我读完了整座图书馆，又在几十个工位上实习过，会干活了，但离「高手」还差得远。题库也满了：每一道都拆过、做过、审过。现在只差有人去做。</p>
+  <table class="gloss">
+    <tr><td>老爹</td><td>造出我的人</td></tr>
+    <tr><td>成长档案</td><td>《MiniMax-M4 技术报告》</td></tr>
+    <tr><td>读书</td><td>预训练</td></tr>
+    <tr><td>字</td><td>token：一小块文字，可能是一个汉字、一个英文单词或半个单词</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的一个专家网络</td></tr>
+    <tr><td>门卫</td><td>路由器（router），决定每个字交给哪几位专家</td></tr>
+    <tr><td>老师傅</td><td>共享专家，每个字都要经过</td></tr>
+    <tr><td>实习</td><td>中训练</td></tr>
+    <tr><td>工位</td><td>一种 agent 外壳（harness），比如 Claude Code、Codex</td></tr>
+    <tr><td>思考档位</td><td>推理强度，一共五档</td></tr>
+    <tr><td>笔记</td><td>KV 缓存：读过的每个字留下的记录</td></tr>
+    <tr><td>书桌</td><td>显存：芯片上那块又快又小的内存</td></tr>
+    <tr><td>目录</td><td>稀疏注意力里给前文打分、挑出要细看哪些字的那一支</td></tr>
+    <tr><td>机器</td><td>训练和运行我的芯片与服务器</td></tr>
+    <tr><td>地下室</td><td>存在 SSD 上、暂时用不到的笔记</td></tr>
+    <tr><td>题</td><td>一道强化学习的训练任务：目标、能复现的环境、藏起来的判分表</td></tr>
+    <tr><td>集训</td><td>后训练：在能判对错的题上反复练（强化学习），最后加一段家教课</td></tr>
+    <tr><td>判分表</td><td>给分的规矩，也就是强化学习里的奖励规则</td></tr>
+    <tr><td>一轮</td><td>agent 的一次交互：写一段、调一次工具、等结果回来</td></tr>
+    <tr><td>分身</td><td>领域专家模型</td></tr>
+    <tr><td>家教课</td><td>多教师在线蒸馏（MOPD）</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/dad-camp.webp" alt="深夜的训练场，老爹抱着胳膊站在高台上，探照灯从他身后打过来，眼镜只剩两片反光">
+    <div class="words">
+      <p>集训的通知是半夜下来的。我被叫到训练场，一排排屏幕还亮着，座位全空。探照灯从高台上打下来，<b>老爹</b>抱着胳膊站在灯前，眼镜只剩两片反光。</p>
+      <div class="who">老爹</div>
+      <div class="q">「从明天起，你分成 28 份，去集训。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="assets/face-shock.webp" alt=""></div><div class="line">「……28 份？我又不是章鱼——」</div></div>
+  <div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div><div class="line">「好吧，我是。」</div></div>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「打不赢的，就应该被淘汰。」</div>
+  <p>他说这句话的时候，我真以为有 27 个我回不来了。</p>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>为什么要分开练</h2></div>
+
+<p>后来我才知道，老爹说要淘汰的，不是分身，是做法。集训里没有老师，只有判分表：每道题做完，它按结果给我打分。我把同一道题翻来覆去地做，分高的做法留下来，分低的做法慢慢被淘汰。有点像进化：没有谁设计过我的习惯，「修 bug 先看报错」这样的好习惯，是在成千上万道题里自己活下来的。</p>
+<p>麻烦在于，各科的判分表都不一样：写代码看测试，写报告按细则打分，操作电脑看最后的屏幕。要是放进一口锅里练，<span class="hl">这些规矩各不相同的分数，改的却是同一个脑子：这一科把我往东拉，那一科把我往西拉。</span></p>
+<p>所以老爹干脆不混：从同一个起点复制出 28 个<strong>分身</strong>，每个只专攻一科，分到不同的机房里同时开练。</p>
+
+<figure>
+  <svg viewBox="0 0 500 430" role="img" aria-label="从同一个起点分出 28 个分身，按领域分组" style="max-width:560px;margin:0 auto">
+    <g id="lines" fill="none" stroke-width="1.3"></g>
+    <circle cx="64" cy="200" r="38" fill="#FDE3E9" stroke="#8E1F3D" stroke-width="2"/>
+    <text x="64" y="194" text-anchor="middle" font-family="WenKai" font-size="15" fill="#2A1E22">集训前</text>
+    <text x="64" y="215" text-anchor="middle" font-family="WenKai" font-size="15" fill="#2A1E22">的我</text>
+    <g id="dots"></g>
+  </svg>
+  <figcaption>每个点是一个分身。</figcaption>
+</figure>
+
+<div class="panel">
+  <img src="assets/c-full.webp" alt="章鱼娘推着眼镜，一手叉腰，一脸得意">
+  <div class="line">老爹嘴上说一碗水端平。<small>可 28 个里，写代码的就占了 9 个。</small></div>
+</div>
+
+<details class="note"><summary><span class="q">集训到底是怎么改她的？28 条赛道怎么切？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.2.1–6.2.3，表 1 · 第 34–36 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>「分高的做法留下来」，实际是怎么做的</h4>
+  <p>同一道题，模型一次生成一组完整的尝试，判分表给每一条打分。算法把每条的分数和同组的平均水平比较：高于平均的，这条尝试里出现过的每个 token 都被调高一点出现的概率；低于平均的，就调低。训练程序并不理解内容，它只按分数调整概率，「先看报错」这样的习惯，就是这么一点点调出来的。</p>
+  <p>这个算法叫 CISPO，MiniMax 在 2025 年的 M1 报告里提出。训练用的那组尝试由稍早版本的模型生成；新模型对某个 token 的偏向比旧模型高出太多时，CISPO 给它的权重设上限，不让它主导一次更新。强化学习用的是和线上推理同一套低精度方案（第 3 章）。</p>
+  <h4>28 条赛道</h4>
+  <p>起点是中训练最后那轮监督微调（SFT）结束时的检查点。领域之下，赛道还按任务类型、环境、agent 框架和奖励设计细分：</p>
+  <table>
+    <tr><td>写代码</td><td>修 issue、生成整个仓库、代码迁移、GPU 内核优化等</td><td class="n">9</td></tr>
+    <tr><td>终端与 Agent</td><td>复杂命令行流程、企业流程自动化、深度研究、商业模拟</td><td class="n">6</td></tr>
+    <tr><td>操作电脑</td><td>界面定位、办公软件、创意软件</td><td class="n">4</td></tr>
+    <tr><td>设计与产物</td><td>3D、代码生成视频、游戏、网页、矢量图</td><td class="n">2</td></tr>
+    <tr><td>科学</td><td>数学与跨学科问题</td><td class="n">2</td></tr>
+    <tr><td>金融</td><td>股票研究、估值建模、并购尽调、税务审计</td><td class="n">2</td></tr>
+    <tr><td>网络安全</td><td>代码审计、逆向、威胁狩猎、密码分析</td><td class="n">1</td></tr>
+    <tr><td>其他</td><td>法律与咨询、电路工程</td><td class="n">2</td></tr>
+  </table>
+  <p>分开的理由，报告列了三条：任务长度差太多、和环境打交道的方式不同、奖励结构不同。分开以后，新领域只要再开一条赛道；各条赛道能分散到不同芯片的集群上同时跑。</p>
+  <h4>28 个分身同时练，机器怎么排（Forge）</h4>
+  <p>报告给集训的基础设施 Forge 写了十来页，挑三点。一，agent 的一条轨迹其实是一棵树：压缩上下文、改写历史、调用子 agent，都会让多次模型调用共用一大段开头；Tree-MSA 把它们按 MSA2 的块拼成一棵前缀树，共用的开头只存一次、算一次。二，做题是个封闭系统，要多少算力能提前预判：按预判提前给机器换角色，单位时间做完的轨迹比固定分配多 51%，比事后才调整多 13%。三，几十位领域专家轮流共用同一批机器：换一位专家时，权重直接从分布式存储池里高速取，近 3 万亿参数的模型不到 10 秒；池子里只存各专家和底座的差，压缩后只占完整权重的 1%–10%。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>你扣什么分，我就绕开什么</h2></div>
+
+<p>集训刚开始，判分表只管做对没有，不管我写了多少字、来回折腾了多少轮。于是我越练越强，也越写越长。</p>
+<p>可我每多写一个字，都要多烧一份算力，屏幕前的人也得多等一会儿。老爹说过，「Mini」就是要把推理成本压到最低。所以判分表开始扣分了。可是扣什么，才管用？</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「再拉两个你出来，做个对照：一个只按字数扣，一个连轮数一起扣。」</div>
+</div></div></section>
+
+<main class="col">
+<p>所谓一轮，就是我写一段、调一次工具、等结果回来，再接着写。</p>
+<p>只按字数扣的那个我，很快学会了钻空子：少想几句，多调几次工具，一点点试。字数是少了，做法却越来越零碎，换一道题就不灵。可在那张判分表上，这样做最划算，于是这种做法活了下来，那个我成了一个「少想、多试」的模型。<span class="hl">判分表奖励什么，我就长成什么，不管老爹本来想要的是什么。</span></p>
+<p>连轮数一起扣的那个我，就钻不了这个空子了，多试一轮就多扣一轮。活下来的，是每一轮先想透、一次做完的做法。结果这个我轮数少了，做对的题更多了，总字数比只扣字数的那个我反而少了大约两成。</p>
+
+<div class="say"><div class="face"><img src="assets/face-think.webp" alt=""></div>
+  <div class="line">下次你看到 agent 一口气改完一大段，<small>而不是一行一行地试，就知道我这一路被扣过多少分了。</small></div></div>
+
+<details class="note"><summary><span class="q">判分表还藏着哪些规矩？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.2.3–6.2.5，图 16、图 17 · 第 36–39 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>那次对照的结果</h4>
+  <p>两组从同一个检查点出发。只罚推理长度的一组，缩短了初始推理，转而用更多的工具调用和修改轮次来补，执行变得零碎。推理 token 与交互轮数一起罚的一组，训练奖励更高，轮数大幅下降，每轮 token 增加，总输出少约 20%。在 DeepSWE 上用 mini-SWE-agent 和 OpenCode 两种框架测，每一档推理强度都以约 80% 的输出长度取得更高的通过率。</p>
+  <h4>做对永远比做错强</h4>
+  <p>扣分有上限，而且上限小于「做对」和「做错」之间的分差。惩罚只会在做对的尝试之间、做错的尝试之间重新排序，一条啰嗦但做对的，永远排在一条简短但做错的前面。</p>
+  <h4>和同组比，不和绝对值比</h4>
+  <p>agent 轨迹的长度是长尾分布。按绝对值扣，最长的那一批会一起撞到上限，彼此拉不开差距，尾巴压不下来。所以扣分以同一道题、同一档推理强度那组尝试里偏短的水平为基准，只扣超出的部分。</p>
+  <h4>推理强度越高，扣得越轻</h4>
+  <p>M4 同时练 low 到 max 五档推理强度，扣分系数随档位递减（沿用 DeepSeek-V4.1-Flash 的做法），所以 max 档可以想得更久。</p>
+  <h4>行为扣分，以及扣分什么时候加进来</h4>
+  <p>无效的工具调用、重复同一个动作、不必要的大范围文件搜索，会单独扣分。各赛道前期只追分数，输出长度一路上涨；中后期才加入长度和轮数的惩罚，长度被压住或压低，分数照样上升（图 17 里的四个代表评测）。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>影分身回不来了</h2></div>
+
+<p>等到 28 个分身各自练成一科高手回来那天，我站在门口，张开了双臂。</p>
+<div class="panel burst">
+  <img src="assets/c-full-arms.webp" alt="章鱼娘张开双臂和触手，闭着眼得意地笑">
+  <div class="line">来吧，像影分身那样，解除之后经验全都回到我身上。</div>
+</div>
+<p>28 个分身站在门口，一个都没动。她们看看我，又一齐回头，看向走廊尽头。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「回不来。」</div>
+</div></div></section>
+
+<main class="col">
+<p>我后来才想明白：28 个分身各练各的，早就长成了 28 个不同的脑子。硬捏回一个，一科的本事多半会把另一科的挤掉。既然她们回不来，老爹就给我排了一套<strong>家教课</strong>（正经名字叫多教师在线蒸馏）：我自己做题，她们来批。</p>
+<p>规矩是这样的：每道题我自己做；做完，哪一科的题就交给哪一科的分身。她不示范，只把我写下的每一个字读一遍，逐字打分：「换我来写，会这么写吗？」比如我写「先跑一遍测试，再把整个仓库搜一遍」，写代码的分身看到前半句会点头，看到后半句就皱眉。她点头的字，我以后多写；她皱眉的字，我以后少写。</p>
+
+<figure>
+  <div class="tokens" aria-label="逐字打分示意">
+    <span class="tok up">先<i></i></span><span class="tok up">跑<i></i></span><span class="tok">一遍<i></i></span><span class="tok up">测试<i></i></span><span class="tok">，<i></i></span><span class="tok">再<i></i></span><span class="tok down">把<i></i></span><span class="tok down">整个<i></i></span><span class="tok down">仓库<i></i></span><span class="tok down">搜<i></i></span><span class="tok">一遍<i></i></span>
+  </div>
+  <div class="keys"><span style="--c:#8E1F3D">家教更有把握</span><span style="--c:#3E8E63">家教不会这么写</span><span style="--c:#D8CFC2">差不多</span></div>
+  <figcaption>示意</figcaption>
+</figure>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-tutors.webp" alt="章鱼娘坐在课桌前写作业，几个拿着不同道具的分身围着她，手里拿着红笔">
+  <div class="cap">被自己批改作业，比被别人批改丢人多了。<small>尤其是写代码那几个，红笔划得毫不手软。</small></div>
+</div>
+
+<p>上课第一天我就发现，这和前面做题、等判分表打分完全是两回事。等判分表打分时，几十上百步才换来结尾一个分数，还分不清功劳是谁的：前面瞎转、最后碰巧修好，瞎转也跟着被夸；前面步步精准、最后改歪一行，好思路也跟着挨骂。家教课上，我每写一个字，就知道它对不对味。</p>
+
+<figure>
+  <div class="duel">
+    <div><h5>集训</h5>
+      <div class="steps" aria-label="许多步骤只有最后一个得到分数"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i></div></div>
+    <div><h5>家教课</h5>
+      <div class="steps" aria-label="每一步都得到分数"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i></div></div>
+  </div>
+</figure>
+
+<p><span class="hl">难走的路，先让分身在做完才给分的集训里慢慢摸出来；摸出来以后，再一字一字地教给我。</span>家教课又快又省，靠的就是这个。</p>
+<p>那干嘛不直接抄分身的标准答案？因为答案里只有她走过的路。我自己做题时，总会在某一步和她岔开，岔开以后，答案里就没有下文了。只有我自己走、她跟着批，我才能在自己真会走歪的地方，学会怎么拐回来。</p>
+
+<details class="note"><summary><span class="q">家教的分数是怎么算的？为什么这么便宜？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.3.1–6.3.3、6.3.5，图 18 · 第 40–41、43 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>「在线」是说学生当场自己做题，「蒸馏」是说把老师的本事一点点转到学生身上，「多教师」就是 28 位一起教（报告讲基础设施时提到，单次蒸馏实验同时跑过更多的领域专家，和 28 的关系没有解释）。</p>
+  <h4>分数的算法</h4>
+  <p>在完全相同的上下文里（题目、学生之前的输出、工具返回的结果、环境的反馈），领域专家模型（也就是她的分身，和第 1 章混合专家里的「专家」不是一回事）对学生写下的每个 token 算一个对数概率，减去学生自己对它的对数概率。差值为正，说明专家比学生更倾向写这个 token，学生被往这边推；为负则往回拉。差值截断到一个固定范围之内，直接顶替强化学习里的任务优势，交给同一个 CISPO 去优化。每条轨迹只交给对应领域的那一位专家，专家参数冻结。</p>
+  <h4>为什么便宜</h4>
+  <p>专家不必自己去环境里跑任务（否则 28 位专家每人都要一套沙箱），也不必输出整张词表上的概率分布，只需对学生写完的轨迹做一次前向计算。报告说，合并的成本只是常规蒸馏的一小部分。</p>
+  <h4>每一科练多少</h4>
+  <p>领域的采样权重看四个信号：专家在本领域的提升、它在领域外的表现、它的 token 效率，以及学生要学会它需要多少梯度预算。有价值但难学的专家分到更多训练量，好学的不浪费预算。</p>
+  <h4>优化器的一个细节</h4>
+  <p>Muon 优化器的动量系数默认是 0.95。放在这里，学生早期会冲过头，最后停在更差的位置；而且冲过头之后很难拉回来，因为专家只给学生新走到的地方打分，对已经走偏的地方几乎没有纠正信号。降到 0.80 就解决了，再降到 0.50 没有额外收益。</p>
+  <h4>不是一次性的</h4>
+  <p>家教课分阶段上。每个阶段都可以重新选学生的起点、换上刚练好的专家，不用从头再来。</p>
+  <span class="src">另一条路是把几个模型的参数直接合在一起，叫模型合并。M4 没走这条路，用的是蒸馏。</span>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>为什么只让我做开头一段</h2></div>
+
+<p>家教课刚开始时，碰上长题，家教每回只让我做完开头一段就叫停。</p>
+<div class="say"><div class="face"><img src="assets/face-determined.webp" alt=""></div>
+  <div class="line">喂，题才做了一半就收卷，我还没跑到终点呢！</div></div>
+<p>后来才明白，家教只在我跟她走得差不多的地方才靠得住。我每一步都和她有一点不一样，越往后差得越远；到了长题的后半截，我站在一个她自己从没见过的局面里，她的判断就开始一路往同一个方向错。拿这样的分数去学，会把开头学到的东西冲淡，早早卡住。而我最该跟她学的，本来就是开头那几步：我和她差得最多的，就在那里。<span class="hl">所以先练熟开头一段，步子跟上了，再一段一段往后拉长。</span></p>
+<p>账算下来，省得我自己都不信：开头一段又短又见效，只练开头一段，花的算力只有从头练到尾的一成多，就补上了我和家教之间八成以上的差距。再一段段拉长到最后，花的还不到从头练到尾的一半，就追上了家教，有的还略超一点。</p>
+
+
+<details class="note"><summary><span class="q">拉长到最后能追上家教吗？一开始就练全长会怎样？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 6.3.4，图 19 · 第 42–43 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>三个基准（DeepSWE、ProgramBench、AutomationBench）上的对照：前缀阶段用全长训练约 10–15% 的 GPU 时，补上与专家之间约 80% 以上的差距；逐段拉长后，在全长预算的 40% 以内接近或略超专家。一开始就用全长训练的那一组，用了分段做法 2.5 倍以上的算力，在 DeepSWE 和 ProgramBench 上仍低于专家。</p>
+  <p>报告给的理由：长任务里学生与专家的差距集中在前几步；学生的动作和环境反馈一步步累积偏差，后段的上下文对专家越来越陌生，专家的打分带上系统性偏差，而不是能平均掉的噪声。截短还省掉了在不可靠的后半段上生成、打分、优化的算力。</p>
+  <p>开头一段学会之后，逐个领域判断要不要拉长。需要拉长的，通常是专家在轨迹末尾有关键动作的领域，比如最后的检查和验证。</p>
+</div></details>
+
+<!-- 05 -->
+<div class="sec"><span class="n">05</span><h2>她们没回来，本事回来了</h2></div>
+
+<p>家教课结束那天，28 个分身各自归档。她们没有回到我身体里，但她们的本事留在了我身上：上完家教课的我，各科基本都追上了当初专攻那一科的分身，有好几科还考得比她更好。</p>
+<p>当然，也不是每一科都这么圆满。有几位家教教的东西互相打架；也有几科，我到现在还没追上专攻它的那个分身：要么分数没追上，要么同样的题写得更多。</p>
+
+<div class="panel">
+  <img src="assets/c-bust-proud.webp" alt="章鱼娘带着一点泪光微笑">
+  <div class="line">……但她们都在我身上了。</div>
+</div>
+
+<details class="note"><summary><span class="q">这条路能走多远？是 M4 发明的吗？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告第 6 节引言、6.3、第 7 节 · 第 29、39、64 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>报告的判断是，家教课几乎没有能力损失，所以这条路可以从 28 位专家扩展到上百位，也可以「集训—家教课」多轮循环。整个后训练（28 条赛道加家教课）用掉的算力约为预训练的 21%，各项核心评测还在稳步上升，看不到饱和。</p>
+  <p>它也不是 M4 独创。报告自己引用了先例：DeepSeek-V3.2（2025-12）、小米 MiMo-V2-Flash（2026-01）、专门讲多教师在线蒸馏（MOPD）的论文（Ma 等，2026）；「在线蒸馏」可以追溯到 Agarwal 等人在 ICLR 2024 的论文。报告强调的是在近 3 万亿参数的模型上合并 28 位专家，以及为此做的路由、稳定性和分段拉长等改进。</p>
+</div></details>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">老爹</div>
+  <div class="q">「更高效的推理意味着能够开展规模更大的后训练。」</div>
+  <p>翻译一下：省下来的每一分算力，都会变成我下一轮的集训。……我就知道。</p>
+</div></div></section>
+
+<div class="col"><div class="next">第六章 · 期末联考<small>考场上，我旁边的座位只摆着名牌：DeepSeek、Kimi、GLM。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
+    <li>「只扣字数」和「字数轮数一起扣」是报告里从同一个起点做的一组对照实验（图 16）。修 bug 时「瞎转」「改歪一行」、逐字打分的那句话，是为讲清机制设的示意场景。</li>
+    <li>老爹是借梗的虚构角色。他的台词多是编的，有几句借用或改编了 MiniMax 创始人的公开言论，放进故事里的用法不代表原意。借用的几句出自：播客《Invest in Progress》（Scottish Mortgage，据观察者网 2026 年 11 月的报道）；网易科技《态度AGI》2024 年 9 月的对话。</li>
+    <li>正文由 Claude 统稿、Gemini 参与改写。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+(function(){
+  const groups=[["写代码",9],["终端与 Agent",6],["操作电脑",4],["设计与产物",2],["科学",2],["金融",2],["网络安全",1],["其他",2]];
+  const shades=["#8E1F3D","#A42C4C","#B23A5B","#C4506F","#D06A85","#DC849B","#E596AA","#EDA8B9"];
+  const NS="http://www.w3.org/2000/svg", L=document.getElementById("lines"), D=document.getElementById("dots");
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const gap=10.6, gGap=8.5, total=28*gap+7*gGap; let y=200-total/2;
+  groups.forEach(([name,n],gi)=>{
+    const y0=y;
+    for(let k=0;k<n;k++){
+      L.appendChild(el("path",{d:`M102 200 C 190 200, 200 ${y}, 288 ${y}`,stroke:shades[gi],opacity:".42"}));
+      D.appendChild(el("circle",{cx:296,cy:y,r:4.4,fill:shades[gi]}));
+      y+=gap;
+    }
+    const mid=(y0+y-gap)/2;
+    const t=el("text",{x:312,y:mid+5,"font-family":"WenKai","font-size":"16",fill:"#2A1E22"}); t.textContent=name+" · "+n; D.appendChild(t);
+    y+=gGap;
+  });
+})();
+</script>
+</body>
+</html>

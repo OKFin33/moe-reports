@@ -1,0 +1,6 @@
+Use your image generation tool (never draw with code). Generate ONE image, save as PNG at books/minimax-m4/production/out/scene-tutors.png at the highest resolution available.
+
+Character reference (keep her design identical): books/minimax-m4/production/out/c-full.png and books/minimax-m4/production/out/c-bust-smug.png. Long wavy pink hair with ahoge, thin round gold-rimmed glasses, rose-red eyes, black ribbon with red jewel and a red sound-wave hair clip on the right side, white puff-sleeve blouse with wine-red bow tie, black high-waisted skirt with white frills, wine-red octopus tentacles with pale pink suckers.
+
+Scene, landscape 16:9: in a cozy classroom at golden-hour, she sits at a wooden school desk, writing in a notebook with a pencil, sweating a little, slightly flustered. Around and behind her stand six slightly translucent copies of herself (same design, a soft glow at their edges), each marked by a different prop: one holds a laptop, one a computer mouse, one a calculator, one a test tube, one a padlock, one a paintbrush. Each copy leans over her shoulder looking at her notebook, holding a red marking pen, some nodding, one frowning. Warm cream and wine-red palette, soft light, polished anime illustration, same rendering style as the reference images. No text, no letters, no logo, no watermark.
+Reply with the saved path and pixel size.
