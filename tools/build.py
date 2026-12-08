@@ -104,6 +104,18 @@ def home_link():
     home = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8")).get("home")
     return '\n  <a class="toc-home" href="%s">← 回到 moe-reports 书架</a>' % H.escape(home) if home else ""
 
+_sizes = {}
+def sized(src):
+    """width/height attributes for a picture under the book, read from the file."""
+    path = os.path.join(BOOK, src)
+    if src.startswith(("http", "data:")) or not os.path.exists(path):
+        return ""
+    if src not in _sizes:
+        from PIL import Image
+        with Image.open(path) as im:
+            _sizes[src] = im.size
+    return 'width="%d" height="%d" ' % _sizes[src]
+
 def book():
     """Bind NN.html chapters into one page-turning index.html (chapter scripts kept, the #open helper dropped)."""
     import html as H
@@ -123,7 +135,15 @@ def book():
             if js: scripts.append(js)
         body = re.sub(r"\s*<script>.*?</script>\s*", "\n", body, flags=re.S)
         body = re.sub(r'href="(\d\d)\.html"', r'href="#\1"', body)
-        body = body.replace("<img ", '<img loading="lazy" ')  # hidden chapters load their pictures only when turned to
+        # every picture gets its size, so the page keeps its place while the picture is on its way; the first
+        # chapter's cover is fetched at once, everything else lazily (the script below loads the open chapter
+        # in full and fetches the neighbouring chapters in the background)
+        body = re.sub(r'<img ([^>]*?)src="([^"]+)"', lambda m: '<img %s%ssrc="%s"' % (
+            m.group(1), "" if "width=" in m.group(1) else sized(m.group(2)), m.group(2)), body)
+        first = not leaves
+        body = body.replace("<img ", '<img loading="lazy" ')
+        if first and kv:
+            body = re.sub(r'<img loading="lazy" ((?:width="\d+" height="\d+" )?src="%s")' % re.escape(kv.group(1)), r'<img fetchpriority="high" \1', body, count=1)
         leaves.append('<article class="leaf" id="c%s" data-title="%s" data-label="%s" data-short="%s" hidden>%s</article>' % (
             n, H.escape(title[0].strip()), H.escape(label.strip()), H.escape(short), body))
         topic = parts[-1] if len(parts) > 2 else ""  # contents: 「第一章 · 读书 · 预训练」 adds 「 · 预训练」 after the title
@@ -156,9 +176,17 @@ def book():
 (function(){
   const leaves=[...document.querySelectorAll(".leaf")], toc=document.querySelector(".toc"), key="bound:"+location.pathname;
   const $=s=>document.querySelector(s); let cur=-1;
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
+  function warm(l){ // fetch a chapter's pictures in the background, so turning to it shows them at once
+    if(!l||l.dataset.warm)return; l.dataset.warm=1;
+    l.querySelectorAll("img").forEach(im=>{const p=new Image(); p.src=im.getAttribute("src")});
+  }
   function show(i,keepScroll){
     i=Math.max(0,Math.min(leaves.length-1,i)); if(i===cur)return;
     leaves.forEach((l,k)=>l.hidden=k!==i); cur=i; const l=leaves[i];
+    const pics=[...l.querySelectorAll("img")]; pics.forEach(im=>{im.loading="eager"});
+    Promise.all(pics.map(im=>im.complete?0:new Promise(r=>{im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true})})))
+      .then(()=>idle(()=>{warm(leaves[i+1]);warm(leaves[i-1])}));
     document.title=l.dataset.title+" · %(series)s";
     $(".pg-label").textContent=l.dataset.short?l.dataset.label:""; $(".pg-name").textContent=l.dataset.short||l.dataset.label;
     $(".pg-prev").disabled=i===0; $(".pg-next").disabled=i===leaves.length-1;

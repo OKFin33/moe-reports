@@ -14,7 +14,7 @@
 html{background:var(--paper)}
 body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.95;-webkit-font-smoothing:antialiased;
   background:radial-gradient(1200px 600px at 50% -200px,rgba(242,167,186,.18),transparent 70%),var(--paper)}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 .col{max-width:720px;margin:0 auto;padding:0 24px}
 p{margin:0 0 1.05em}
 strong{color:var(--wine);font-weight:600}
