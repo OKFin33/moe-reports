@@ -26,10 +26,12 @@ This licence covers the code, text and illustrations in this repository.
 Third-party material keeps its own licence:
 
 - The DeepSeek, GPT and Claude chibis in cast/ are redrawn from designs by
-  ZipZipPipe (DeepSeek's original character by 上善无形) and are licensed
+  ZipZipPipe (https://space.bilibili.com/4168597; DeepSeek's original character
+  by 上善无形, https://space.bilibili.com/4456176) and are licensed
   CC BY-NC-SA 4.0, as their author requires; no commercial use.
-- The octopus character is based on MiniMax Code's official mascot,
-  Copyright (c) 2026 MiniMax, MIT licence:
+- MiniMax M4's look is "MiniMax Code 章鱼娘" from MiniMax's official desktop-pet
+  plugin MiniMax Pet (github.com/MiniMax-AI/MiniMax-Code-MiniApps,
+  plugins/minimax-ai/minimax-pet), Copyright (c) 2026 MiniMax, MIT licence:
   books/minimax-m4/production/prompts/LICENSE-minimax-pet.txt
 - The fonts in books/*/fonts/ are subsets of LXGW WenKai and Smiley Sans,
   SIL Open Font License 1.1: books/*/fonts/OFL-*.txt
