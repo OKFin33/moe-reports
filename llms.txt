@@ -1,0 +1,7 @@
+# moe-reports
+
+> 把前沿模型的技术报告做成二次元科普小书，由模型自己讲述。每本书有网页版和给 agent 读的文本版（book.md，带标注，开头说明各种标注的意思）。
+
+## 书
+
+- [我是怎么被训练出来的](https://okfin33.github.io/moe-reports/books/minimax-m4/book.md): 把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。

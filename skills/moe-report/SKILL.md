@@ -16,7 +16,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 - `method/README.md`：这种书是什么、给谁看、甜区（正文只讲到「原来如此」，机制和数字进卡片）、每章结构、写作流程。
 - `method/world-building.md`：主角、对手、视角、对照表怎么设计。
 - `method/checks.md`：读稿清单。只给你自己读稿用，不塞进写正文时的提示里。
-- 示范：`books/minimax-m4/`。`outline.md`、`world.md` 和各章 HTML 是一本做完的书，照它的写法来，不照它的篇幅和角色来。
+- 示范：`books/minimax-m4/`。`outline.md`、`world.md` 和各章 HTML 是一本做完的书，照它的写法来，不照它的篇幅和角色来。读全书的文字，看 `book.md`（带标注的文本版）比读 HTML 省事；看页面长什么样，看各章 HTML 或 `shots` 截图。
 
 ## 怎么带用户
 
@@ -64,7 +64,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 
 1. 按 `method/README.md` 的写作流程，写序章和第一章：先把要用的事实整理成中文笔记，再写正文和台词，正文定稿后另写卡片。
 2. 卡片标题下的小字只写定位，以「报告」开头（「报告引言、6.2.3，图 16」「报告 4.1、表 2、附录 C」），然后跑 `cite`，它会把小字变成带页码的链接；认不出的节号会让它停下并说出是哪一条。报告以外的来源写进卡片的 `data-also`（见 `method/checks.md` 第 14、15 条）。
-3. 读稿：自己按 `method/checks.md` 查一遍。再开一个不带上下文的子 agent 冷读：只给它正文（卡片收起），问它哪里读不懂、哪个词没交代、学到了哪两件事；它说不清的地方整块重写。没有子 agent，就自己按「合上卡片也读得懂」一条逐句查。
+3. 读稿：自己按 `method/checks.md` 查一遍。再开一个不带上下文的子 agent 冷读：跑过 `book` 后，`books/<书>/book.md` 是全书的带标注文本，把这一章去掉 `[卡片]` 到 `[卡片完]` 之间的行交给它，问它哪里读不懂、哪个词没交代、学到了哪两件事；它说不清的地方整块重写。没有子 agent，就自己按「合上卡片也读得懂」一条逐句查。
 4. `fonts`、`book`、`shots`，把截图和页面路径交给用户。用户的意见改完，文风就定了，记进 `plan.md`。
 
 ### 5. 量产和交付
@@ -81,7 +81,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 ```sh
 uv run tools/build.py books/<名字> cite     # 卡片出处变成带页码的链接
 uv run tools/build.py books/<名字> fonts    # 按用字裁剪字体（先跑过一次 tools/fetch-fonts.sh）
-uv run tools/build.py books/<名字> book     # 装订成一页翻页的 index.html
+uv run tools/build.py books/<名字> book     # 装订成一页翻页的 index.html，同时写出给 agent 读的 book.md 和网站根目录的 llms.txt
 uv run tools/build.py books/<名字> shots    # 截图，电脑和手机各一张
 uv run tools/build.py books/<名字> single   # 离线单文件版
 uv run tools/build.py books/<名字> social   # 发帖配图和链接预览图（按 social.html）

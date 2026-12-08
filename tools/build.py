@@ -17,6 +17,8 @@
                         the link card is also copied to <book>/share.png for link previews
   meta                  write link-preview tags (og:*, from <book>/source.json "site" and "description") into every chapter;
                         `book` writes them into index.html
+  text                  write <book>/book.md, the book as labelled plain text for agents, and the site's llms.txt
+                        (`book` does this too)
   cite                  turn each card's locator line (「报告 6.2.3，图 16」) into one link to the report, with the pages
                         worked out from <book>/production/source/report.pdf; the report URL is in <book>/source.json,
                         other sources come from the card's data-also="定位 · 页码|网址;…" (needs pypdf)
@@ -226,6 +228,7 @@ def book():
        "scripts": "\n".join("(function(){%s})();" % j for j in scripts)}
     open(os.path.join(BOOK, "index.html"), "w", encoding="utf-8").write(page)
     print("bound", len(leaves), "chapters into", os.path.join(BOOK, "index.html"))
+    text()
 
 def single():
     """One self-contained HTML file: stylesheet, fonts and pictures inlined, so it opens offline from anywhere."""
@@ -449,6 +452,171 @@ def shots(page=None):
                                 f"--screenshot={o}", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 print("shot", o)
 
+LEGEND = """这是给 agent 读的文本版，由网页版逐页转出，内容和网页版一致。每行开头的方括号说明这段文字是什么：
+
+- [正文]：主角的第一人称自述，书的主线。[正文·要点] 是一节里那句「原来如此」。
+- [台词]：主角在正文旁的插话，管情绪和笑点；[吐槽] 是台词下面的小字。
+- [场景]、[场景台词 · 谁]：夜色场景里的交代，和别的角色说的话。
+- [图]：插图的文字描述；[图中台词]、[图注] 是插图上的字。[示意图]：示意图里的文字。
+- [卡片] 问题（出处）……[卡片完]：网页上默认收起的卡片。机制、数字和报告细节在这里，出处写明报告的节、图和页码。
+- [前情提要]、[对照表]：章首的回顾，对照表是书里的说法和真实概念的对应。
+- [页尾出处]：本章的出处、虚构声明和署名。[下一章]：章末预告。
+
+只要主线，取 [正文] 和 [正文·要点] 两种行。事实以卡片为准，数字是报告方自报的；角色、对手和台词是虚构的。"""
+
+def _tree(src):
+    from html.parser import HTMLParser
+    class N:
+        def __init__(s, tag, attrs, up): s.tag, s.a, s.up, s.kids = tag, dict(attrs), up, []
+        def has(s, c): return c in (s.a.get("class") or "").split()
+    class P(HTMLParser):
+        def __init__(s): super().__init__(convert_charrefs=True); s.root = s.cur = N("root", {}, None)
+        def handle_starttag(s, t, a):
+            n = N(t, a, s.cur); s.cur.kids.append(n)
+            if t not in ("img", "br", "meta", "link", "hr", "input", "source", "wbr"): s.cur = n
+        def handle_endtag(s, t):
+            n = s.cur
+            while n is not None and n.tag != t: n = n.up
+            if n is not None and n.up is not None: s.cur = n.up
+        def handle_data(s, d): s.cur.kids.append(d)
+    p = P(); p.feed(src); return p.root
+
+def _txt(n, spaced=False):
+    """Visible text. spaced puts a space between element children (lists, diagrams), not inside running prose."""
+    if isinstance(n, str): return n
+    if n.tag in ("script", "style") or n.has("open"): return ""
+    if n.tag == "br": return ""
+    if n.tag == "sup": return "^" + "".join(_txt(k) for k in n.kids)
+    j = " " if spaced else ""
+    return j.join(_txt(k, spaced) for k in n.kids)
+
+def _clean(t): return re.sub(r"\s+", " ", t).strip()
+
+def _find(n, pred):
+    out = []
+    def go(x):
+        if isinstance(x, str): return
+        if pred(x): out.append(x)
+        for k in x.kids: go(k)
+    go(n); return out
+
+def _main_and_small(n):
+    """A line with its small-print aside split off: ('main', ['aside', ...])."""
+    asides = [_clean(_txt(x)) for x in _find(n, lambda x: x.tag == "small")]
+    main = _clean("".join(_txt(k) for k in n.kids if isinstance(k, str) or k.tag != "small"))
+    return main, [a for a in asides if a]
+
+def _known(x):
+    """Elements _walk has a label for; a plain container holding none of them is printed as [其他] so nothing is lost."""
+    return (x.tag in ("p", "details", "figure", "section", "header", "ol", "ul", "img") or x.a.get("role") == "img"
+            or any(x.has(c) for c in ("sec", "say", "panel", "scene-wrap", "next")))
+
+def _walk(n, out):
+    if isinstance(n, str):
+        if n.strip(): out.append("[其他] " + _clean(n))
+        return
+    if n.tag in ("script", "style", "head", "nav") or n.has("foot") or n.has("open"): return
+    if n.tag == "header" and n.has("cover"):
+        chap = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.has("chap"))))
+        h1 = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.tag == "h1")))
+        out.append("## " + (chap + "：" if chap else "") + h1)
+        out += ["[图] " + im.a.get("alt", "") for im in _find(n, lambda x: x.tag == "img") if im.a.get("alt")]
+    elif n.tag == "details" and n.has("recap"):
+        ps = [_clean(_txt(x)) for x in _find(n, lambda x: x.tag == "p")]
+        if any(ps): out.append("[前情提要] " + " ".join(ps))
+        rows = [[_clean(_txt(td)) for td in _find(tr, lambda x: x.tag == "td")] for tr in _find(n, lambda x: x.tag == "tr")]
+        rows = [r for r in rows if len(r) >= 2 and r[0]]
+        if rows: out.append("[对照表] " + "；".join("%s＝%s" % (r[0], r[1]) for r in rows))
+    elif n.tag == "details" and n.has("note"):
+        q = _find(n, lambda x: x.has("q"))
+        question, src = _main_and_small(q[0]) if q else ("", [])
+        out.append("[卡片] " + question + ("（出处：%s）" % "；".join(src) if src else ""))
+        for b in _find(n, lambda x: x.has("body")):
+            for k in b.kids:
+                if isinstance(k, str):
+                    if k.strip(): out.append("  " + _clean(k))
+                elif k.tag == "h4": out.append("  · " + _clean(_txt(k)))
+                elif k.tag in ("ul", "ol"): out += ["  - " + _clean(_txt(li, True)) for li in _find(k, lambda x: x.tag == "li")]
+                elif k.tag == "table": out += ["  | " + " | ".join(_clean(_txt(c)) for c in tr.kids if not isinstance(c, str)) + " |" for tr in _find(k, lambda x: x.tag == "tr")]
+                elif k.has("src"): out.append("  （说明）" + _clean(_txt(k)))
+                elif _clean(_txt(k)): out.append("  " + _clean(_txt(k, k.tag != "p")))
+        out.append("[卡片完]")
+    elif n.tag == "details" and n.has("refs"):
+        out.append("[页尾出处]")
+        out += ["  - " + _clean(_txt(li)) for li in _find(n, lambda x: x.tag == "li")]
+    elif n.has("sec"):
+        num = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.has("n"))))
+        h = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.tag == "h2")))
+        out.append("### " + (num + " " if num else "") + h)
+    elif n.tag == "section" and n.has("night"):
+        out += ["[图] " + im.a.get("alt", "") for im in _find(n, lambda x: x.tag == "img") if im.a.get("alt")]
+        for p in _find(n, lambda x: x.tag == "p"): out.append("[场景] " + _clean(_txt(p)))
+        who = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.has("who"))))
+        for q in _find(n, lambda x: x.has("q")): out.append("[场景台词%s] %s" % (" · " + who if who else "", _clean(_txt(q))))
+    elif n.has("say"):
+        for l in _find(n, lambda x: x.has("line")):
+            main, asides = _main_and_small(l)
+            out.append("[台词] " + main); out += ["[吐槽] " + a for a in asides]
+    elif n.has("panel") or n.has("scene-wrap"):
+        out += ["[图] " + im.a.get("alt", "") for im in _find(n, lambda x: x.tag == "img") if im.a.get("alt")]
+        for l in _find(n, lambda x: x.has("line") or x.has("cap")):
+            main, asides = _main_and_small(l)
+            if main: out.append(("[图中台词] " if l.has("line") else "[图注] ") + main)
+            out += ["[吐槽] " + a for a in asides]
+    elif n.tag == "figure" or n.a.get("role") == "img":
+        parts = [x.a["aria-label"] for x in _find(n, lambda x: "aria-label" in x.a)]
+        parts += [_clean(_txt(k, True)) for k in n.kids if not isinstance(k, str)]
+        out.append("[示意图] " + "｜".join(x for x in parts if x))
+    elif n.tag == "p":
+        t = _clean(_txt(n))
+        if t:
+            hl = [_clean(_txt(x)) for x in _find(n, lambda x: x.has("hl"))]
+            out.append(("[正文·要点] " if hl and hl[0] == t else "[正文] ") + t)
+            if hl and hl[0] != t: out.append("  要点：" + " ".join(hl))
+    elif n.tag in ("ol", "ul"):
+        out += ["[正文] - " + _clean(_txt(li, True)) for li in _find(n, lambda x: x.tag == "li")]
+    elif n.has("next"):
+        main, asides = _main_and_small(n)
+        out.append("[下一章] " + main + ("：" + "".join(asides) if asides else ""))
+    elif n.tag == "img":
+        if n.a.get("alt"): out.append("[图] " + n.a["alt"])
+    elif n.tag in ("div", "span") and not _find(n, _known):
+        t = _clean(_txt(n, True))
+        if t: out.append("[其他] " + t)
+    else:
+        for k in n.kids: _walk(k, out)
+
+def text():
+    """The book as labelled plain text for agents (book.md), and the site's llms.txt listing every book that has one."""
+    import json
+    cfg = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8"))
+    chapters, series = [], ""
+    for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
+        s = open(p, encoding="utf-8").read()
+        series = series or re.search(r"<title>(.*?)</title>", s).group(1).split(" · ")[-1].strip()
+        out = []; _walk(_tree(s[s.index("<body>"):]), out)
+        chapters.append("\n".join(out))
+    head = ["# " + series, ""]
+    if cfg.get("description"): head += ["> " + cfg["description"], ""]
+    head += ["- 依据的报告：" + cfg["report"]] + (["- 网页版：" + cfg["site"]] if cfg.get("site") else []) + ["", LEGEND, ""]
+    open(os.path.join(BOOK, "book.md"), "w", encoding="utf-8").write("\n".join(head) + "\n" + "\n\n".join(chapters) + "\n")
+    odd = sum(c.count("[其他]") for c in chapters)
+    print("text", os.path.join(BOOK, "book.md"), "%d characters" % sum(map(len, chapters)) + (", %d unlabelled lines ([其他])" % odd if odd else ""))
+    llms()
+
+def llms():
+    """llms.txt at the repository root: what the site is and where each book's text version is."""
+    import json
+    root = os.path.dirname(TOOLS); lines = []
+    for d in sorted(glob.glob(os.path.join(root, "books", "*", "book.md"))):
+        b = os.path.dirname(d); cfg = json.load(open(os.path.join(b, "source.json"), encoding="utf-8"))
+        title = open(d, encoding="utf-8").readline().lstrip("# ").strip()
+        url = (cfg["site"] + "book.md") if cfg.get("site") else "books/%s/book.md" % os.path.basename(b)
+        lines.append("- [%s](%s): %s" % (title, url, cfg.get("description", "")))
+    open(os.path.join(root, "llms.txt"), "w", encoding="utf-8").write(
+        "# moe-reports\n\n> 把前沿模型的技术报告做成二次元科普小书，由模型自己讲述。每本书有网页版和给 agent 读的文本版（book.md，带标注，开头说明各种标注的意思）。\n\n## 书\n\n"
+        + "\n".join(lines) + "\n")
+
 if __name__ == "__main__":
     if len(sys.argv) < 3: sys.exit(__doc__)
     BOOK = os.path.abspath(sys.argv[1]); OUT = os.path.join(BOOK, "production", "out")
@@ -463,4 +631,5 @@ if __name__ == "__main__":
     elif a[0] == "cite": cite()
     elif a[0] == "meta": meta()
     elif a[0] == "social": social()
+    elif a[0] == "text": text()
     else: sys.exit(__doc__)
