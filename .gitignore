@@ -5,3 +5,4 @@ tools/fonts-src/
 .DS_Store
 cast/production/refs/
 cast/production/out/
+__pycache__/

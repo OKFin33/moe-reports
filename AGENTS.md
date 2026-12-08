@@ -8,7 +8,7 @@ A method for turning a frontier-model technical report into an illustrated Chine
 
 - `skills/moe-report/`: the skill an agent follows to make a new book with a user (`SKILL.md`, candidate examples in `references/`).
 - `method/`: how a book is made (`README.md`), designing the cast (`world-building.md`), the editor's reading checklist (`checks.md`). Book-neutral; examples cite the first book.
-- `templates/`: starting files for a new book (chapter page, `book.css`, outline, world sheet, `plan.md` for decisions and progress, image prompt, writer brief).
+- `templates/`: starting files for a new book (chapter page, `book.css`, outline, world sheet, `plan.md` for decisions and progress, `social.html` for post images, image prompt, writer brief; `fonts/` holds the font licences that `build.py fonts` copies into each book).
 - `tools/`: `build.py <book-dir> <command>` (see its docstring: card citations with report pages, link-preview tags, font subsets, glossary sync from `world.md`, bound book `index.html`, offline single file, post images, art conversion and cutout, avatar crops, screenshots), `doctor.sh` (environment check), `fetch-fonts.sh`, `fetch-report.sh <book-dir> <pdf-url>`. `tools/fonts-src/` is local and ignored.
 - `books/<name>/`: one book. Chapter pages (`00.html` …), `book.css`, `assets/`, `fonts/` (subsets plus their OFL texts), `source.json` (report URL, site URL, description), `social.html` (post images), `share.png` (link-preview image), `outline.md` (chapter plan and the facts each chapter may use, with report section numbers), `world.md` (glossary and cast), `production/prompts/`. `production/out/`, `shots/` and `source/` are local and ignored.
 - `docs/decisions.md`: design decisions and their reasons.

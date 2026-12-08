@@ -10,5 +10,4 @@ if [ -x "$CH" ] || command -v google-chrome >/dev/null 2>&1 || command -v chromi
 else say missing "Google Chrome or Chromium (screenshots, post images); set CHROME_PATH if it is elsewhere"; ok=1; fi
 if [ -d "$(dirname "$0")/fonts-src" ]; then say ok "fonts-src"
 else say todo "full fonts not downloaded yet — run tools/fetch-fonts.sh"; fi
-command -v pyftsubset >/dev/null 2>&1 || say note "pyftsubset comes with fonttools: the build commands run it through uv --with fonttools"
 exit $ok

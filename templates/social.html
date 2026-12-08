@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>分享图 · 书名</title>
+<link rel="stylesheet" href="book.css">
+<!-- Share images, rendered by `tools/build.py <book> social` into production/out/social/.
+     Four 1:1 post images, one selling point each, everything taken from the book (no new copy, no posters),
+     plus the 1200×630 link card, which is also copied to share.png.
+     <img class="piece" data-page="NN.html" data-sel="CSS selector" data-text="text it contains"> is filled with a phone
+     screenshot of that element; data-open opens the cards first, data-max caps the height (see build.py social).
+     Example with all four filled in: books/minimax-m4/social.html. -->
+<style>
+body{margin:0;padding:20px;background:#ddd;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+section{position:relative;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;box-sizing:border-box}
+section .piece{display:block;margin:0 auto}
+.fade::after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,var(--paper))}
+.sq{width:540px;height:540px}
+.title{font:400 42px var(--f-title);color:var(--ink);text-align:center;margin:26px 0 10px}
+.kv1{height:420px;display:block;margin:0 auto;object-fit:contain}
+.head3{font:400 30px var(--f-title);color:var(--ink);margin:22px 30px 6px}
+.head3 b{color:var(--pink);font-weight:400;margin-right:10px}
+.og{width:1200px;height:630px;flex-direction:row;align-items:center;gap:40px;padding:0 70px}
+.og .kv1{width:520px;height:auto}
+.og .right{display:flex;flex-direction:column;gap:26px}
+.og .title{font-size:46px;text-align:left;margin:0}
+.og .sub{font:22px var(--f-body);color:var(--ink-2)}
+</style>
+</head>
+<body>
+
+<!-- 1 what it is: title and the cover picture -->
+<section class="sq" data-name="post-1" data-w="540" data-h="540" data-out="1170">
+  <div class="title">书名</div>
+  <img class="kv1" src="assets/key-00.webp" alt="">
+</section>
+
+<!-- 2 the story: the funniest exchange, e.g. a full-figure panel or two lines of dialogue -->
+<section class="sq" data-name="post-2" data-w="540" data-h="540" data-out="1170">
+  <img class="piece" style="width:94%;margin-top:20px" data-page="01.html" data-sel=".panel" data-max="500" alt="">
+</section>
+
+<!-- 3 one idea made visible: a section heading over its figure and the line that lands it -->
+<section class="sq" data-name="post-3" data-w="540" data-h="540" data-out="1170">
+  <div class="head3"><b>01</b>这一节的问题</div>
+  <img class="piece" style="width:94%" data-page="01.html" data-sel="figure" data-max="300" alt="">
+</section>
+
+<!-- 4 the depth: one card opened, its text -->
+<section class="sq fade" data-name="post-4" data-w="540" data-h="540" data-out="1170">
+  <img class="piece" style="height:525px;margin-top:10px" data-page="01.html" data-sel="details.note" data-open data-pad="0" data-max="497" alt="">
+</section>
+
+<section class="og" data-name="link-card" data-w="1200" data-h="630" data-out="1200">
+  <img class="kv1" src="assets/key-00.webp" alt="">
+  <div class="right">
+    <div class="title">书名</div>
+    <div class="sub">某某技术报告 · 非官方二创科普</div>
+  </div>
+</section>
+
+</body>
+</html>

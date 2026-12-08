@@ -22,7 +22,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 
 - 每个决定点：先给 2 到 3 个具体候选，每个一句取舍，标出你推荐哪个。用户一句「你定」，就按推荐走。候选怎么写，见 `references/candidates.md`。
 - 用户只管创作上的决定：篇幅、结构、角色、语气、尺度。核对、出处、排版、构建不拿去问。
-- 每到一站都交能看的东西：页面截图、候选图、做好的章节，不只交文字汇报。截图用 `tools/build.py <书> shots`。
+- 每到一站都交能看的东西：页面截图、候选图、做好的章节，不只交文字汇报。截图用 `build.py` 的 `shots`（命令见文末）。
 - 所有决定和进度写进 `books/<书>/plan.md`（从 `templates/plan.md` 复制）。每一站结束先更新它，再回复用户。换会话、换模型的人，读它就能接着做。
 
 **必须停下来等用户的只有三处：** 结构（第 2 站）、主角（第 3 站）、样章（第 4 站）。其余按推荐往下做，交付时一起给用户看。
@@ -41,8 +41,8 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 
 然后：
 1. `tools/doctor.sh`：检查环境。缺 uv 或 Chrome，告诉用户要装什么、为什么，经用户同意再装。
-2. 起一个书目录：`books/<名字>/`，名字用小写字母和连字符。从 `templates/` 复制 `chapter.html`、`book.css`、`outline.md`、`world.md`、`plan.md`，再写 `source.json`（报告页面的网址；先不写网站地址）。
-3. `tools/fetch-report.sh books/<名字> <报告 PDF 地址>`：下载报告、抽出文字，只在本地读，不入库。
+2. 起一个书目录：`books/<名字>/`，名字用小写字母和连字符。从 `templates/` 复制 `book.css`、`outline.md`、`world.md`、`plan.md`、`social.html`；`chapter.html` 是每一章的起点，写到哪章复制成哪章（`00.html`、`01.html`……），不留原名。再写 `source.json`：`{"report": "<报告页面的网址>", "description": "<一句话简介>"}`，网站地址等发布时再加。
+3. `tools/fetch-report.sh books/<名字> <报告 PDF 地址>`：下载报告、抽出文字，只在本地读，不入库。再跑一次 `tools/fetch-fonts.sh`（下载完整字体，之后每次构建按用字裁剪）。
 
 ### 2. 读报告，定结构（停下来等用户）
 
@@ -63,7 +63,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 ### 4. 样章（停下来等用户）
 
 1. 按 `method/README.md` 的写作流程，写序章和第一章：先把要用的事实整理成中文笔记，再写正文和台词，正文定稿后另写卡片。
-2. 卡片标题下的小字只写定位（「报告引言、6.2.3，图 16」），然后跑 `tools/build.py <书> cite`，它会把小字变成带页码的链接。
+2. 卡片标题下的小字只写定位，以「报告」开头（「报告引言、6.2.3，图 16」「报告 4.1、表 2、附录 C」），然后跑 `cite`，它会把小字变成带页码的链接；认不出的节号会让它停下并说出是哪一条。报告以外的来源写进卡片的 `data-also`（见 `method/checks.md` 第 14、15 条）。
 3. 读稿：自己按 `method/checks.md` 查一遍。再开一个不带上下文的子 agent 冷读：只给它正文（卡片收起），问它哪里读不懂、哪个词没交代、学到了哪两件事；它说不清的地方整块重写。没有子 agent，就自己按「合上卡片也读得懂」一条逐句查。
 4. `fonts`、`book`、`shots`，把截图和页面路径交给用户。用户的意见改完，文风就定了，记进 `plan.md`。
 
@@ -76,17 +76,20 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 
 ## 构建命令
 
+在仓库根目录跑，uv 会按脚本头自己装好要用的 Python 包：
+
 ```sh
-B="uv run --with pillow --with fonttools --with brotli --with pypdf --with websockets python tools/build.py books/<名字>"
-$B cite     # 卡片出处变成带页码的链接
-$B fonts    # 按用字裁剪字体（先跑一次 tools/fetch-fonts.sh）
-$B book     # 装订成一页翻页的 index.html
-$B shots    # 截图，电脑和手机各一张
-$B single   # 离线单文件版
-$B social   # 发帖配图和链接预览图
-$B meta     # 链接预览标签（需要 source.json 里的网址）
-$B art <名字> [--cutout]   # 生成的 PNG 转成 webp；--cutout 抠掉白底
+uv run tools/build.py books/<名字> cite     # 卡片出处变成带页码的链接
+uv run tools/build.py books/<名字> fonts    # 按用字裁剪字体（先跑过一次 tools/fetch-fonts.sh）
+uv run tools/build.py books/<名字> book     # 装订成一页翻页的 index.html
+uv run tools/build.py books/<名字> shots    # 截图，电脑和手机各一张
+uv run tools/build.py books/<名字> single   # 离线单文件版
+uv run tools/build.py books/<名字> social   # 发帖配图和链接预览图（按 social.html）
+uv run tools/build.py books/<名字> meta     # 链接预览标签（需要 source.json 里的网址）
+uv run tools/build.py books/<名字> art <名字> [--cutout]   # 生成的 PNG 转成 webp；--cutout 抠掉白底
 ```
+
+正文改过之后，依次跑 `cite`、`fonts`、`book`，再 `shots` 看一眼。
 
 ## 没有图像工具时
 

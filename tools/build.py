@@ -1,6 +1,10 @@
-"""Build helpers for a book. Run from the repository root:
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pillow", "fonttools", "brotli", "pypdf", "websockets"]
+# ///
+"""Build helpers for a book. Run from the repository root (uv reads the dependencies above):
 
-  uv run --with pillow --with fonttools --with brotli --with pypdf --with websockets python tools/build.py <book-dir> <command>
+  uv run tools/build.py <book-dir> <command>
 
   fonts                 subset <book>/fonts/*.woff2 to the characters used in <book>/*.html and book.css
   art NAME [--cutout]   convert <book>/production/out/NAME.png to <book>/assets/NAME.webp (cutout removes a plain white background)
@@ -17,7 +21,7 @@
                         worked out from <book>/production/source/report.pdf; the report URL is in <book>/source.json,
                         other sources come from the card's data-also="定位 · 页码|网址;…" (needs pypdf)
 """
-import os, re, sys, glob, subprocess
+import os, re, sys, glob, shutil, subprocess
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 BOOK = OUT = None
 def _chrome():
@@ -36,9 +40,13 @@ def fonts():
         text += re.sub(r"<[^>]+>", "", open(f, encoding="utf-8").read())
     text += "0123456789·…—「」『』（）？！，。：；、%–+" + "".join(chr(c) for c in range(32, 127))
     chars = os.path.join(OUT, "chars.txt"); os.makedirs(os.path.dirname(chars), exist_ok=True)
+    fdir = os.path.join(BOOK, "fonts"); os.makedirs(fdir, exist_ok=True)
+    for lic in glob.glob(os.path.join(TOOLS, "..", "templates", "fonts", "OFL-*.txt")):  # the licence travels with the subsets
+        if not os.path.exists(os.path.join(fdir, os.path.basename(lic))):
+            shutil.copy(lic, fdir)
     open(chars, "w").write("".join(sorted(set(text))))
     for s, d in [("wk-reg.ttf", "wk-reg.woff2"), ("wk-med.ttf", "wk-med.woff2"), ("SmileySans-Oblique.ttf", "smiley.woff2")]:
-        subprocess.run(["pyftsubset", os.path.join(src, s), f"--text-file={chars}", "--flavor=woff2",
+        subprocess.run([sys.executable, "-m", "fontTools.subset", os.path.join(src, s), f"--text-file={chars}", "--flavor=woff2",
                         f"--output-file={os.path.join(BOOK, 'fonts', d)}", "--layout-features=*"], check=True)
     # Smiley Sans reserves its names (SIL OFL), so the subset, a modified version, carries a name of its own.
     from fontTools.ttLib import TTFont
@@ -227,6 +235,8 @@ def single():
         path = os.path.join(BOOK, rel)
         kind = {".woff2": "font/woff2", ".webp": "image/webp"}.get(os.path.splitext(rel)[1]) or mimetypes.guess_type(rel)[0]
         return "data:%s;base64,%s" % (kind, base64.b64encode(open(path, "rb").read()).decode())
+    missing = sorted({r for r in re.findall(r'src="(assets/[^"]+)"', page) if not os.path.exists(os.path.join(BOOK, r))})
+    if missing: sys.exit("pictures not there yet (make them or take their <img> out): " + ", ".join(missing))
     css = open(os.path.join(BOOK, "book.css"), encoding="utf-8").read()
     css = re.sub(r"url\(([^)\"']+)\)", lambda m: "url(%s)" % data(m.group(1)), css)
     page = page.replace('<link rel="stylesheet" href="book.css">', "<style>\n%s\n</style>" % css)
@@ -245,13 +255,14 @@ def pagemap(pdf):
     logging.disable(logging.CRITICAL)
     m, refs = {}, False  # appendix headings count only after the "Appendix" heading
     for i, text in enumerate((p.extract_text() or "") for p in pypdf.PdfReader(pdf).pages):
-        if "Contents" in text[:300]:
+        # contents pages, including ones that continue without a "Contents" heading (dot leaders give them away)
+        if "Contents" in text[:300] or len(re.findall(r"(?:\. ){4,}", text)) >= 3:
             continue
         for line in text.split("\n"):
             s = line.strip()
             refs = refs or s == "Appendix"
             g = re.match(r"^(\d+(?:\.\d+){0,3})\.?\s+[A-Z][A-Za-z]", s)
-            if g and int(g.group(1).split(".")[0]) <= 12:
+            if g and 1 <= int(g.group(1).split(".")[0]) <= 12:
                 m.setdefault(g.group(1), i + 1)
             g = re.match(r"^([A-H])\.?\s+[A-Z][A-Za-z]", s)
             if g and refs:
@@ -328,6 +339,8 @@ def social():
     import asyncio, json, shutil, socket, tempfile, time, base64, urllib.request
     import websockets
     src = os.path.join(BOOK, "social.html")
+    if not os.path.exists(src):
+        sys.exit("no social.html in the book yet: copy templates/social.html there and pick the frames")
     out = os.path.join(OUT, "social"); os.makedirs(out, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="social-")
     with socket.socket() as s:
