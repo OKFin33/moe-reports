@@ -205,8 +205,12 @@ def book():
     other = other_lang()
     alt = ('<link rel="alternate" hreflang="%s" href="index.html">\n<link rel="alternate" hreflang="%s" href="%s">' % (
         L[LANG]["html"], L[other[1]]["html"], other[0])) if other else ""
-    switch = ('<a class="lang" href="%s" hreflang="%s" lang="%s">%s</a>' % (
-        other[0], L[other[1]]["html"], L[other[1]]["html"], L[other[1]]["name"])) if other else ""
+    switch = ""
+    if other:  # a two-way switch, Chinese on the left and English on the right; the current side is marked
+        opts = {LANG: '<span class="opt on" lang="%s" aria-current="true">%s</span>' % (L[LANG]["html"], L[LANG]["name"]),
+                other[1]: '<a class="opt" href="%s" hreflang="%s" lang="%s">%s</a>' % (other[0], L[other[1]]["html"], L[other[1]]["html"], L[other[1]]["name"])}
+        switch = '<nav class="lang" aria-label="Language / 语言" data-side="%s">%s%s<i class="thumb"></i></nav>' % (
+            "l" if LANG == "zh" else "r", opts.get("zh", ""), opts.get("en", ""))
     page = """<!doctype html>
 <html lang="%(html)s">
 <head>
@@ -266,7 +270,26 @@ def book():
   addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
     if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
   if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
-  const sw=$(".lang"); if(sw)sw.onclick=()=>{sw.href=sw.getAttribute("href").split("#")[0]+location.hash}; // the same chapter in the other language
+  // Language switch: keep the reader at the same place. The two editions have the same blocks in the same order,
+  // so remember which block is at the top of the screen, slide the thumb, and open the other edition there.
+  const blocks=l=>[...l.querySelectorAll(".leaf > :not(main):not(.col), .leaf main > *, .leaf .col > *")].filter(b=>b.offsetParent);
+  const sw=$(".lang a");
+  if(sw){
+    sw.addEventListener("click",e=>{
+      e.preventDefault(); const l=leaves[cur], bs=blocks(l);
+      const k=Math.max(0,bs.findIndex(b=>b.getBoundingClientRect().bottom>80));
+      try{sessionStorage.setItem("lang-at",JSON.stringify({c:l.id,k:k,y:bs[k]?bs[k].getBoundingClientRect().top:0}))}catch(_){}
+      const go=()=>location.href=sw.getAttribute("href").split("#")[0]+location.hash;
+      $(".lang").classList.add("flip");
+      ("onpagereveal" in window)?go():setTimeout(go,170); // with cross-page view transitions the browser animates it
+    });
+  }
+  try{const at=JSON.parse(sessionStorage.getItem("lang-at")||"null"); sessionStorage.removeItem("lang-at");
+    if(at&&leaves[cur]&&leaves[cur].id===at.c){
+      let y=-1; const place=()=>{if(y>=0&&Math.abs(scrollY-y)>2)return; // the reader has moved on: leave them be
+        const b=blocks(leaves[cur])[at.k]; if(b){window.scrollTo(0,b.getBoundingClientRect().top+scrollY-at.y); y=scrollY}};
+      place(); if(document.fonts)document.fonts.ready.then(place); addEventListener("load",place,{once:true}); // fonts reflow the text
+    }}catch(_){}
 })();
 %(scripts)s
 </script>
@@ -287,7 +310,7 @@ def single():
         path = os.path.join(BOOK, rel)
         kind = {".woff2": "font/woff2", ".webp": "image/webp"}.get(os.path.splitext(rel)[1]) or mimetypes.guess_type(rel)[0]
         return "data:%s;base64,%s" % (kind, base64.b64encode(open(path, "rb").read()).decode())
-    page = re.sub(r'\n?<a class="lang"[^>]*>[^<]*</a>|\n?<link rel="alternate"[^>]*>', "", page)  # one language per offline file
+    page = re.sub(r'\n?<nav class="lang".*?</nav>|\n?<link rel="alternate"[^>]*>', "", page)  # one language per offline file
     missing = sorted({r for r in re.findall(r'src="((?:\.\./)*assets/[^"]+)"', page) if not os.path.exists(os.path.join(BOOK, r))})
     if missing: sys.exit("pictures not there yet (make them or take their <img> out): " + ", ".join(missing))
     def sheet(path):  # the stylesheet with its @imports inlined, every url() relative to the book folder

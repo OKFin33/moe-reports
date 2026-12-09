@@ -22,7 +22,7 @@
 </head>
 <body class="bound">
 <!-- 由 tools/build.py book 从各章生成，不要手改 -->
-<a class="lang" href="en/index.html" hreflang="en" lang="en">EN</a>
+<nav class="lang" aria-label="Language / 语言" data-side="l"><span class="opt on" lang="zh-CN" aria-current="true">中文</span><a class="opt" href="en/index.html" hreflang="en" lang="en">EN</a><i class="thumb"></i></nav>
 <article class="leaf" id="c00" data-title="序章　老爹把我的日记公开了" data-label="序章" data-short="" hidden>
 
 <header class="cover">
@@ -1668,7 +1668,26 @@
   addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
     if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
   if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
-  const sw=$(".lang"); if(sw)sw.onclick=()=>{sw.href=sw.getAttribute("href").split("#")[0]+location.hash}; // the same chapter in the other language
+  // Language switch: keep the reader at the same place. The two editions have the same blocks in the same order,
+  // so remember which block is at the top of the screen, slide the thumb, and open the other edition there.
+  const blocks=l=>[...l.querySelectorAll(".leaf > :not(main):not(.col), .leaf main > *, .leaf .col > *")].filter(b=>b.offsetParent);
+  const sw=$(".lang a");
+  if(sw){
+    sw.addEventListener("click",e=>{
+      e.preventDefault(); const l=leaves[cur], bs=blocks(l);
+      const k=Math.max(0,bs.findIndex(b=>b.getBoundingClientRect().bottom>80));
+      try{sessionStorage.setItem("lang-at",JSON.stringify({c:l.id,k:k,y:bs[k]?bs[k].getBoundingClientRect().top:0}))}catch(_){}
+      const go=()=>location.href=sw.getAttribute("href").split("#")[0]+location.hash;
+      $(".lang").classList.add("flip");
+      ("onpagereveal" in window)?go():setTimeout(go,170); // with cross-page view transitions the browser animates it
+    });
+  }
+  try{const at=JSON.parse(sessionStorage.getItem("lang-at")||"null"); sessionStorage.removeItem("lang-at");
+    if(at&&leaves[cur]&&leaves[cur].id===at.c){
+      let y=-1; const place=()=>{if(y>=0&&Math.abs(scrollY-y)>2)return; // the reader has moved on: leave them be
+        const b=blocks(leaves[cur])[at.k]; if(b){window.scrollTo(0,b.getBoundingClientRect().top+scrollY-at.y); y=scrollY}};
+      place(); if(document.fonts)document.fonts.ready.then(place); addEventListener("load",place,{once:true}); // fonts reflow the text
+    }}catch(_){}
 })();
 (function(){(function(){
   const box=document.getElementById("pages"), N=400;

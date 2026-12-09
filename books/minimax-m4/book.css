@@ -221,7 +221,20 @@ body.bound{padding-bottom:92px}
 .toc small{display:block;font-size:13px;color:var(--wine-2)}
 .toc em{font-style:normal;color:var(--ink-2);font-size:.82em}
 @media (max-width:760px){.toc ol{grid-template-columns:1fr}.pager{bottom:12px;gap:2px;padding:4px}.pager .pg-prev,.pager .pg-next{width:38px;height:38px;font-size:24px}.pager .pg-toc{padding:8px 10px;gap:8px;font-size:15px}}
-/* 同一本书的另一种语言：合订本右上角的切换（只在两种语言都有时出现） */
-.lang{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:25;padding:3px 11px;border-radius:999px;
-  background:rgba(255,255,255,.88);border:1px solid var(--rule);color:var(--wine);font:400 14px/1.6 var(--f-title);text-decoration:none;
-  box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* 同一本书的另一种语言：合订本右上角的切换，中文在左、EN 在右，滑块停在当前语言上（只在两种语言都有时出现）。
+   切过去时，支持的浏览器淡入淡出，滑块滑到另一边，读者停在同一处。 */
+@view-transition{navigation:auto}
+.lang{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:25;display:flex;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.9);border:1px solid var(--rule);box-shadow:0 1px 6px rgba(0,0,0,.1);view-transition-name:lang-switch}
+.lang .opt{position:relative;z-index:1;width:50px;padding:3px 0;border-radius:999px;text-align:center;
+  font:500 14px/1.5 -apple-system,"PingFang SC","Helvetica Neue",sans-serif;color:var(--wine);text-decoration:none;transition:color .2s}
+.lang .opt.on{color:#fff}
+.lang .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--wine);
+  transition:transform .17s ease;view-transition-name:lang-thumb}
+.lang[data-side="r"] .thumb{transform:translateX(100%)}
+.lang.flip[data-side="l"] .thumb{transform:translateX(100%)}
+.lang.flip[data-side="r"] .thumb{transform:none}
+.lang.flip .opt.on{color:var(--wine)}
+.lang.flip a.opt{color:#fff}
+::view-transition-group(lang-thumb){animation-duration:.25s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
