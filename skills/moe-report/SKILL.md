@@ -1,6 +1,6 @@
 ---
 name: moe-report
-description: Turn a frontier-model technical report (a PDF such as a model's tech report or system card) into an illustrated Chinese popular-science memoir told by the model itself, in the moe-reports format — story-level main text, folded cards with linked citations, a consistent anime cast. Use when the user wants to make a "moe report" / 萌化技术报告 / 把技术报告做成二次元科普书, or asks to continue a book under books/ in this repository.
+description: Turn a frontier-model technical report (a PDF such as a model's tech report or system card) into an illustrated popular-science memoir told by the model itself, in Chinese or English, in the moe-reports format — story-level main text, folded cards with linked citations, a consistent anime cast. Use when the user wants to make a "moe report" / 萌化技术报告 / 把技术报告做成二次元科普书, or asks to continue or translate a book under books/ in this repository.
 license: MIT
 compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. Needs uv (it fetches the Python packages the build tools use) and Google Chrome or Chromium; an image-generation tool is optional.
 ---
@@ -37,6 +37,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 - 报告的链接或文件。
 - 给谁看。默认：用过 AI agent、没读过训练论文的人。
 - 想做多大：三章小册子、五到七章标准版、按报告铺开的完整版。默认标准版。
+- 用什么语言写：中文或英文。默认中文。英文书的 `source.json` 写 `"lang": "en"`，样式用 `templates/book.en.css`（字体和界面文字跟着换），写法照 `references/translation.md` 里「英文」的几条。
 - 手上有没有能用的图像生成工具。没有也能做，见「没有图像工具时」。
 
 然后：
@@ -76,6 +77,10 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 3. 问用户要不要发成网页。要发的话，网址写进 `source.json`，跑 `meta`，再按用户的 GitHub 账号说明怎么开 Pages。推送、公开、发帖都先问用户。
 4. 把书加进书架：网站首页（根目录的 `index.html`）加一张书目卡片，README 的「书架」表格加一行；书的 `source.json` 里 `home` 写网站首页的地址。
 
+## 把一本已有的书翻成另一种语言
+
+用户说「把 books/<书> 翻成英文」时走这一条，不重做五站。照 `references/translation.md` 做：先冻结底本，写译本的 `world.md`（称呼、对照表、口吻），按节拍表重写样章，三路验收（对照核对、只给译文的回译、冷读），用户读回译定了文风再分批翻完。译本放进书目录下以语言代码命名的子目录（`books/<书>/en/`），图和报告用上一级的；两种语言都在时，合订本右上角会出现切换。示范：`books/minimax-m4/en/`。
+
 ## 构建命令
 
 在仓库根目录跑，uv 会按脚本头自己装好要用的 Python 包：
@@ -88,7 +93,8 @@ uv run tools/build.py books/<名字> shots    # 截图，电脑和手机各一�
 uv run tools/build.py books/<名字> single   # 离线单文件版
 uv run tools/build.py books/<名字> social   # 发帖配图和链接预览图（按 social.html）
 uv run tools/build.py books/<名字> meta     # 链接预览标签（需要 source.json 里的网址）
-uv run tools/build.py books/<名字> art <名字> [--cutout]   # 生成的 PNG 转成 webp；--cutout 抠掉白底
+uv run tools/build.py books/<名字> art <名字> [--cutout]   # 生成的图转成 webp；--cutout 抠掉白底
+# 译本照样跑，书目录换成 books/<名字>/en
 ```
 
 正文改过之后，依次跑 `cite`、`fonts`、`book`，再 `shots` 看一眼。

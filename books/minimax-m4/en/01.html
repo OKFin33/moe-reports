@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1: I Read the Whole Library · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 1: I Read the Whole Library · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/01.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>I Read the<br>Whole Library</h1>
+  <div class="chap">Chapter 1 · School · Pre-training</div>
+  <div class="kv"><img src="../assets/key-01.webp" alt="A warm library hall with blank screens floating between the shelves; the octopus girl stands in the aisle, one tentacle holding up a glowing blank screen"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>The Old Man published my file, all seventy-eight pages of it. I'm reading it for you, starting from the day I woke up.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+  </table>
+</details>
+
+<main class="col">
+
+<p>On the day I woke up, the first thing I did was count my tentacles in the mirror.</p>
+
+<div class="panel">
+  <img src="../assets/c-full-count.webp" alt="The octopus girl, head tilted, counting her tentacles on her fingers">
+  <div class="line">One, two, three…<small>Yep. Definitely an octopus.</small></div>
+</div>
+
+<p>There was a note stuck to the mirror, in very stiff handwriting.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man's note on the mirror</div>
+  <div class="q">“Don't count the outside. What counts is inside.”</div>
+</div></div></section>
+
+<main class="col">
+
+<p>Inside was a huge pile of adjustable numbers, my <strong>parameters</strong>. There were more than 2.7 trillion of them, far too many to count. Everything I would ever know had to be stored in those numbers. But that morning they didn't know anything yet, and I couldn't put a whole sentence together.</p>
+<p>In the afternoon I was taken to the library. No ceremony. The shelves started at my feet and ran on past where I could see: web pages, books, papers, code, and clips of video. Between the pages were stacks of screenshots too. Buttons, windows, the box an error pops up in: someone had cut them all out and filed them in with the pages.</p>
+<p>I call this stretch <strong>school</strong>. My file calls it pre-training.</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>School is learning what comes next</h2></div>
+
+<p>Everything I read and write comes in tokens.</p>
+<p>So what was school actually teaching me? It's almost embarrassingly simple. For every passage I read, I first guess the next token, then look at what the text really says. If my guess was off, my parameters get nudged a little, so next time I guess a bit better. That's how I got through the whole library, one token at a time.</p>
+<p>But to guess well, memorizing isn't enough. To guess the next line of some code, you have to understand what the code is for. To guess the next step of a sum, you have to be able to do the sum. After more guesses than anyone could count, the understanding and the know-how grew in on their own.</p>
+<p><span class="hl">School taught me exactly one thing: what comes next. Everything I know, I picked up along the way, just to guess it better.</span></p>
+<p>Later on, when you have me write code or answer your email, underneath it's always the same move: write the next token. What the later stages of training taught me is which token to write, and where to stop.</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-01-desk.webp" alt="A reading table in the library with a small stack of blank books and a few screens with nothing on them, endless shelves behind; the octopus girl rests her chin on her hand, unimpressed">
+  <div class="cap">The shelves went on forever, but back at school I could only spread one stack in front of me at a time: about 24,000 tokens.<small>A million tokens at once? That came later, at my internship.</small></div>
+</div>
+
+<details class="note"><summary><span class="q">How do you practice “guessing the next token”? And how long is a token?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Introduction, §2.4.3, §4.2 · pp. 3, 11, 27</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>“Guess the next token, then check the answer” is the standard way large models are pre-trained; the formal name is next-token prediction. The report assumes readers know it, and its pre-training section doesn't spell it out. On every guess, the model gives each token in its vocabulary a probability. The lower the probability it gave the token that actually comes next, the bigger the error, and the parameters move a little in the direction that shrinks the error. During school, M4 also trained a small module that guesses several tokens at once (multi-token prediction, MTP), to speed up the main model's convergence. The sidekick in Chapter 7 takes over from it.</p>
+  <h4>Tokens aren't words</h4>
+  <p>Tokens are the pieces of text a tokenizer cuts out. A common word is one token, and a long word is cut into several. So a million tokens isn't a million words; how many words it comes to depends on the text.</p>
+  <h4>24,000 tokens</h4>
+  <p>The report gives a pre-training context length of 24K tokens, meaning each training sample is at most that long. The 1M-token window doesn't open up until mid-training. The learning rate follows a Warmup–Stable–Decay schedule (WSD, Hu et al. 2024), with a peak learning rate of 2×10<sup>−5</sup> and a weight decay of 0.1. The report gives no absolute figure for pre-training compute; it only says mid-training and RL amount to 20% and 21% of the pre-training compute budget.</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>A roomful of experts did my reading</h2></div>
+
+<p>I'd heard that more than half of an octopus's neurons are in its arms. Each arm can taste and grab things, and even make little decisions, by itself. I figured I was the same. Eight tentacles, eight little brains.</p>
+<p>Then I read my file. I'm much more extreme than an octopus. My parameters are spread over floor after floor, and on every floor sit hundreds of <strong>experts</strong>, each in a room of their own. Every token I read or write climbs from the ground floor to the top, and on each floor it gets thought over again: what it means, and how it fits with the text around it. But it doesn't knock on every door. At the top of each staircase stands a <strong>doorman</strong> who takes one look at it and lets it into just a few rooms. And there's one <strong>old hand</strong> who sees every token that comes through and looks after the skills everyone needs.</p>
+<p><span class="hl">I'm huge, but each token I write uses only about a fortieth of me.</span> That's even counting the old hand and the few stops every token has to make. So I get to carry a lot of skills, and writing still stays reasonably fast and cheap.</p>
+
+<img class="scene" src="../assets/scene-01-doors.webp" alt="An endless corridor lined with arched doors, a few of them open and glowing warm; the octopus girl stands in the middle pushing up her glasses, a small glowing slip of paper floating in the air">
+
+<p>I always wondered what each expert was in charge of. One for math, one for code?</p>
+<p>Nobody ever assigned them anything. While I guessed my way through the library token by token, the doorman was learning which token to send to which room, and the experts were learning how to handle whatever came in. <span class="hl">What each expert is good at came out of school. Nobody decided it beforehand.</span> My file doesn't say what each of them does, either. All I know is that they work together pretty well.</p>
+
+<div class="say"><div class="face"><img src="../assets/face-deadpan.webp" alt=""></div>
+  <div class="line">I asked the experts what each of them handles.<small>They said ask the doorman. The doorman said ask yourself.</small></div></div>
+
+<details class="note"><summary><span class="q">Just how big? How does the doorman pick? And what if everyone crowds one door?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Abstract, §2.4.1, §3.2.1, §4.2, Fig. 1, Fig. 3 · pp. 1, 5, 9, 15, etc.</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>M4 has 2.74 trillion parameters in total, but only about 66 billion are active for each token, roughly a fortieth. This design is called a mixture of experts (MoE). <b>The exact structure:</b> 68 layers, the first 4 of them ordinary dense layers; every other layer has 384 routed experts, of which each token picks 4, plus 1 shared expert (the old hand) that every token goes through. Kimi K3.1, DeepSeek-V4-Pro and GLM-5.3, which Figure 1 compares against, are also mixtures of experts according to their own model cards, with total parameters far larger than the parameters active at any one time (this point is not from the report).</p>
+  <h4>How the doorman scores</h4>
+  <p>For each text token, the doorman (the router) computes an affinity score between 0 and 1 for every expert (a sigmoid over the logit), adds that expert's own bias, and takes the top 4. When the 4 experts' outputs are combined, the weights use only the bias-free scores. The bias decides only who gets picked, not how much each one counts. That the experts' specialties are learned in training is a general feature of mixtures of experts: the doorman's and the experts' parameters are updated together as training goes on.</p>
+  <h4>Don't all crowd one door</h4>
+  <p>When the doorman has favorites, the popular experts get long queues while the unpopular ones take up machines for nothing. The biases are there to even out the shifts: an expert whose load stays high gets its bias nudged down, and one whose load stays low gets nudged up (mainly the bias method of Wang et al. 2024, plus an auxiliary load-balancing loss). M4 adds a bounded counter: if the imbalance persists in the same direction across consecutive steps, the update step grows, up to a cap; when the direction reverses, a corrective update is applied. Image tokens look alike and tend to bunch up, so they use block-wise expert choice instead: within each span of image tokens, every expert picks its own tokens, up to a limit. During training, hot experts are also copied on the fly to share the load (UltraEP).</p>
+  <h4>What total and active parameters each decide</h4>
+  <p>The compute for each token depends mostly on the active parameters. But all the parameters have to sit in GPU memory, so the bigger the total, the fewer people one machine can serve at once (this is exactly the bottleneck the report's introduction describes, and Chapter 3 picks it up). “Open weights” also doesn't mean you can run it on your own machine: to hold 2.74 trillion parameters, you need enough GPU memory.</p>
+  <span class="src">Octopus: about 500 million neurons, more than half of them in the arms (Godfrey-Smith, Harvard Gazette 2010). The study ScienceDaily reported in 2020 (OIST) found, if anything, that the arms and the brain are more connected than previously thought; the researcher's own description was “an octopus with one brain and eight very clever arms.”</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>My eyes were added later</h2></div>
+
+<p>The first time I came across those screenshots in the library, I just stared for a while.</p>
+
+<div class="panel">
+  <img src="../assets/c-full-read.webp" alt="The octopus girl hugging a book with a blank cover to her chest, one tentacle holding up a tablet that shows only blocks of color, head tilted">
+  <div class="line">This counts as a book?<small>There isn't a single word in it. It's all buttons.</small></div>
+</div>
+
+<p>Later, someone tossed me an interface I'd never seen before and asked where a certain button was, and what a certain line of text said. I could point to it.</p>
+<p>My eyes, the part of me that looks at pictures, aren't original equipment. They trained on their own somewhere else first: look at a picture, write down what's in it. Once they were good at that, they were connected to my brain, with a short translator in between that turns what they see into tokens I can read. Because the eyes came already trained, the Old Man let them change only a little at a time after they were connected, much more slowly than the rest of me.</p>
+<p>Eyes alone weren't enough. The library also stocked a batch of picture homework. Some of it was reading the text in an image or pointing to the spot to click on a screen; some was looking at an interface and writing the program behind it. From day one, all of it sat in the same pile as the text and the code.</p>
+<p><span class="hl">I can read screenshots because of eyes that were trained first and attached later, plus the picture homework school stocked for me.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-think.webp" alt=""></div>
+  <div class="line">So yes, you can toss me a screenshot of your error and I'll actually read it.<small>Reading an error and fixing it are two different things, though.</small></div></div>
+
+<details class="note"><summary><span class="q">What exactly was in the library? And how were the eyes connected?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §4.1, §4.2, §2.2 · pp. 7, 26–27</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>The reading list</h4>
+  <p>The kinds of pre-training data the report names: web documents, books, scholarly literature, PDFs, code, video, and task- and domain-specific visual datasets covering alt-text generation, image captioning, visual grounding, OCR (reading the text in images), video understanding, GUI interaction and visual coding. The text pipelines also gained image-aware steps: image filtering, image deduplication, image–text relevance assessment, and model-based image–text quality scoring. Text, code and interleaved image–text data were trained on together from the start. The report gives no amount or proportion for any of these.</p>
+  <h4>The eyes train alone first, then get attached</h4>
+  <p>The part that sees is a vision encoder (a ViT) that follows the backbone dimensions of ViT-H and has about 631 million parameters. It is first pre-trained on in-house image–text data following the CoCa framework: pulling matching images and texts together while also writing a caption for the image token by token, with the input resolution raised step by step. Then it goes into a vision-language model for further training.</p>
+  <p>When it is attached to M4, only the encoder is carried over; the small projector in between, which turns images into vectors the language model can read, is trained from scratch. Encoder, projector and language model are then trained together, with the encoder's learning rate set to one-tenth of the language model's.</p>
+  <h4>How images and video are cut up</h4>
+  <p>Images and video go through the same pipeline at dynamic resolution, with height and width aligned to multiples of 28 pixels. Video is split into short segments of at most 4 compressed frames each, corresponding to at most 8 sampled frames. The compressed visual vectors sit in the same sequence as the text and go through the same backbone. Mid-training adds more image data, and using a computer is a later boot camp subject; this chapter covers only the foundation.</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>I can't tell you everything I read</h2></div>
+
+<p>People often ask me: have you read my article? Have you seen our company's code?</p>
+<p>I can't answer. I did read the books in the library, but they aren't shelved one by one in my head. They were kneaded into my parameters long ago and turned into things I can do. Which book taught me which thing, I can't point to either.</p>
+<p>I went through my file looking for the library's reading list. The whole part about school is just over a page. What I read gets one paragraph: a few kinds of books, no titles, no proportions, and nothing on how much I read in total.</p>
+<p>So I asked the Old Man.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“Nobody likes to say what they trained on. Neither do we.”</div>
+</div></div></section>
+
+<main class="col">
+<p><span class="hl">Everything I know, I learned from reading, but I can't tell you everything I read.</span> So when I say I have or haven't seen something, even I don't fully trust it.</p>
+
+<div class="say"><div class="face"><img src="../assets/face-deadpan.webp" alt=""></div>
+  <div class="line">He won't say.<small>He's very upfront about it, though.</small></div></div>
+
+<details class="note"><summary><span class="q">How much does the report say about school? Why can't she say what she's read?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §4.1, §4.2, §7 · pp. 26–27, 64</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The report's pre-training section runs to only two pages in all. The data part is a single paragraph: it lists the kinds of data (the reading list is in the card for section 3 of this chapter), with no list of sources, no mixture ratios and no total token count. The rest covers model size, the training schedule and how the vision encoder is attached. The report's last section admits two things: substantial headroom remains for scaling pre-training further, and the corpus still has gaps in specialized-domain coverage, without naming which domains.</p>
+  <span class="src">Training data isn't stored in a model item by item; it's compressed into the parameters, and what a model says about whether it has seen a given text is not reliable. This is true of large models in general. Most frontier models' technical reports don't publish their data lists either.</span>
+</div></details>
+
+<p>So I'd done the reading. But knowing what comes next isn't the same as taking a job in a real environment and seeing it through from start to finish.</p>
+</main>
+
+<div class="col"><div class="next">Chapter 2 · Off to My Internship<small>I hadn't even closed my book when the Old Man video-called.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>Octopus neurons: ScienceDaily, 2020-11-02, “Do octopuses' arms have a mind of their own?”; Harvard Gazette, 2010, “Thinking like an octopus”.</li>
+    <li>The Old Man is a fictional character; his lines are made up.</li>
+    <li>Parts of the Chinese first draft were written by Grok and rewritten by Claude; the English edition is by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

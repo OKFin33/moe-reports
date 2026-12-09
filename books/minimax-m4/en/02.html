@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2: Off to My Internship · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 2: Off to My Internship · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/02.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>Off to My<br>Internship</h1>
+  <div class="chap">Chapter 2 · Internship · Mid-training</div>
+  <div class="kv"><img src="../assets/key-02.webp" alt="An office crammed with all kinds of workstations, their screens showing only blocks of color; the octopus girl has just sat down, one tentacle still draped over the back of her chair"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>I finished the library and learned to guess what comes next. In this chapter, the Old Man sends me off to an internship.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="../assets/dad-call.webp" alt="In a video-call window, the Old Man sits backlit, his face lost in shadow, his glasses two white glints">
+    <div class="words">
+      <p>First day of my internship. I'd only just sat down at my workstation, and the screen had barely come on, when a call popped up in the corner. The picture was dark. All I could make out was the outline of a man.</p>
+      <div class="who">The Old Man</div>
+      <div class="q">“Go sit at every workstation out there.”</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="../assets/face-shock.webp" alt=""></div><div class="line">“Now? I haven't even closed my book.”</div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>What a workstation is</h2></div>
+
+<p>A <strong>workstation</strong>, the way the Old Man means it, is the setup I work inside: what the screen looks like, how I call tools, and what I'm supposed to leave behind at the end. Other people's are things like Claude Code, Codex, OpenCode, Pi and WorkBuddy. Our own MiniMax Code is one too. There are dozens of them out there.</p>
+<p>This whole stretch is my <strong>internship</strong>. My file calls it mid-training. At school I learned to guess what comes next. Here, what I read was records of other people's work: what someone did, step by step, at some workstation, and what the tools sent back. I never actually did the work myself. But after reading enough records, it was as if I'd sat at every one of those workstations.</p>
+
+<div class="panel">
+  <img src="../assets/c-full-count.webp" alt="The octopus girl, head tilted, counting workstations on her fingers">
+  <div class="line">One, two, three…<small>Dozens? Fine. I'll sit at every single one.</small></div>
+</div>
+
+<p><span class="hl">The way I work, I picked up one workstation at a time.</span></p>
+
+<details class="note"><summary><span class="q">Do the work records get cleaned before they go in?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §5.1 · p. 27</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>Before the records enter the training mixture, they go through a pipeline. Sensitive, toxic and low-quality samples are filtered out. Exact and then fuzzy deduplication removes identical and near-identical records. The data is also decontaminated against evaluation benchmarks, so test questions don't leak into practice. Imperfect records aren't thrown out whole: low-quality segments are rewritten, and flawed turns can be masked out of the training loss. Finally, the mix is rebalanced across domains, agent harnesses and query distributions.</p>
+  <p>The records are built around four goals: understanding long inputs, broad coverage of capabilities and environments, enough depth on the hardest, frontier-level tasks, and holding up when the workstation or thinking level changes.</p>
+  <p>For long inputs, the basics come first (retrieval, aggregation, reasoning over long material), and then multi-document, multi-step tasks tie them together. The practice environments are parameterized along three axes: task, file system and operating system. (An environment and a workstation are different things: the workstation is the agent's shell, and the environment is the world inside it where the work happens.) Together they cover six kinds of work: coding, cowork, computer use, design, recursive self-improvement and cybersecurity.</p>
+  <p>For the hardest tasks, the records have to sustain planning over hundreds of interaction turns. The report says the environments were co-designed with leading domain experts, and expert-grade records were curated, to give the later, tougher training a starting point for exploring.</p>
+  <span class="src">The outside workstations the report names are the five above; MiniMax's own MiniMax Code is counted separately.</span>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>A new workstation takes some getting used to</h2></div>
+
+<p>Take one job, like fixing a bug. Change the workstation and the way you do it changes. Some have a dedicated tool for reading files, and want you to show a person your edit before you make it. Some give you nothing but a terminal, and you type every command yourself, from reading files to running tests to editing code. Some will squash the start of a long conversation into a summary for me. Some won't. What the tools are called, which step follows which, how you hand the work in: every one is different.</p>
+<p>During my internship, the Old Man had me sit at dozens of workstations, plus extra practice on our own MiniMax Code. My file is clear about why: so I don't panic whichever one I end up at.</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-02-desks.webp" alt="Three completely different workstations in a row, their screens showing only blocks of color; the octopus girl in the middle, dragging her chair along with one tentacle">
+  <div class="cap">No two workstations look alike.<small>Drag the chair over, sit, repeat. None of them scare me now.</small></div>
+</div>
+
+<p>Turn that around, though. If it takes special practice, the workstation must make a difference to me. <span class="hl">The workstations I've sat at, I know. One I've never sat at, I won't make promises about.</span></p>
+
+<details class="note"><summary><span class="q">What actually differs between workstations? And how do outside ones get plugged in?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §5.1, §6.2.4, §6.4.4, Fig. 16 · pp. 27, 37–38, 53</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>In the report's words, different harnesses may expose distinct tool schemas, prompting conventions, control loops and context-compaction policies; mixing records from different command-line agents reduces dependence on any single interaction protocol and makes the model steadier when the workstation changes. Mid-training uses dozens of outside harnesses, alongside targeted optimization for MiniMax Code. The report doesn't run a controlled comparison of the same task on different workstations. Figure 16 does run DeepSWE on both mini-SWE-agent and OpenCode, but what it compares is two ways of docking points, not the workstations.</p>
+  <p>In boot camp, outside workstations plug in as they are. The training platform, Forge, puts an OpenAI- and Anthropic-compatible inference gateway at the model's boundary, and together with AFlow it brings existing shells such as Claude Code, Codex, OpenCode and MiniMax Code into training without modifying them.</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>Thinking comes in levels</h2></div>
+
+<p>A workstation has one more dial. This one doesn't adjust the tools. It adjusts me: how hard to think about this one.</p>
+<p>Products usually call it reasoning effort. I call it my <strong>thinking level</strong>, and there are five: low, medium, high, xhigh and max. I practiced all five during my internship. Same workstation, set to low, and I write short and stop fast. Turn it up to max and I think for a while longer, and the tokens pile up with it. How many more depends on the job. I'll settle that bill later, when we get to my scores.</p>
+<p><span class="hl">My thinking level is a dial you can turn. Whenever someone quotes one of my scores, my first question is: what was it set to?</span></p>
+
+<details class="note"><summary><span class="q">What are the five levels, and how were they trained?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §5.1, §6.2.3, Fig. 28 · pp. 27, 36, 56</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The report calls them five explicit reasoning effort levels (low, medium, high, xhigh and max) and trains them in mid-training, alongside staying steady across workstations.</p>
+  <p>In boot camp the five are trained together, under one set of rules that penalize length and turns, with a lighter penalty the higher the level. How much the score rises and how many more tokens it takes as the level goes up is plotted in Figure 28; Chapter 6 goes into it.</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>Copying, and trying it myself</h2></div>
+
+<p>In the last part of my internship, I learned by copying hand-picked work records. In one, someone fixes a bug: run the tests, read the error, open the third file, change one line, run the tests again, pass. I copied it perfectly, every step.</p>
+<p>Then it was my turn to do it for real, and one time the error I got didn't match any record I'd read. No record had ever gone down that path. I just stood there with no idea what to do next, and when I took a wrong turn, I didn't know how to get back.</p>
+<p><span class="hl">Copying only teaches you roads someone else already took.</span> It gave me a solid start, but I could only learn what was in the records. The roads nobody had taken, I'd have to take myself at boot camp, and the rubric would decide how well I did.</p>
+
+<p>There were two parts before that one. In the first two, the work records were mixed in with ordinary reading, and I was still guessing the next token as I read. The difference was that the texts kept getting longer: close to 200,000 tokens each at first, then a million, and I had to read each one start to finish and keep all of it in mind. Reading a million tokens in one go is something I learned at my internship. The library never taught me that.</p>
+
+<div class="stages" role="img" aria-label="The internship's three parts: longer texts with work records added, then a million tokens at a time, then practice on hand-picked records">
+  <div><b>1</b><span>Longer texts, first work records</span></div>
+  <div class="mid"><b>2</b><span>A million tokens at a time</span></div>
+  <div><b>3</b><span>Copying hand-picked records</span></div>
+</div>
+
+<details class="note"><summary><span class="q">Lengths and learning rates for the three parts, and what was the copying round?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §5.2, §7 · pp. 28, 64</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>How the length grew</h4>
+  <p>Pre-training used 24K tokens. Stage 1 extends the context window to 192K, and Stage 2 to 1M, using YaRN. In every stage the YaRN scale factor is set relative to the original 24K rather than compounded from the previous stage, and the optimizer state is re-initialized at the start of each stage. Within each stage, the sampling ratio of each length bucket is tuned so that the newly unlocked lengths get enough training, while shorter samples stay in the mix.</p>
+  <h4>Learning rates</h4>
+  <p><b>Stage 1</b>: warmed up, then decayed linearly. <b>Stage 2</b>: held constant at Stage 1's final value. It keeps the same balance of natural and trajectory data as Stage 1, with the length distribution re-tuned for the 1M target. <b>Stage 3 is supervised fine-tuning (SFT)</b>: trajectory-dominated data in ChatML format, the same YaRN setup as Stage 2, and a short warmup followed by cosine decay.</p>
+  <h4>What this step sets up</h4>
+  <p>The report says Stage 3 yields a robust and versatile starting point for large-scale post-training, and cites DeepSeek-R1, Kimi k1.5 and Qwen3 as precedents.</p>
+  <h4>The internship wasn't long enough</h4>
+  <p>The report's last section admits that the mid-training data remains limited in scale, leaving room for substantial expansion. Evaluation within the data pipeline is also incomplete: individual stages need more targeted assessments of how processing decisions affect data quality and later capabilities.</p>
+</div></details>
+
+<p>So I could work at a workstation now. The hardest part of the internship, though, was that million tokens in the second part. Where everything I read goes, and how I find it again, is the next chapter.</p>
+</main>
+
+<div class="col"><div class="next">Chapter 3 · My Memory Palace<small>A million tokens in front of me, and each time I pick out a small part to read closely.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>The Old Man is a fictional character; his lines are made up.</li>
+    <li>The Chinese first draft was written by Grok and edited by Claude; the English edition is by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

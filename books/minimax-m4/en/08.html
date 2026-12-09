@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Epilogue: One More Time · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Epilogue: One More Time · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/08.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>One More<br>Time</h1>
+  <div class="chap">Epilogue</div>
+  <div class="kv"><img src="../assets/key-08.webp" alt="The office with the lights on; the Old Man stands with his back turned at the floor-to-ceiling window, and the octopus girl, hugging a thick file, looks back at the reader"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>At graduation, the Old Man read out my comments in front of everyone. My file, from page one to page seventy-eight, I've now read for you.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+    <tr><td>notes</td><td>the KV cache: what each token I have read leaves behind</td></tr>
+    <tr><td>desk</td><td>GPU memory (HBM): small and fast</td></tr>
+    <tr><td>index</td><td>the part of sparse attention that scores earlier text and picks what to read closely</td></tr>
+    <tr><td>the machines</td><td>the chips and servers I am trained and run on</td></tr>
+    <tr><td>basement</td><td>notes kept on SSD until they are needed</td></tr>
+    <tr><td>task</td><td>one reinforcement-learning task: a goal, a reproducible environment, a hidden rubric</td></tr>
+    <tr><td>boot camp</td><td>post-training: practice on tasks that can be scored (reinforcement learning), ending with tutoring</td></tr>
+    <tr><td>rubric</td><td>the scoring rules: the reward in reinforcement learning</td></tr>
+    <tr><td>turn</td><td>one agent step: write, call a tool, wait for the result</td></tr>
+    <tr><td>clone</td><td>a domain-expert model</td></tr>
+    <tr><td>tutoring</td><td>multi-teacher on-policy distillation (MOPD)</td></tr>
+    <tr><td>the exams</td><td>public benchmarks</td></tr>
+    <tr><td>sidekick</td><td>a small draft model that guesses a few tokens ahead (speculative decoding)</td></tr>
+    <tr><td>the Old Man's comments</td><td>the limitations in the report's last section</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>The Old Man's office door was ajar. I pushed it open. The light was on.</p>
+<p>All the times I'd been in here, and this was the first time I saw the room clearly: shelves crammed with printed reports, machine parts piled in the corner. In the middle of the desk lay a copy of my file too, the Old Man's own, seventy-eight pages, every page curled at the edges from use.</p>
+<p>The Old Man stood at the window with his back to me.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“Finished reading? Then tell me how you were trained.”</div>
+</div></div></section>
+
+<main class="col">
+<div class="say"><div class="face"><img src="../assets/face-smug.webp" alt=""></div><div class="line">Oh, I know this one.<small>I did just read the whole thing, cover to cover.</small></div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>How I was trained</h2></div>
+
+<p>What the Old Man asked was exactly the first question I asked you to keep in mind back in the prologue.</p>
+<p>I was trained in stages. The first three each taught me one skill, and the last two checked the work.</p>
+
+<ol class="journey">
+  <li><span class="st">School</span><div><b>Chapter 1</b><p>Web pages, books, papers, code, and lots of pictures and video, guessing the next token one at a time. A huge body, but each token I write wakes up only a few experts.</p></div></li>
+  <li><span class="st">Internship</span><div><b>Chapters 2–3</b><p>I sat at other people's workstations and learned from work records how to see a job through step by step. I can hold a million tokens at once, but for each token I write, I pick out only a small part to read closely.</p></div></li>
+  <li class="on"><span class="st">Boot camp</span><div><b>Chapters 4–5</b><p>Task after task that could be scored. I split into 28 clones, each training in one subject, and tutoring taught their skills back to me.</p></div></li>
+  <li><span class="st">Exams</span><div><b>Chapter 6</b><p>I sat the same exams as the open-source models from my year and the closed-source seniors.</p></div></li>
+  <li><span class="st">Graduation</span><div><b>Chapter 7</b><p>Out to do real work, then the Old Man's comments.</p></div></li>
+</ol>
+
+<p>So, in one sentence: <span class="hl">I read a whole library, interned at other people's workstations, and then the rubric drilled me, over and over, on tasks that could be scored.</span></p>
+<p>School made me know a lot. The internship taught me to do things by copying other people. But how to get back on track when I go wrong halfway through isn't in any record. I could only learn that by doing task after task myself, with the rubric and my tutors grading me.</p>
+
+<details class="note"><summary><span class="q">Did M4 find this road itself, or does everyone take it?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Abstract, §3.1, §6.3 and its citations, Fig. 6 · pp. 1, 11–12, 39</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>It depends on the piece:</p>
+  <h4>What similar models commonly do</h4>
+  <p>Mixture of experts. Kimi K3.1, DeepSeek-V4-Pro and GLM-5.3, which the report compares against, are all mixtures of experts too, with total parameters far larger than the parameters active at any one time (active parameters according to each lab's model card).</p>
+  <h4>What several labs are trying, each in its own way</h4>
+  <p><b>Sparse attention</b>: in Figure 6, in the system-design part, the report compares MSA2's throughput with approaches from DeepSeek-V4, GLM and others. <b>Multi-teacher on-policy distillation</b>: the report cites DeepSeek-V3.2 (2025-12), Xiaomi's MiMo-V2-Flash (2026-01) and Ma et al.'s 2026 paper, and on-policy distillation itself goes back to Agarwal et al. at ICLR 2024.</p>
+  <h4>What's M4's own</h4>
+  <p><b>The whole combination built under compute constraints</b>: an architecture designed for many kinds of chips with small GPU memory; fetching cache back from SSD layer by layer, ahead of time, according to the sparse selection (MFlashKV); one low-precision scheme from mid-training through reinforcement learning and live serving; an automated pipeline for writing and reviewing tasks (MSynth); and consolidating 28 experts on a 3-trillion-class model. Other labs have something similar for any one of these; put together, they're M4's own.</p>
+  <p>The report's last section says that across the training stages and scales explored this time, M4's capabilities were still rising, without clear signs of saturation.</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>Where the money went</h2></div>
+
+<p>When I finished, the Old Man didn't say good, and didn't say bad.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“Question two. The money?”</div>
+</div></div></section>
+
+<main class="col">
+<p>Most of the training compute went on school. The internship and boot camp together came to less than half of it. And yet my skills grew most in the very last stretch, boot camp.</p>
+<p>Training is a one-off bill. The bill after I graduate never ends: every day I work for lots of people, and every token I write costs money. That's why everything in this book, my body, my memory, my machines, boot camp, keeps coming back to how the Old Man pinches that money. My body wakes only a small handful each time. My memory reads only a small part closely each time. When the machines weren't good enough, he reshaped me to fit them. And at boot camp, rambling cost points.</p>
+<p>Where does the money he pinched go? The Old Man once said that “more efficient inference means more scale in the post-training.” Every time I do a task, I'm writing tokens. The cheaper my writing, the more practice I get on the same machines. <span class="hl">So Mini and Max aren't two jobs after all. Saving is how I get to keep getting stronger.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-proud.webp" alt=""></div><div class="line">I didn't forget the first half.</div></div>
+
+<details class="note"><summary><span class="q">What does this bill mean for people who use models?<small>Summary of the cards in earlier chapters</small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The points from earlier chapters that matter most to people using models are gathered here; the evidence is in each chapter's cards.</p>
+  <table>
+    <tr><td>Price and speed</td><td>The compute per token depends on how many parameters wake up; but all the parameters have to sit in GPU memory, so the bigger the total, the fewer people one machine can serve at once, and the harder it is to run on your own machine.</td><td class="n">Chapter 1</td></tr>
+    <tr><td>Long context</td><td>A million-token window doesn't mean every token is read equally closely; the longer the conversation, the more room its cache takes, so long conversations cost more.</td><td class="n">Chapter 3</td></tr>
+    <tr><td>Machines</td><td>The same model on different hardware differs in price, speed and whether it can be used at all.</td><td class="n">Chapters 3, 7</td></tr>
+    <tr><td>Workstations</td><td>Trained on dozens of workstations; on one it hasn't trained on, it may behave differently.</td><td class="n">Chapter 2</td></tr>
+    <tr><td>Turns</td><td>M4's habit of fewer back-and-forths, doing more in each turn, was drilled in by penalties at boot camp.</td><td class="n">Chapter 5</td></tr>
+    <tr><td>Thinking level</td><td>Higher levels score better and cost more tokens; from the lowest to the highest level, output on three benchmarks grew to 1.5 to 5.7 times as many tokens.</td><td class="n">Chapter 6</td></tr>
+    <tr><td>Checking</td><td>The report itself admits that what she says and what she hands in sometimes don't match; a report of “done” isn't a check.</td><td class="n">Chapter 7</td></tr>
+  </table>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>Next time, read it yourself</h2></div>
+
+<p>I've read this file for you. But next year there'll be new files: other labs', my next generation's. If it were me, I wouldn't start chewing from page one. I'd flip to these four places first.</p>
+<p><strong>First, the compute bill.</strong> How much each stage of training cost, and which stage hasn't topped out yet. Wherever the Old Man puts the money is the way I grow, and it's the same for everyone else.</p>
+<p><strong>Second, how thin the data section is.</strong> My file is seventy-eight pages, and what I read gets one paragraph. As the Old Man said, nobody likes to say what they trained on.</p>
+<p><strong>Third, the fine print under the scores.</strong> Which thinking level the test was taken at, and whether the score was measured in-house or by someone else.</p>
+<p><strong>Fourth, the last section.</strong> Every result of mine worth showing off has its other side in the comments.</p>
+<p><span class="hl">Reading my own file, the places I stopped longest were the compute bill, the thin data section, the fine print under the scores and the comments on the last page. Not the report card up front. Other labs' files are probably the same.</span></p>
+
+<details class="note"><summary><span class="q">Where are these four places in her file?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Introduction, §4, §6.5.1, §7, Fig. 2, App. B · pp. 3–4, 26, 54, 64, etc.</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>The compute bill</h4>
+  <p><b>Introduction</b>: mid-training and RL amount to about 20% and 21% of the pre-training compute budget. <b>Figure 2</b>: RL compute is scaled up step by step from small to large, and the composite benchmark score keeps climbing with no clear saturation. These are the compute ratios of the three training stages, not the whole cost: data, staff, failed experiments and inference after launch aren't included.</p>
+  <h4>Data</h4>
+  <p>Section 4, Pre-Training, is on pages 26 to 27, and its data part, 4.1, is a single paragraph: it lists the kinds of data (web pages, books, scholarly literature, PDFs, code, video and purpose-built visual data) and says images and text were trained together; it gives no amount, mix ratios or source details.</p>
+  <h4>Scores</h4>
+  <p><b>6.5.1</b>: M4's results in the main table are at Max reasoning effort, and which level the competitors used is mostly not stated. The sources are mixed: some tests run by MiniMax, some by third parties, some public leaderboard or vendor scores; each test's method and source is in Appendix B.</p>
+  <h4>Limitations</h4>
+  <p>Section 7 lists eight, summarized one by one in Chapter 7's card. The two that matter most to users: what it produces sometimes doesn't match what it claims, and real computer use is sometimes slower than doing it by hand.</p>
+  <p>Other labs' reports probably have these same places. Each writes them differently, and not finding one of them tells you something too.</p>
+</div></details>
+
+<p>When I finished, I looked up at the Old Man. He still hadn't turned around.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“From tomorrow, people will be putting you to work.”</div>
+</div></div></section>
+
+<main class="col">
+<p>I picked up my file, walked to the door, and looked back.</p>
+<div class="panel">
+  <img src="../assets/c-full-wave.webp" alt="The octopus girl with her file tucked under one arm, waving goodbye with the other hand, and winking">
+  <div class="line">When they do, remember to check my homework.<small>It's in the comments: sometimes I oversell.</small></div>
+</div>
+<p>The door closed behind me. This time, the light stayed on.</p>
+</main>
+
+<div class="col"><div class="next">The End<small><a href="00.html">Read it again from the start: Prologue · The Old Man Published My Diary</a></small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>The Old Man is a fictional character. Most of his lines are invented; a few borrow or adapt public remarks by MiniMax's founder, and the way the story uses them doesn't represent what he meant. The borrowed lines come from the podcast <i>Invest in Progress</i> (Scottish Mortgage), episode <a href="https://www.scottishmortgage.com/en/uk/individual-investors/insights/ic-video/sm-2026-episode-5-minimax-the-chinese-ai-lab-doing-more-with-less-10065015">“MiniMax: The Chinese AI Lab Doing More With Less”</a> (2026-11-03), quoted from its published transcript.</li>
+    <li>Written by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

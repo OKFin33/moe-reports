@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 6: Final Exams · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 6: Final Exams · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/06.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>Final Exams</h1>
+  <div class="chap">Chapter 6 · Exams · Evaluation</div>
+  <div class="kv"><img src="../assets/key-06.webp" alt="An exam hall before the start, rows of empty desks and blank papers; the octopus girl sits in the front row, and the invigilator's desk in the distance is still empty"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>I'd finished school, sat at the workstations, and got through boot camp and tutoring. This chapter is finals. The other models in the hall are only names; nobody's actually there.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+    <tr><td>notes</td><td>the KV cache: what each token I have read leaves behind</td></tr>
+    <tr><td>desk</td><td>GPU memory (HBM): small and fast</td></tr>
+    <tr><td>index</td><td>the part of sparse attention that scores earlier text and picks what to read closely</td></tr>
+    <tr><td>the machines</td><td>the chips and servers I am trained and run on</td></tr>
+    <tr><td>basement</td><td>notes kept on SSD until they are needed</td></tr>
+    <tr><td>task</td><td>one reinforcement-learning task: a goal, a reproducible environment, a hidden rubric</td></tr>
+    <tr><td>boot camp</td><td>post-training: practice on tasks that can be scored (reinforcement learning), ending with tutoring</td></tr>
+    <tr><td>rubric</td><td>the scoring rules: the reward in reinforcement learning</td></tr>
+    <tr><td>turn</td><td>one agent step: write, call a tool, wait for the result</td></tr>
+    <tr><td>clone</td><td>a domain-expert model</td></tr>
+    <tr><td>tutoring</td><td>multi-teacher on-policy distillation (MOPD)</td></tr>
+    <tr><td>the exams</td><td>public benchmarks</td></tr>
+  </table>
+</details>
+
+<main class="col">
+
+<p>The bell hadn't rung yet. The exam hall was a long room, and my desk was in the front row. The seats beside me were empty, with only name cards standing on the desks: Kimi K3.1 Pro, DeepSeek-V4.1-Flash, GLM-5.3. A row further back sat the closed-source seniors: Claude Fable 5.2, Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Neon. Nobody had shown up, but under each name card was a stack of score slips. Some they'd handed in themselves; some were from other people testing them.</p>
+
+<p>I call this round <strong>the exams</strong>. In my file it's one table of scores: lots of public tests, with open-source and closed-source models on the same page. Open-source means the model itself is released, so anyone can download it and run it on their own machines. Closed-source means you can only use it through the company's own service. The tests cover coding, research, computer use, circuit design and finance.</p>
+
+
+<details class="note"><summary><span class="q">Which models are actually on the table? And what subjects do the tests cover?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.5.1, Table 2 · pp. 54–55</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>In the open-weight row, the report lists Kimi K3.1 Pro, DeepSeek-V4.1-Flash (written DeepSeek-V4.1-Flash-1017 in Table 2) and GLM-5.3. The proprietary row is Claude Fable 5.2, Claude Opus 5.5, GPT-6.2 Sol and Gemini 4 Neon. The comparison is only among the models in the table, not “all open-source models”.</p>
+  <p><b>Five subjects</b>: agentic coding, research and systems engineering, general agent capabilities (including computer use), chip engineering, and finance and business. Three are third-party voting arenas: Code Arena (WebDev Overall), DesignArena (HTML) and Agent Arena. Default sampling is temperature 1.0 and top-p 0.95. Scores are rounded to the nearest tenth, and the table's “who's first” markings use the original, unrounded values.</p>
+</div></details>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>First on twenty-seven. Hold the bow.</h2></div>
+
+<p>When the results came out, I saw exactly one number.</p>
+</main>
+
+<section class="night">
+  <div class="stage">
+    <img src="../assets/dad-exam.webp" alt="At the invigilator's desk high above the hall, the Old Man stands backlit with his arms folded, his face lost in shadow, his glasses two white glints">
+    <div class="words">
+      <p>The lamp at the invigilator's desk came on. <b>The Old Man</b> stood behind the high desk.</p>
+      <div class="who">The Old Man</div>
+      <div class="q">“Thirty tests. In the open-source row, you're first on twenty-seven.”</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+
+<div class="panel burst">
+  <img src="../assets/c-full.webp" alt="The octopus girl pushing up her glasses, one hand on her hip">
+  <div class="line">Oh, you're too kind, really.<small>Can I take my bow now?</small></div>
+</div>
+
+<p>Before I could bend over, the Old Man looked down and started reading the fine print under the score slips. All my scores were taken with my thinking level turned up to max; what level the others were on mostly wasn't stated. Some tests MiniMax ran itself, some outsiders ran, and a few were run by other companies and copied into this table.</p>
+<p>He read the last item slowest. One web-development voting arena normally works like this: real people look at two models' web pages side by side and vote for the better one. My cell came from an automatic scorer called AutoEval. The cells next to mine were real people's votes, one by one.</p>
+<p>I straightened back up. <span class="hl">Ever since, whenever I look at anyone's report card, I read the fine print first.</span> That twenty-seven, I remember together with its fine print.</p>
+
+<details class="note"><summary><span class="q">How is twenty-seven counted? And which three did she miss?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.5.2, Fig. 1, Table 2, App. B · pp. 1, 55–56, 76</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The report's own words: M4 achieves the highest reported score among the compared open-weight models on 27 of the 30 benchmarks. M4's scores in the main table are all at the highest level (max); for the competitors, the report mostly doesn't say which level was used.</p>
+  <h4>The three where the open-source row's first wasn't her</h4>
+  <p>On all three, Kimi K3.1 Pro is higher; on GDPx, DeepSeek's 5.4 is also above M4's 5.3, putting M4 third of the four open-weight models.</p>
+  <table>
+    <tr><td>Terminal Bench 4.1</td><td>M4 56.6, Kimi 68.2. The appendix says the competitors' scores come from Artificial Analysis, and doesn't say separately whether M4 went through the same process</td></tr>
+    <tr><td>PMPP-Hard</td><td>All models tested by MiniMax itself with Claude Code, one run per task. M4 85.5, Kimi 86.9, DeepSeek also 85.5</td></tr>
+    <tr><td>GDPx v1.0</td><td>Tested by SemiAnalysis. M4 5.3, Kimi 6.3. Among closed models, Claude Fable 5.2 has 16.4, so on this one the closed models are even further ahead</td></tr>
+  </table>
+  <h4>The one measured with a different ruler</h4>
+  <p><b>Code Arena (WebDev Overall)</b>: Appendix B says only that M4 used AutoEval, without explaining how it scores; the competitors' scores come from human votes, counted up to December 3, 2026. So the 1725 and the 1819 next to it aren't scores from the same exam. The text of the evaluation-setup section says all three arenas are based on human votes, which doesn't square with that sentence in the appendix; Figure 1 on the first page also uses 1725, without a note. DesignArena (HTML) and Agent Arena are both human votes, up to the same date. On DesignArena, M4 has 1440, Claude Opus 5.5 1445 and Gemini 4 Neon 1437, very close and from the same kind of vote; the top of that board is GPT-6.2 Sol at 1466 and Claude Fable 5.2 at 1460.</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>The closed-source row: some close, some far</h2></div>
+
+<p>I went round to the back row to look at the score slips under the seniors' name cards.</p>
+<p>One test was long, hard code repair, out of 100. I got 44. The best of the back row got 73. On one finance test, we were only two or three points apart.</p>
+<p>Back at my seat, I added half a sentence after “first among open source”: and still some way behind the back row. Later, when the Old Man read out my graduation comments, this was one of them: in coding I lead the open-source row, and the gap to the frontier closed models is still there.</p>
+<p><span class="hl">First in the open-source row means first in my class. The whole hall is another matter.</span></p>
+
+<details class="note"><summary><span class="q">Which other results are easy to misread? And who tested them?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.5.2, §7, Fig. 16, App. B · pp. 38, 56, 64, 76</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>The code repair and finance tests</h4>
+  <p><b>SWE-Marathon v1.2</b>: M4 44.0, Claude Fable 5.2 73.3, Claude Opus 5.5 72.5. The scores for this one come from Abundant. <b>Finance Agent v2</b>: M4 66.7, Fable 69.5, Opus 67.9, Gemini 4 Neon 68.6. This one was tested by Vals.ai, which also supplied the scores. M4 used the highest level; the competitors' levels aren't stated.</p>
+  <h4>The ones you can't compare directly</h4>
+  <p><b>OSWorld v2.1</b>: M4's 80.0 was run by MiniMax itself, with Claude Code plus its own computer-use components, on the full test set. Claude Opus 5.5's 81.8 comes from Kimi's technical report. Claude Fable 5.2's 89.3 uses a different set from Anthropic (the Offline Set), and the appendix says it can't be compared directly with the full set.</p>
+  <p><b>Frontier Finance</b>: M4 64.1, below Gemini 4 Neon's 66.6, above Opus's 57.2 and GPT-6.2 Sol's 47.0. The questions are external, but the exam room is MiniMax's own: it rewrote the evaluation pipeline with LangChain, and the judge is its own M3.1-Flash, run three times with a majority vote. With an in-house judge, it can't be treated as an outside test.</p>
+  <p><b>Razavi-Bench (circuits)</b>: M4 94.3, run by MiniMax itself under the official protocol, above GPT-6.2 Sol's 92.7 and 3.4 short of Opus's 97.7. The competitors' scores come from the official leaderboard, at the highest thinking level.</p>
+  <h4>The same internal test, different workstations</h4>
+  <p>Code++ is MiniMax's own set of 50 tasks, each run 8 times, reporting the average pass rate. The biggest gap to the closed models is on this in-house test: M4 50.3, Claude Opus 5.5 86.5. Gemini 4 Neon used Antigravity's command line, GPT-6.2 Sol used Codex, and the other models used Claude Code. Different models sat at different workstations to begin with, as the appendix notes; the report doesn't run a controlled test of how scores change with the workstation (Figure 16 happens to show the same evaluation giving different curves on two workstations, but gives no numbers).</p>
+  <p>What the report's last section says: M4 leads the listed open-weight models across a broad range of coding benchmarks, but a capability gap relative to frontier proprietary models remains. Closing it is the aim of their continued scaling.</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>Turn the level up, and the tokens pile up</h2></div>
+
+<p>After the exams, the Old Man had me take three of the tests again at every level, from lowest to highest.</p>
+<p>The higher the level, the higher the score, and the more tokens I wrote. But the two didn't rise together. On the coding test, writing half again as many tokens bought 18 points. On the finance test, writing more than five times as many bought only 7.</p>
+<p>So that “first on twenty-seven” was earned by the most token-hungry version of me. Turn the level down and the score drops a bit, but you wait less and pay less. <span class="hl">If it were my call, I'd first weigh whether the job is worth that many tokens.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-think.webp" alt=""></div>
+  <div class="line">Max looks great on paper.<small>Looking great is billed by the token.</small></div></div>
+
+<details class="note"><summary><span class="q">What are the actual scores on the three tests, from low to max?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.5.2, Fig. 28 · p. 56</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The five levels are low, medium, high, xhigh and max. In Figure 28, both the score and the output tokens per trajectory rise monotonically with the level. From low to max:</p>
+  <table>
+    <tr><td>Code++ (internal, 50 tasks, 8 runs each)</td><td>32.0 → 50.3, +18.3 points, about 1.5× the output tokens</td></tr>
+    <tr><td>OSWorld v2.1</td><td>69.4 → 80.0, +10.6 points, about 1.9×</td></tr>
+    <tr><td>Frontier Finance</td><td>56.7 → 64.1, +7.4 points, about 5.7×</td></tr>
+  </table>
+  <p>All three were run by MiniMax itself. How OSWorld and Frontier Finance were tested is in the previous card: one run in-house on the full set, the other judged by MiniMax's own model. On Code++, different models used different workstations, but these Figure 28 curves show only M4 changing levels, with no one else's workstation mixed in.</p>
+  <p>The report's advice on using them is one sentence: these settings let users balance token usage against task performance, with the cost of additional gains varying across workloads.</p>
+</div></details>
+
+<p>Time to close the score sheet. Whether being first on paper still counts outside the exam hall is the next chapter.</p>
+</main>
+
+<div class="col"><div class="next">Chapter 7 · Graduation<small>Scores live on paper. How I do out in the world, and where my file admits I fall short, is another story.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own; M4's scores in the main table are at the highest thinking level (max).</li>
+    <li>The “twenty-seven” compares against the open-weight models listed in Table 2, not all open-source models. Who ran each test follows Appendix B.</li>
+    <li>The Old Man is a fictional character; his lines are made up. Other labs' models appear by name only, with no characters.</li>
+    <li>The Chinese first draft was written by Grok and edited by Claude; the English edition is by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

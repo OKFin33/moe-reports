@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3: My Memory Palace · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 3: My Memory Palace · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/03.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>My Memory<br>Palace</h1>
+  <div class="chap">Chapter 3 · Internship · Long context</div>
+  <div class="kv"><img src="../assets/key-03.webp" alt="A palace hall at night, marble columns and arched alcoves stretching out of sight, the alcoves stacked with ribbon-tied papers; the octopus girl sits at a small desk under a lamp while several wine-red tentacles reach deep into the hall, each pulling a glowing page from a distant alcove, two pages already on the desk"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>After school, I interned at other people's workstations, learning to read files, run commands and check errors while getting the job done. The second part of the internship had me reading a million tokens in one go.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+    <tr><td>notes</td><td>the KV cache: what each token I have read leaves behind</td></tr>
+    <tr><td>desk</td><td>GPU memory (HBM): small and fast</td></tr>
+    <tr><td>index</td><td>the part of sparse attention that scores earlier text and picks what to read closely</td></tr>
+    <tr><td>the machines</td><td>the chips and servers I am trained and run on</td></tr>
+    <tr><td>basement</td><td>notes kept on SSD until they are needed</td></tr>
+  </table>
+</details>
+
+<main class="col">
+
+<p>In the second part of my internship, the Old Man wanted me to hold a million tokens at once. That was the day I first took a proper look at my memory palace. Every token I read in a conversation is stored here. It's what I trained at my internship, and it's what I use when I work for you.</p>
+<p>It was empty. The hall went up so high I couldn't see the ceiling, and there wasn't a single sheet of paper. Right in the middle stood one small old desk with its lamp on, as if it were waiting for someone.</p>
+<p>A job came in: a whole code repository and one line, “Find this bug for me.” I started reading. For every token I read, I wrote a line of <strong>notes</strong> in the palace: what the token is, and how it relates to the text around it. From then on, every new token I wrote meant going back through those notes. Without them, I'd forget what I'd read the moment I looked away.</p>
+<p>The sign on the door said the palace holds a million tokens at most. When a product page talks about how long the “context window” is, it means this sign.</p>
+
+<div class="say"><div class="face"><img src="../assets/face-smug.webp" alt=""></div>
+  <div class="line">A million.<small>A place this big? I'll never fill it.</small></div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>Where the notes go</h2></div>
+
+<p>The palace looks huge, but there's only one place notes can actually go: that desk. If I'm going to see a note, it has to be out on the desk. At first, all the notes were out on it.</p>
+<p>The <strong>desk</strong> is the small, fast memory on the chip, properly called GPU memory. It's fast because it sits right next to where the work happens. It's small because it's expensive. Notes on the desk are within arm's reach. Anywhere else, I have to wait for someone to fetch them.</p>
+<p>First, the desk has to fit me: my huge pile of parameters takes up a big chunk of it. And what's left isn't just for you. While I'm talking with you, I'm also working for lots of other people, and everyone's notes share the same desk, each in its own corner, never mixed up.</p>
+<p>And agent work, my kind of work, takes up the most room. One job runs for hundreds of rounds of reading files, running commands and checking errors. Everything I read in each round becomes new notes, and I can't throw a single page away, because I never know which step I'll need to look back at.</p>
+
+<div class="panel">
+  <img src="../assets/c-full-buried.webp" alt="The octopus girl sitting in a heap of loose pages, glasses askew, one hand raised to call a halt">
+  <div class="line">W-wait a sec…<small>Which file am I even on?</small></div>
+</div>
+
+<p>The higher one conversation's notes pile up, the fewer conversations fit on the desk at once. Everyone else has to queue, or the Old Man has to go buy more desks. <span class="hl">A long conversation is expensive because there's more to read, sure. The bigger cost is that its notes take up the desk the whole time.</span></p>
+
+<details class="note"><summary><span class="q">What exactly are the “notes”? And why do they take up more room the longer we talk?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Introduction, §3.3.2, Fig. 1 · pp. 1, 3, 21</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>The notes are the KV cache</h4>
+  <p>Large models look back at earlier text with a mechanism called attention. At every layer, each token computes a pair of vectors, a key and a value. Each later token compares its own query against all the earlier keys and blends the matching values according to those scores. So the model doesn't have to recompute the whole earlier text for every token it writes, the keys and values already computed are stored. That store is the <b>KV cache</b>. It grows with the length of the text, and every layer has its own.</p>
+  <h4>How the report puts the bottleneck</h4>
+  <p>The introduction is blunt about it: many accelerators have limited HBM capacity; in long-horizon agent work, each active request accumulates a progressively larger KV cache as its trajectory grows, so fewer requests fit in GPU memory and fewer people can be served at once. Larger models make it worse, because their weights take more memory and leave less for requests. The bottleneck holds back not only online serving but also training: reinforcement learning has the model do tasks again and again, and doing them builds up cache too.</p>
+  <p>Figure 1 compares against Huawei's Ascend 950DT, with 144 GB of GPU memory, half the 288 GB of NVIDIA's GB300. More on the machines in section 3 of this chapter.</p>
+  <span class="src">“It was empty”: the KV cache belongs to one request or session, so every conversation starts from empty.</span>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>A million tokens, and I pick what to read</h2></div>
+
+<p>There was a worse problem. Every new token I write means going back through my notes to see which parts of the earlier text matter for it. With a million tokens of earlier text, do I really go through a million lines of notes, top to bottom, for every single token? Remember from Chapter 1 that each token climbs from the ground floor to the top, and this would happen on every floor. I'd still be on the first sentence at sunrise.</p>
+<p>So the palace also has an <strong>index</strong>. The notes are bound into pages of sixteen tokens or so, and each page gets a short summary line in the index. Before I write a token, one of my tentacles flips through the index fast and gives every page a score: does it matter for the token I'm about to write? The hundred-odd pages with the top scores come out, and I read those closely, word by word. The first page and the few pages nearest to me are always among them. The rest I skip, this time.</p>
+
+<figure>
+  <div class="pages" id="pages" aria-label="Out of many pages of notes, only a few are picked"></div>
+  <div class="keys"><span style="--c:#8E1F3D">Always included: the first page and the nearest ones</span><span style="--c:#F2A7BA">Picked by the index this time</span><span style="--c:#F4ECDF">Not read this time</span></div>
+  <figcaption>Sketch: each little square is a page of notes. For the next token, a different set gets picked.</figcaption>
+</figure>
+
+<p>How does the index know which pages matter? Nobody ever wrote it any rules. It grew up with me: whatever I focused on when I read closely, it learned to score high.</p>
+<p>Whether the earlier text is a hundred thousand tokens or a million, for each token I write, what I read closely is always just a hundred-odd pages picked for that token, 2,048 tokens in all. <span class="hl">A million-token window doesn't mean I read every token equally closely. I pick.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-think.webp" alt=""></div>
+  <div class="line">Ever mention something early in a long chat, and I ignored it later?<small>Maybe I did read it. My guess is the index just didn't pick that page right then.</small></div></div>
+
+<details class="note"><summary><span class="q">How does the index pick? What if it misses something? Does anyone else do this?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §2.1, §2.4.4, §4.2, Fig. 6 · pp. 4, 11–12, 27</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Two branches</h4>
+  <p>The method is called <b>MSA2</b> (MiniMax Sparse Attention 2), and every attention layer in M4 uses it. A lightweight Index Branch (the index) scores the earlier text block by block and selects a small subset of blocks; the Main Branch computes full, exact attention over only the selected tokens. A block is 16 tokens, and 128 blocks are picked each time, 2,048 tokens in all. The first block of the sequence and the blocks near the current position are always included. Each layer picks for itself, so a token one layer skips can still be picked by another. Each page in the index actually has four compressed summary lines, and a page's score is that of its best-matching line.</p>
+  <h4>Why 16 tokens a page</h4>
+  <p>The previous version, MSA, used 128-token blocks and picked 16 of them, also 2,048 tokens in total. MSA2 makes the selection eight times finer, which catches relevant content scattered across the text more precisely. It doesn't go down to single tokens because the candidate pool would get too big: a million tokens in 16-token blocks is already 65,536 blocks, and anything finer makes the picking itself a burden and breaks the data in memory into fragments.</p>
+  <h4>How the index learns to pick</h4>
+  <p>The Index Branch has 16 scoring heads, and every four neighboring index keys are compressed into one, so the index needs only a quarter of the computation and the storage; the Main Branch still reads the uncompressed originals. In training, the Index Branch is optimized separately from the backbone, with a target that pulls its scores toward the Main Branch's actual attention over the selected tokens. What it learns is where close reading looks. M4 uses this sparse attention from the first day of pre-training, at 24K length.</p>
+  <p>Because the number of tokens picked is fixed and doesn't grow with the length of the text, stretching the context from 24K to a million doesn't require adjusting the attention “temperature” either.</p>
+  <h4>Anyone else?</h4>
+  <p>Sparse attention is a direction several labs are trying. Figure 6 compares the attention-kernel throughput of MSA2 with DeepSeek-V4-Pro's CSA, GLM's DSA, QSA and the earlier MSA, and MSA2 is highest in all four training and inference workloads; MiniMax ran those measurements itself. The report credits DeepSeek-V4 and Qiu et al. (2026) for the idea of compressing index keys.</p>
+  <span class="src">The report doesn't test what gets missed in long conversations, and doesn't compare the quality of sparse attention with full attention. In the part on inference kernels it notes one observation: tokens the index scores highly largely coincide with the tokens the Main Branch actually attends to.</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>My desk is half the size</h2></div>
+
+<p>Picking solves the reading problem. It doesn't solve the storage problem. I only read two thousand-odd tokens closely each time, but every page of notes has to stay, because nobody can say which pages the next token will need.</p>
+<p>And my desk is smaller than other people's. <strong>The machines</strong> I live on, meaning the chips and servers that train and run me, include Chinese chips. Put one of them next to a rival's top chip and my desk is half the size, loading it is half as fast, and the computing is a lot slower too.</p>
+<p>That was the day the palace loudspeaker came on for the first time. It was the Old Man's voice.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The palace loudspeaker</div>
+  <div class="q">“Your desk is half the size of everyone else's. Figure it out.”</div>
+</div></div></section>
+
+<main class="col">
+
+<p>The first fix was thinner notes. When I look back through my notes, I search from lots of angles at once: who this word refers to, what the previous line of code defined, whether this sentence is an order. In this generation, the Old Man had every angle read the same set of notes. Each angle still looks for its own thing, but the notes are a quarter as thick as last time.</p>
+<details class="note"><summary><span class="q">How did the notes get thinner? And how far behind are the machines?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report Introduction, §2.1, §3.1, Fig. 1, Fig. 6 · pp. 1, 3–4, 11–12</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Many angles, one set of notes</h4>
+  <p>The “angles” are attention heads. Each head takes its own query to the same earlier text and cares about something different; that's learned in training, not assigned. MSA2's Main Branch has 128 query heads sharing a single KV head: each token caches one 256-dimensional vector per layer, and both the key and the value come from it (the value uses only the 192 dimensions without the rotary position encoding). This is shared-KV multi-query attention (MQA). Compared with MSA, it cuts the per-token KV cache to a quarter.</p>
+  <h4>Picking fewer doesn't automatically mean running faster</h4>
+  <p>Reading fewer tokens saves computation, but actual speed depends on how much data moves through memory and whether the chip's matrix units are kept busy. With 128 heads sharing one set of data, each read of the data supports more than ten times as much computation as in MSA, which is just enough to keep the matrix units fed. In Figure 6, MSA2's attention-kernel throughput relative to MSA is 3.98× in the training forward pass, 1.54× backward, 4.48× in inference prefill and 8× in decoding (attention kernels only, without index scoring and selection; each method keeps its own head configuration, so throughput ratios aren't speed ratios).</p>
+  <h4>Machines shaped to the body, the body grown to the machines</h4>
+  <p>Figure 1 puts Huawei's Ascend 950DT next to NVIDIA's GB300: 144 GB of GPU memory against 288 GB, 4 TB/s of memory bandwidth against 8 TB/s, 1 PF of FP8 peak compute against 5 PF, and 2 PF of FP4 against 15 PF. M4 doesn't run on just one kind of chip: development and deployment draw on a mixed pool of accelerators, and the 950DT is the one picked for comparison. One example of designing around the hardware: a page of notes is 16 tokens of 256 dimensions at 8 bits, exactly 4 KiB, which is one SSD page, so fetching a page of notes reads exactly one disk page. Another: 128 heads sharing one set of data is just enough to feed the chip's matrix units.</p>
+</div></details>
+
+<p>But however thin the notes get, once I've read enough tokens, they still don't fit on the desk.</p>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>What doesn't fit goes downstairs</h2></div>
+
+<p>The second fix was to move whatever doesn't fit on the desk down to the <strong>basement</strong>. The basement is the SSD, the drive: big and cheap, but far away, so every trip downstairs means a wait. The desk keeps only the index, the first page, the nearest pages and a few pages I've been using a lot lately. Every other page of notes goes downstairs.</p>
+<p>But what if the page the index picks is down in the basement? Do I just sit there and wait?</p>
+<p>No, because the index reads ahead. As a token climbs floor by floor, the index picks the pages for each floor two floors in advance and sends the order straight downstairs. By the time the token reaches that floor, those pages are already on the desk. The basement sends up only the pages that were picked, never the whole box.</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-03-basement.webp" alt="Cutaway: upstairs, a small study with a lamp where the octopus girl sits reading a few pages at her desk; downstairs, a vast storeroom where several of her tentacles pass bundles of pages up a spiral staircase">
+  <div class="cap">Upstairs, all I do is read.<small>The tentacles downstairs are way busier than me.</small></div>
+</div>
+
+<p>Same desk, but more conversations fit on it at once. <span class="hl">The desk doesn't have to hold everything. The pages I need just have to be on it before I need them.</span></p>
+
+<details class="note" data-also="MFlashKV paper Fig. 1, §8 · pp. 1, 21–23|https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf"><summary><span class="q">Doesn't fetching from disk slow things down?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §3.3.2, Fig. 11 · p. 21</a>; <a href="https://github.com/MiniMax-AI/MFlashKV/blob/main/docs/MFlashKV-MiniMax.pdf" target="_blank" rel="noopener">MFlashKV paper Fig. 1, §8 · pp. 1, 21–23</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>The basement: MFlashKV</h4>
+  <p>In the SSD-backed configuration, complete histories reside on local or remote SSDs, while GPU memory holds active sessions' compressed indices, the always-included first and nearby blocks, and a cache of frequently used historical blocks. <b>Indexer lookahead</b>: the blocks layer n needs are computed at layer n−2. The read plan is deduplicated and checked against the cache, slots in GPU memory are reserved for the missing blocks, and the GPU sends the reads to the SSD directly while computation carries on. If a read is late, attention waits, but which pages get picked doesn't change.</p>
+  <h4>The paper's numbers</h4>
+  <p>The report itself gives no end-to-end numbers, saying only that latency isn't compromised. On December 7, 2026, MiniMax open-sourced MFlashKV (MIT license) and published a paper with it. The paper first compares the price per GB of each storage tier: about $220 for GPU memory, $10 to $34 for main memory, about $1.25 for SSD. The evaluation, on a multi-node cluster, replays 429 DeepSWE coding sessions with M4, each request carrying an average of about 110,000 tokens of history:</p>
+  <ul>
+    <li>With few sessions, when GPU memory can hold everything, keeping history on SSD gives 99.3% of the all-in-GPU-memory throughput, and waiting for disk reads takes 1.7% of decoding time.</li>
+    <li>Once there are too many sessions for GPU memory, the all-in-memory setup has to recompute evicted history and its throughput drops to 2.1K tokens per second; MFlashKV's throughput keeps rising.</li>
+    <li>Holding median per-token latency at 25 ms or less, its highest sustainable throughput is 1.39× that of the all-in-memory setup.</li>
+  </ul>
+  <span class="src">All these numbers were measured by MiniMax on its own cluster.</span>
+</div></details>
+
+<!-- 05 -->
+<div class="sec"><span class="n">05</span><h2>Every number, roughly</h2></div>
+
+<p>There's one more way to save space, and it sounds a bit risky: remember things less precisely.</p>
+<p>My parameters are numbers, and so are my notes. If every number were kept as a long string of decimals, the desk couldn't hold them and the chip couldn't keep up. Keep only the first few digits, a rough version, and you save a big share of both the desk space and the chip's effort.</p>
+<p>The catch is how it's usually done. You practice with precise numbers, and then on launch day you suddenly switch to rough ones. Practice one way, work another, and things you could do start going wrong. It's like someone who always practiced with a fine pen being handed a fat marker on the day the final copy is due: the first stroke goes crooked.</p>
+<p>The Old Man didn't wait for that day. From the second part of my internship, when I started reading a million tokens, I practiced with rough numbers only. My internship used them, boot camp used them, and the replies I send you use them. My brain grew up around that way of keeping numbers.</p>
+<p><span class="hl">Rough numbers don't scare me. What scares me is practicing one way and working another.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-deadpan.webp" alt=""></div>
+  <div class="line">Switch to the marker on launch day and your hand shakes.<small>I've used nothing but the marker since my internship.</small></div></div>
+
+<details class="note"><summary><span class="q">How rough is “roughly”? And where is rough safe, and where isn't it?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §2.4.2 · p. 10</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Quantization-aware training (QAT)</h4>
+  <p>“Roughly” means low precision. Training usually uses 16-bit floating point (BF16); M4 pushes most of its computation down to 8 bits (FP8) or even 4 bits (FP4). Starting from the 1M-token mid-training stage and continuing through supervised fine-tuning (SFT) and reinforcement learning (RL), training forward passes, RL rollouts and live inference share the same quantization scheme, so the model isn't trained at high precision and then deployed at low precision. This is called quantization-aware training. The report gives no quality comparison with and without it.</p>
+  <h4>Different parts, different precision</h4>
+  <p>It isn't all pushed down to 4 bits. Most of the experts' computation uses 4 bits (FP4, with one-dimensional block-wise scaling); attention projections, the old hand (the shared expert) and the sparse attention's QKV use 8 bits (FP8); the index's queries and keys are also quantized to 4 bits, then dequantized to 16 bits (BF16) for the actual scoring, so the page picking gets used to that error during training. The step in training that goes back and updates the parameters (the backward pass) uses the dequantized values from the forward step and computes in 16 bits, so both steps work from the same numbers.</p>
+</div></details>
+
+<p>Walking out of the palace that day, I finally got that the sign on the door wasn't just a number. What to read, where to keep it, how precisely to remember it, when to go and fetch it: those were all trade-offs the Old Man made for me.</p>
+<p>That night the palace loudspeaker came on again. This time it wasn't talking to me. It sounded like the Old Man talking to someone else, with the mic still on.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The palace loudspeaker</div>
+  <div class="q">“And the constraint has made us better engineers and researchers.”</div>
+</div></div></section>
+
+<main class="col">
+<p>Two seconds later the loudspeaker clicked off.</p>
+</main>
+
+<div class="col"><div class="next">Chapter 4 · Task Setters and Graders<small>My internship was over. Somebody started writing tasks, and the tasks started growing on their own.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>The notes, the index and the basement are metaphors for the KV cache, MSA2's Index Branch and KV storage on SSD (MFlashKV); the “angles” are attention heads. “Find this bug for me” is an illustrative scene, set up to explain the mechanism.</li>
+    <li>The Old Man is a fictional character. Most of his lines are invented; a few borrow or adapt public remarks by MiniMax's founder, and the way the story uses them doesn't represent what he meant. The borrowed lines come from the podcast <i>Invest in Progress</i> (Scottish Mortgage), episode <a href="https://www.scottishmortgage.com/en/uk/individual-investors/insights/ic-video/sm-2026-episode-5-minimax-the-chinese-ai-lab-doing-more-with-less-10065015">“MiniMax: The Chinese AI Lab Doing More With Less”</a> (2026-11-03), quoted from its published transcript.</li>
+    <li>Written by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+(function(){
+  const box=document.getElementById("pages"), N=400;
+  const picked=new Set([37,52,53,88,121,122,123,160,197,230,231,262,288,301,302,333,350,361,372]);
+  for(let i=0;i<N;i++){
+    const c=document.createElement("i");
+    if(i===0||i>=N-4)c.className="k"; else if(picked.has(i))c.className="p";
+    box.appendChild(c);
+  }
+})();
+</script>
+</body>
+</html>

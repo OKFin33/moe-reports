@@ -36,6 +36,6 @@ Third-party material keeps its own licence:
   plugin MiniMax Pet (github.com/MiniMax-AI/MiniMax-Code-MiniApps,
   plugins/minimax-ai/minimax-pet), Copyright (c) 2026 MiniMax, MIT licence:
   books/minimax-m4/production/prompts/LICENSE-minimax-pet.txt
-- The fonts in books/*/fonts/ are subsets of LXGW WenKai and Smiley Sans,
-  SIL Open Font License 1.1: books/*/fonts/OFL-*.txt
+- The fonts in books/*/fonts/ (and books/*/en/fonts/) are subsets of LXGW WenKai,
+  Smiley Sans, Literata and Fredoka, SIL Open Font License 1.1: OFL-*.txt beside them
 - The MiniMax-M4 technical report is not redistributed here; the books link to it.

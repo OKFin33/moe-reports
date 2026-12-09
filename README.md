@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| <a href="https://okfin33.github.io/moe-reports/books/minimax-m4/"><img src="books/minimax-m4/assets/key-00.webp" width="220" alt="我是怎么被训练出来的"></a> | **[我是怎么被训练出来的](https://okfin33.github.io/moe-reports/books/minimax-m4/)**<br>MiniMax M4 讲她从读书、实习、集训到毕业的一路。依据 MiniMax-M4 技术报告。<br>[在线读](https://okfin33.github.io/moe-reports/books/minimax-m4/)　｜　[离线版](https://github.com/OKFin33/moe-reports/releases/latest) |
+| <a href="https://okfin33.github.io/moe-reports/books/minimax-m4/"><img src="books/minimax-m4/assets/key-00.webp" width="220" alt="我是怎么被训练出来的"></a> | **[我是怎么被训练出来的](https://okfin33.github.io/moe-reports/books/minimax-m4/)**<br>MiniMax M4 讲她从读书、实习、集训到毕业的一路。依据 MiniMax-M4 技术报告。<br>[在线读](https://okfin33.github.io/moe-reports/books/minimax-m4/)　｜　[离线版](https://github.com/OKFin33/moe-reports/releases/latest)　｜　[English](https://okfin33.github.io/moe-reports/books/minimax-m4/en/) |
 | <a href="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/"><img src="books/deepseek-v4-1-flash/assets/key-00.webp" width="220" alt="890 字节的大肥鱼"></a> | **[890 字节的大肥鱼](https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/)**<br>DeepSeek-V4.1-Flash 讲她怎样把一百万字的记忆压进每字 890 字节，又在百万个沙箱里练成干活的 agent。依据 DeepSeek-V4.1-Flash 技术报告。<br>[在线读](https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/)　｜　[离线版](https://github.com/OKFin33/moe-reports/releases/latest) |
 
 想让自己的 agent 读：每本书都有一份带标注的纯文本 `book.md`，网站的 [`llms.txt`](https://okfin33.github.io/moe-reports/llms.txt) 指向它们。

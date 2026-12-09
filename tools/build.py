@@ -20,6 +20,10 @@
                         `book` writes them into index.html
   text                  write <book>/book.md, the book as labelled plain text for agents, and the site's llms.txt
                         (`book` does this too)
+  A book's language is "lang" in <book>/source.json (zh by default). A translation is a subfolder named by its code
+  (books/minimax-m4/en/, run as `build.py books/minimax-m4/en <command>`): it uses the pictures and the report one level
+  up, its own fonts (templates/book.en.css), and both bound books get a language switch that keeps the chapter.
+
   cite                  turn each card's locator line (「报告 6.2.3，图 16」) into one link to the report, with the pages
                         worked out from <book>/production/source/report.pdf; the report URL is in <book>/source.json,
                         other sources come from the card's data-also="定位 · 页码|网址;…" (needs pypdf)
@@ -34,6 +38,37 @@ def _chrome():
             or next((p for p in map(shutil.which, ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")) if p), mac))
 CHROME = _chrome()
 
+# A book's language comes from <book>/source.json "lang" (zh by default). A translation lives in a subfolder named by
+# its language code (books/minimax-m4/en/) and uses the pictures one level up.
+LANG = "zh"
+L = {
+    "zh": {"html": "zh-CN", "name": "中文", "sep": "　", "pager": "翻页", "prev": "上一章", "next": "下一章", "close": "关闭",
+           "home": "← 回到 moe-reports 书架", "split": "，、：；—",
+           "extra": "0123456789·…—「」『』（）？！，。：；、%–+",
+           "fonts": [("wk-reg.ttf", "wk-reg.woff2"), ("wk-med.ttf", "wk-med.woff2"), ("SmileySans-Oblique.ttf", "smiley.woff2")],
+           "ofl": ["OFL-LXGWWenKai.txt", "OFL-SmileySans.txt"]},
+    "en": {"html": "en", "name": "EN", "sep": ": ", "pager": "Pages", "prev": "Previous chapter", "next": "Next chapter", "close": "Close",
+           "home": "← Back to the moe-reports shelf", "split": ",;:—",
+           "extra": "0123456789·…—–‘’“”%+",
+           "fonts": [("literata.ttf", "literata.woff2"), ("fredoka.ttf", "fredoka.woff2")],
+           "ofl": ["OFL-Literata.txt", "OFL-Fredoka.txt"]},
+}
+
+def _lang_of(d):
+    import json
+    try: return json.load(open(os.path.join(d, "source.json"), encoding="utf-8")).get("lang", "zh")
+    except (OSError, ValueError): return "zh"
+
+def other_lang():
+    """(href, lang) of the same book in the other language, if it has been made: a language subfolder, or the parent."""
+    for code in L:
+        if code != LANG and os.path.exists(os.path.join(BOOK, code, "00.html")):
+            return code + "/index.html", code
+    parent = os.path.dirname(BOOK.rstrip("/"))
+    if os.path.basename(BOOK.rstrip("/")) in L and os.path.exists(os.path.join(parent, "00.html")):
+        return "../index.html", _lang_of(parent)  # explicit file, so it also works opened from disk
+    return None
+
 def fonts():
     src = os.path.join(TOOLS, "fonts-src")
     if not os.path.isdir(src):
@@ -41,19 +76,22 @@ def fonts():
     text = ""
     for f in glob.glob(os.path.join(BOOK, "*.html")) + [os.path.join(BOOK, "book.css")]:
         text += re.sub(r"<[^>]+>", "", open(f, encoding="utf-8").read())
-    text += "0123456789·…—「」『』（）？！，。：；、%–+" + "".join(chr(c) for c in range(32, 127))
+    text += L[LANG]["extra"] + "".join(chr(c) for c in range(32, 127))
     chars = os.path.join(OUT, "chars.txt"); os.makedirs(os.path.dirname(chars), exist_ok=True)
     fdir = os.path.join(BOOK, "fonts"); os.makedirs(fdir, exist_ok=True)
-    for lic in glob.glob(os.path.join(TOOLS, "..", "templates", "fonts", "OFL-*.txt")):  # the licence travels with the subsets
-        if not os.path.exists(os.path.join(fdir, os.path.basename(lic))):
-            shutil.copy(lic, fdir)
+    for lic in L[LANG]["ofl"]:  # the licence travels with the subsets
+        if not os.path.exists(os.path.join(fdir, lic)):
+            shutil.copy(os.path.join(TOOLS, "..", "templates", "fonts", lic), fdir)
     open(chars, "w").write("".join(sorted(set(text))))
-    for s, d in [("wk-reg.ttf", "wk-reg.woff2"), ("wk-med.ttf", "wk-med.woff2"), ("SmileySans-Oblique.ttf", "smiley.woff2")]:
+    for s, d in L[LANG]["fonts"]:
+        if not os.path.exists(os.path.join(src, s)): sys.exit("run tools/fetch-fonts.sh again: %s is missing" % s)
         subprocess.run([sys.executable, "-m", "fontTools.subset", os.path.join(src, s), f"--text-file={chars}", "--flavor=woff2",
                         f"--output-file={os.path.join(BOOK, 'fonts', d)}", "--layout-features=*"], check=True)
     # Smiley Sans reserves its names (SIL OFL), so the subset, a modified version, carries a name of its own.
+    if LANG != "zh":
+        print("fonts subset:", len(set(text)), "characters"); return
     from fontTools.ttLib import TTFont
-    f = TTFont(os.path.join(BOOK, "fonts", "smiley.woff2"))
+    f = TTFont(os.path.join(BOOK, "fonts", "smiley.woff2"), recalcTimestamp=False)
     for rec in f["name"].names:
         if rec.nameID in (1, 3, 4, 6, 16, 17, 18, 21, 22):
             rec.string = {3: "DeyiSubset-Oblique", 4: "Deyi Subset Oblique", 6: "DeyiSubset-Oblique", 17: "Oblique", 18: "Deyi Subset Oblique", 22: "Oblique"}.get(rec.nameID, "Deyi Subset")
@@ -116,7 +154,7 @@ def home_link():
     """A way back from the book to the project's home page (source.json "home"), shown under the contents."""
     import json, html as H
     home = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8")).get("home")
-    return '\n  <a class="toc-home" href="%s">← 回到 moe-reports 书架</a>' % H.escape(home) if home else ""
+    return '\n  <a class="toc-home" href="%s">%s</a>' % (H.escape(home), L[LANG]["home"]) if home else ""
 
 _sizes = {}
 def sized(src):
@@ -138,7 +176,7 @@ def book():
         n = os.path.basename(p)[:2]; s = open(p, encoding="utf-8").read()
         title = re.search(r"<title>(.*?)</title>", s).group(1).split(" · ")
         series = series or title[1].strip()
-        label, name = (title[0].split("　") + [""])[:2]
+        label, name = (title[0].split(L[LANG]["sep"], 1) + [""])[:2]
         kv = re.search(r'<div class="kv"><img src="([^"]+)"', s)
         chap = re.search(r'<div class="chap">(.*?)</div>', s)
         parts = [x.strip() for x in (chap.group(1) if chap else label).split("·")]
@@ -164,26 +202,31 @@ def book():
         toc.append('<li><a href="#%s">%s<span><small>%s</small>%s%s</span></a></li>' % (
             n, '<img loading="lazy" src="%s" alt="">' % kv.group(1) if kv else "", H.escape(label), H.escape(name),
             '<em> · %s</em>' % H.escape(topic) if topic else ""))
+    other = other_lang()
+    alt = ('<link rel="alternate" hreflang="%s" href="index.html">\n<link rel="alternate" hreflang="%s" href="%s">' % (
+        L[LANG]["html"], L[other[1]]["html"], other[0])) if other else ""
+    switch = ('<a class="lang" href="%s" hreflang="%s" lang="%s">%s</a>' % (
+        other[0], L[other[1]]["html"], L[other[1]]["html"], L[other[1]]["name"])) if other else ""
     page = """<!doctype html>
-<html lang="zh-CN">
+<html lang="%(html)s">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>%(series)s</title>
-%(share)s
+%(share)s%(alt)s
 <link rel="stylesheet" href="book.css">
 <noscript><style>.leaf[hidden]{display:block!important}.pager{display:none}</style></noscript>
 </head>
 <body class="bound">
 <!-- 由 tools/build.py book 从各章生成，不要手改 -->
-%(leaves)s
-<nav class="pager" aria-label="翻页">
-  <button class="pg-prev" aria-label="上一章">‹</button>
+%(switch)s%(leaves)s
+<nav class="pager" aria-label="%(pager)s">
+  <button class="pg-prev" aria-label="%(prev)s">‹</button>
   <button class="pg-toc"><small class="pg-label"></small><span class="pg-name"></span></button>
-  <button class="pg-next" aria-label="下一章">›</button>
+  <button class="pg-next" aria-label="%(next)s">›</button>
 </nav>
 <div class="toc" hidden><div class="toc-in">
-  <div class="toc-head"><span>%(series)s</span><button class="toc-close" aria-label="关闭">×</button></div>
+  <div class="toc-head"><span>%(series)s</span><button class="toc-close" aria-label="%(close)s">×</button></div>
   <ol>%(toc)s</ol>%(home)s
 </div></div>
 <script>
@@ -223,12 +266,14 @@ def book():
   addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
     if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
   if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
+  const sw=$(".lang"); if(sw)sw.onclick=()=>{sw.href=sw.getAttribute("href").split("#")[0]+location.hash}; // the same chapter in the other language
 })();
 %(scripts)s
 </script>
 </body>
 </html>
-""" % {"series": series, "share": share(series, "index.html"), "home": home_link(), "leaves": "\n".join(leaves), "toc": "".join(toc),
+""" % {"series": series, "share": share(series, "index.html"), "home": home_link(), "html": L[LANG]["html"], "alt": alt and "\n" + alt,
+       "switch": switch and switch + "\n", "pager": L[LANG]["pager"], "prev": L[LANG]["prev"], "next": L[LANG]["next"], "close": L[LANG]["close"], "leaves": "\n".join(leaves), "toc": "".join(toc),
        "scripts": "\n".join("(function(){%s})();" % j for j in scripts)}
     open(os.path.join(BOOK, "index.html"), "w", encoding="utf-8").write(page)
     print("bound", len(leaves), "chapters into", os.path.join(BOOK, "index.html"))
@@ -242,17 +287,25 @@ def single():
         path = os.path.join(BOOK, rel)
         kind = {".woff2": "font/woff2", ".webp": "image/webp"}.get(os.path.splitext(rel)[1]) or mimetypes.guess_type(rel)[0]
         return "data:%s;base64,%s" % (kind, base64.b64encode(open(path, "rb").read()).decode())
-    missing = sorted({r for r in re.findall(r'src="(assets/[^"]+)"', page) if not os.path.exists(os.path.join(BOOK, r))})
+    page = re.sub(r'\n?<a class="lang"[^>]*>[^<]*</a>|\n?<link rel="alternate"[^>]*>', "", page)  # one language per offline file
+    missing = sorted({r for r in re.findall(r'src="((?:\.\./)*assets/[^"]+)"', page) if not os.path.exists(os.path.join(BOOK, r))})
     if missing: sys.exit("pictures not there yet (make them or take their <img> out): " + ", ".join(missing))
-    css = open(os.path.join(BOOK, "book.css"), encoding="utf-8").read()
+    def sheet(path):  # the stylesheet with its @imports inlined, every url() relative to the book folder
+        base, css = os.path.dirname(path), open(path, encoding="utf-8").read()
+        css = re.sub(r"url\(([^)\"']+)\)", lambda m: m.group(0) if m.group(1).startswith("data:")
+                     else "url(%s)" % os.path.relpath(os.path.normpath(os.path.join(base, m.group(1))), BOOK), css)
+        return re.sub(r'@import\s+url\(([^)]+)\)\s*;', lambda m: sheet(os.path.join(BOOK, m.group(1))), css)
+    css = sheet(os.path.join(BOOK, "book.css"))
     css = re.sub(r"url\(([^)\"']+)\)", lambda m: "url(%s)" % data(m.group(1)), css)
     page = page.replace('<link rel="stylesheet" href="book.css">', "<style>\n%s\n</style>" % css)
     # pictures go straight into src, so the file still shows them where scripts don't run (some phone previews)
     cache = {}
-    page = re.sub(r'src="(assets/[^"]+)"', lambda m: 'src="%s"' % cache.setdefault(m.group(1), data(m.group(1))), page)
+    page = re.sub(r'src="((?:\.\./)*assets/[^"]+)"', lambda m: 'src="%s"' % cache.setdefault(m.group(1), data(m.group(1))), page)
     left = re.findall(r'(?:src|href)="(?!data:|https?:|#|mailto:)([^"]+)"', page)
     if left: sys.exit("not inlined: %s" % sorted(set(left)))
-    out = os.path.join(OUT, os.path.basename(BOOK.rstrip("/")) + ".html"); os.makedirs(OUT, exist_ok=True)
+    name = os.path.basename(BOOK.rstrip("/"))
+    if name in L: name = os.path.basename(os.path.dirname(BOOK.rstrip("/"))) + "-" + name  # a translation: minimax-m4-en.html
+    out = os.path.join(OUT, name + ".html"); os.makedirs(OUT, exist_ok=True)
     open(out, "w", encoding="utf-8").write(page)
     print("packed", out, "%.1f MB" % (os.path.getsize(out) / 1e6))
 
@@ -305,26 +358,39 @@ def locate(line, m):
         pages.update(range(m[a], (nxt(b) if b else nxt(a) if whole else m[a]) + 1))
     return sorted(pages)
 
+def _loc_en(s):
+    """An English locator (「Report §6.2.3, Fig. 16, Table 2, App. B.3 · p. 36」) in the words locate() reads."""
+    for a, b in [(r"\bApp(?:endix|\.)\s*", "附录 "), (r"\bFig(?:ure|s?\.)\s*", "图 "), (r"\bTables?\s*", "表 "),
+                 (r"\bAbstract\b", "摘要"), (r"\bIntro(?:duction)?\b", "引言"), (r"\s+in full\b", "全文"),
+                 (r"\bfootnote\s*", "脚注 "), (r"\band\b", ","), ("§", "")]:
+        s = re.sub(a, b, s)
+    return s
+
 def pagelabel(pages):
     runs = []
     for p in pages:
         if runs and p == runs[-1][1] + 1: runs[-1][1] = p
         else: runs.append([p, p])
     words = ["%d" % a if a == b else "%d–%d" % (a, b) for a, b in runs]
+    if LANG == "en":
+        return ("p. " if len(pages) == 1 else "pp. ") + ", ".join(words[:4]) + ("" if len(words) <= 4 else ", etc.")
     return "第 %s 页" % ("、".join(words) if len(words) <= 4 else "、".join(words[:3])) + ("" if len(words) <= 4 else "等")
 
 def cite():
     import json, html as H
     cfg = json.load(open(os.path.join(BOOK, "source.json"), encoding="utf-8"))
-    m = pagemap(os.path.join(BOOK, "production", "source", "report.pdf"))
+    pdf = os.path.join(BOOK, "production", "source", "report.pdf")
+    if not os.path.exists(pdf) and os.path.basename(BOOK.rstrip("/")) in L:  # a translation cites the original's copy
+        pdf = os.path.join(os.path.dirname(BOOK.rstrip("/")), "production", "source", "report.pdf")
+    m = pagemap(pdf)
     def link(label, url):
         return '<a href="%s" target="_blank" rel="noopener">%s</a>' % (H.escape(url), label)
     def card(c):
         c = c.group(0)
         small = re.search(r"<small>(.*?)</small>", c)
         loc = re.sub(r"<[^>]+>", "", small.group(1)).split("；")[0].split(" · ")[0].strip()
-        if loc.startswith("报告"):
-            pages = locate(loc[2:], m)
+        if loc.startswith("报告") or loc.startswith("Report"):
+            pages = locate(loc[2:] if loc.startswith("报告") else _loc_en(loc[6:]), m)
             parts = [link(loc + (" · " + pagelabel(pages) if pages else ""), cfg["report"])]
         else:
             parts = [H.escape(loc)]
@@ -332,7 +398,7 @@ def cite():
         for item in ([x for x in also.group(1).split(";") if x.strip()] if also else []):
             label, url = item.split("|")
             parts.append(link(label, url))
-        return c[:small.start()] + "<small>%s</small>" % "；".join(parts) + c[small.end():]
+        return c[:small.start()] + "<small>%s</small>" % ("；" if LANG == "zh" else "; ").join(parts) + c[small.end():]
     for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
         s = open(p, encoding="utf-8").read()
         s2, n = re.subn(r'<details class="note"[^>]*>.*?</div></details>', card, s, flags=re.S)
@@ -432,9 +498,9 @@ def social():
 def gloss():
     rows = []
     for line in open(os.path.join(BOOK, "world.md"), encoding="utf-8"):
-        m = re.match(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(序章|终章|第\s*(\d+)\s*章)\s*\|", line)
+        m = re.match(r"\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*(序章|终章|Prologue|Epilogue|第\s*(\d+)\s*章|Chapter\s*(\d+))\s*\|", line)
         if m:
-            n = 0 if m.group(3) == "序章" else 99 if m.group(3) == "终章" else int(m.group(4))
+            n = 0 if m.group(3) in ("序章", "Prologue") else 99 if m.group(3) in ("终章", "Epilogue") else int(m.group(4) or m.group(5))
             rows.append((m.group(1), m.group(2), n))
     for p in sorted(glob.glob(os.path.join(BOOK, "[0-9][0-9].html"))):
         n = int(os.path.basename(p)[:2]); s = open(p, encoding="utf-8").read()
@@ -482,6 +548,30 @@ LEGEND = """这是给 agent 读的文本版，由网页版逐页转出，内容�
 
 只要主线，取 [正文] 和 [正文·要点] 两种行。事实以卡片为准，数字是报告方自报的；角色、对手和台词是虚构的。"""
 
+LEGEND_EN = """This is the agent-readable edition, converted page by page from the web edition; the content is the same. The bracket at the start of each line says what the text is:
+
+- [Narration]: the narrator's first-person account, the main line of the book. [Narration·Key] is a section's "aha" sentence.
+- [Aside]: the narrator's remark beside the text, for feeling and jokes; [Quip] is the small print under it.
+- [Scene], [Line · who]: what happens in a night scene, and what another character says.
+- [Picture]: a description of an illustration; [Picture line] and [Caption] are words on it. [Diagram]: the text in a diagram.
+- [Card] question (source) … [End card]: a card folded shut on the web page. Mechanisms, numbers and report details are here, with the report's section, figure and page.
+- [Recap], [Glossary]: the chapter opening; the glossary maps the book's words to the real concepts.
+- [Notes]: the chapter's sources, fiction notice and credits. [Next]: the teaser for the next chapter.
+
+For the main line only, take the [Narration] and [Narration·Key] lines. Facts follow the cards; the numbers are the publisher's own; the characters, the antagonist and their lines are fiction."""
+
+# labels as written by _walk, and their English
+LABELS_EN = [("[正文·要点]", "[Narration·Key]"), ("[正文]", "[Narration]"), ("[台词]", "[Aside]"), ("[吐槽]", "[Quip]"),
+             ("[场景台词", "[Line"), ("[场景]", "[Scene]"), ("[图中台词]", "[Picture line]"), ("[图注]", "[Caption]"),
+             ("[示意图]", "[Diagram]"), ("[图]", "[Picture]"), ("[卡片完]", "[End card]"), ("[卡片]", "[Card]"),
+             ("[前情提要]", "[Recap]"), ("[对照表]", "[Glossary]"), ("[页尾出处]", "[Notes]"), ("[下一章]", "[Next]"),
+             ("[其他]", "[Other]"), ("（出处：", " (source: "), ("（说明）", "(Note) "), ("  要点：", "  Key: ")]
+
+def _english(line):
+    for a, b in LABELS_EN:
+        if a in line: line = line.replace(a, b)
+    return line.replace("）", ")") if "(source: " in line else line
+
 def _tree(src):
     from html.parser import HTMLParser
     class N:
@@ -503,7 +593,7 @@ def _txt(n, spaced=False):
     """Visible text. spaced puts a space between element children (lists, diagrams), not inside running prose."""
     if isinstance(n, str): return n
     if n.tag in ("script", "style") or n.has("open"): return ""
-    if n.tag == "br": return ""
+    if n.tag == "br": return "" if LANG == "zh" else " "  # a line break inside a Chinese title joins, an English one spaces
     if n.tag == "sup": return "^" + "".join(_txt(k) for k in n.kids)
     j = " " if spaced else ""
     return j.join(_txt(k, spaced) for k in n.kids)
@@ -524,7 +614,7 @@ def _main_and_small(n):
     """A line with its small-print aside split off: ('main', ['aside', ...])."""
     asides = [_clean(_txt(x)) for x in _find(n, lambda x: x.tag == "small")]
     main = _clean("".join(_txt(k) for k in n.kids if isinstance(k, str) or k.tag != "small"))
-    if asides and main and main[-1] in "，、：；—" and not n.has("q"):  # the small print should be a sentence of its own
+    if asides and main and main[-1] in L[LANG]["split"] and not n.has("q"):  # the small print should be a sentence of its own
         WARN.append("one sentence split into <small>: %s|%s" % (main[-20:], asides[0][:20]))
     return main, [a for a in asides if a]
 
@@ -541,18 +631,18 @@ def _walk(n, out):
     if n.tag == "header" and n.has("cover"):
         chap = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.has("chap"))))
         h1 = _clean(" ".join(_txt(x) for x in _find(n, lambda x: x.tag == "h1")))
-        out.append("## " + (chap + "：" if chap else "") + h1)
+        out.append("## " + (chap + ("：" if LANG == "zh" else ": ") if chap else "") + h1)
         out += ["[图] " + im.a.get("alt", "") for im in _find(n, lambda x: x.tag == "img") if im.a.get("alt")]
     elif n.tag == "details" and n.has("recap"):
         ps = [_clean(_txt(x)) for x in _find(n, lambda x: x.tag == "p")]
         if any(ps): out.append("[前情提要] " + " ".join(ps))
         rows = [[_clean(_txt(td)) for td in _find(tr, lambda x: x.tag == "td")] for tr in _find(n, lambda x: x.tag == "tr")]
         rows = [r for r in rows if len(r) >= 2 and r[0]]
-        if rows: out.append("[对照表] " + "；".join("%s＝%s" % (r[0], r[1]) for r in rows))
+        if rows: out.append("[对照表] " + ("；" if LANG == "zh" else "; ").join(("%s＝%s" if LANG == "zh" else "%s = %s") % (r[0], r[1]) for r in rows))
     elif n.tag == "details" and n.has("note"):
         q = _find(n, lambda x: x.has("q"))
         question, src = _main_and_small(q[0]) if q else ("", [])
-        out.append("[卡片] " + question + ("（出处：%s）" % "；".join(src) if src else ""))
+        out.append("[卡片] " + question + ("（出处：%s）" % ("；" if LANG == "zh" else "; ").join(src) if src else ""))
         for b in _find(n, lambda x: x.has("body")):
             for k in b.kids:
                 if isinstance(k, str):
@@ -599,7 +689,7 @@ def _walk(n, out):
         out += ["[正文] - " + _clean(_txt(li, True)) for li in _find(n, lambda x: x.tag == "li")]
     elif n.has("next"):
         main, asides = _main_and_small(n)
-        out.append("[下一章] " + main + ("：" + "".join(asides) if asides else ""))
+        out.append("[下一章] " + main + (("：" if LANG == "zh" else ": ") + " ".join(asides) if asides else ""))
     elif n.tag == "img":
         if n.a.get("alt"): out.append("[图] " + n.a["alt"])
     elif n.tag in ("div", "span") and not _find(n, _known):
@@ -617,13 +707,17 @@ def text():
         s = open(p, encoding="utf-8").read()
         series = series or re.search(r"<title>(.*?)</title>", s).group(1).split(" · ")[-1].strip()
         out = []; _walk(_tree(s[s.index("<body>"):]), out)
+        if LANG == "en": out = [_english(x) for x in out]
         chapters.append("\n".join(out))
     head = ["# " + series, ""]
     if cfg.get("description"): head += ["> " + cfg["description"], ""]
-    head += ["- 依据的报告：" + cfg["report"]] + (["- 网页版：" + cfg["site"]] if cfg.get("site") else []) + ["", LEGEND, ""]
+    if LANG == "en":
+        head += ["- Report: " + cfg["report"]] + (["- Web edition: " + cfg["site"]] if cfg.get("site") else []) + ["", LEGEND_EN, ""]
+    else:
+        head += ["- 依据的报告：" + cfg["report"]] + (["- 网页版：" + cfg["site"]] if cfg.get("site") else []) + ["", LEGEND, ""]
     open(os.path.join(BOOK, "book.md"), "w", encoding="utf-8").write("\n".join(head) + "\n" + "\n\n".join(chapters) + "\n")
-    odd = sum(c.count("[其他]") for c in chapters)
-    print("text", os.path.join(BOOK, "book.md"), "%d characters" % sum(map(len, chapters)) + (", %d unlabelled lines ([其他])" % odd if odd else ""))
+    odd = sum(c.count("[其他]") + c.count("[Other]") for c in chapters)
+    print("text", os.path.join(BOOK, "book.md"), "%d characters" % sum(map(len, chapters)) + (", %d unlabelled lines" % odd if odd else ""))
     for w in WARN: print("check:", w)
     llms()
 
@@ -631,10 +725,10 @@ def llms():
     """llms.txt at the repository root: what the site is and where each book's text version is."""
     import json
     root = os.path.dirname(TOOLS); lines = []
-    for d in sorted(glob.glob(os.path.join(root, "books", "*", "book.md"))):
+    for d in sorted(glob.glob(os.path.join(root, "books", "*", "book.md")) + glob.glob(os.path.join(root, "books", "*", "*", "book.md"))):
         b = os.path.dirname(d); cfg = json.load(open(os.path.join(b, "source.json"), encoding="utf-8"))
         title = open(d, encoding="utf-8").readline().lstrip("# ").strip()
-        url = (cfg["site"] + "book.md") if cfg.get("site") else "books/%s/book.md" % os.path.basename(b)
+        url = (cfg["site"] + "book.md") if cfg.get("site") else os.path.relpath(d, root)
         lines.append("- [%s](%s): %s" % (title, url, cfg.get("description", "")))
     open(os.path.join(root, "llms.txt"), "w", encoding="utf-8").write(
         "# moe-reports\n\n> 把前沿模型的技术报告做成二次元科普小书，由模型自己讲述。每本书有网页版和给 agent 读的文本版（book.md，带标注，开头说明各种标注的意思）。\n\n## 书\n\n"
@@ -642,7 +736,7 @@ def llms():
 
 if __name__ == "__main__":
     if len(sys.argv) < 3: sys.exit(__doc__)
-    BOOK = os.path.abspath(sys.argv[1]); OUT = os.path.join(BOOK, "production", "out")
+    BOOK = os.path.abspath(sys.argv[1]); OUT = os.path.join(BOOK, "production", "out"); LANG = _lang_of(BOOK)
     a = sys.argv[2:]
     if a[0] == "fonts": fonts()
     elif a[0] == "gloss": gloss()

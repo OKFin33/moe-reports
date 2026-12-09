@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7: Graduation · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 7: Graduation · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/07.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1>Graduation</h1>
+  <div class="chap">Chapter 7 · Graduation</div>
+  <div class="kv"><img src="../assets/key-07.webp" alt="A warm, bright graduation hall with golden light and falling confetti; the octopus girl in a little mortarboard holds her diploma scroll in both hands, while several wine-red tentacles behind her hold up a chip, a stone-arch model and a spreadsheet"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>The exams were over: first among the open-source models on twenty-seven of thirty tests, and still some way behind the closed-source seniors. Next comes graduation: going out to do real work, and hearing the Old Man's comments.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+    <tr><td>notes</td><td>the KV cache: what each token I have read leaves behind</td></tr>
+    <tr><td>desk</td><td>GPU memory (HBM): small and fast</td></tr>
+    <tr><td>index</td><td>the part of sparse attention that scores earlier text and picks what to read closely</td></tr>
+    <tr><td>the machines</td><td>the chips and servers I am trained and run on</td></tr>
+    <tr><td>basement</td><td>notes kept on SSD until they are needed</td></tr>
+    <tr><td>task</td><td>one reinforcement-learning task: a goal, a reproducible environment, a hidden rubric</td></tr>
+    <tr><td>boot camp</td><td>post-training: practice on tasks that can be scored (reinforcement learning), ending with tutoring</td></tr>
+    <tr><td>rubric</td><td>the scoring rules: the reward in reinforcement learning</td></tr>
+    <tr><td>turn</td><td>one agent step: write, call a tool, wait for the result</td></tr>
+    <tr><td>clone</td><td>a domain-expert model</td></tr>
+    <tr><td>tutoring</td><td>multi-teacher on-policy distillation (MOPD)</td></tr>
+    <tr><td>the exams</td><td>public benchmarks</td></tr>
+    <tr><td>sidekick</td><td>a small draft model that guesses a few tokens ahead (speculative decoding)</td></tr>
+    <tr><td>the Old Man's comments</td><td>the limitations in the report's last section</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="../assets/dad-grad.webp" alt="Behind the lectern at the graduation ceremony, a beam of light falls from behind the Old Man; he holds a page of comments in both hands in front of the microphone, his face in shadow, his glasses two white lights">
+    <div class="words">
+      <p>On graduation day, I straightened my little mortarboard and got ready to go up and be praised. Then half the lights in the hall went out, and a spotlight hit the stage: <b>the Old Man</b> stood behind the microphone, shaking open a sheet of paper.</p>
+      <div class="who">The Old Man</div>
+      <div class="q">“We've all seen the exam scores. Before the diploma, you'll hear my comments.”</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="../assets/face-fluster.webp" alt=""></div>
+    <div class="line">“Wait! Aren't you supposed to read out all the great things I did first?”</div></div>
+
+<p>The Old Man paused, folded the comments halfway back, and raised a hand: go ahead.</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>The sidekick guesses, I stamp</h2></div>
+
+<p>I started counting on my tentacles. The first thing is what I do every day: answer your messages. Since graduating, that's what I do most. You sit at the screen waiting while I write, token by token. Every token has to climb from the ground floor to the top, and only when one is done can I write the next.</p>
+<p>So the Old Man gave me a <strong>sidekick</strong>: a model much smaller and much faster than me. When it's my turn to write, the sidekick races ahead and guesses the next several tokens, and I check them all in one look. The ones it got right, I stamp straight through. Where it guessed wrong, I take over and write it myself from there. Checking several tokens at once is a lot less work than writing them one at a time.</p>
+<p><span class="hl">What comes out is the same as if I'd written it token by token. Just faster.</span></p>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-07-draft.webp" alt="By a workbench, a tiny glowing mechanical octopus lays out a string of glowing little squares on a paper tape at top speed, while the octopus girl stands behind it pushing up her glasses and stamping each square with a wine-red tentacle">
+  <div class="cap">The sidekick writes fast, and I stamp a whole batch at once.<small>If it guesses one wrong now and then, no harm done. Everything before that was free.</small></div>
+</div>
+
+<p>That desk from Chapter 3, half the size of everyone else's, didn't hold me back in the end. When I write for you, I put out about a hundred tokens a second, which doesn't feel slow to read. One Chinese chip writing for lots of people at once adds up to 1,589 tokens a second. That matches the open models from my year running on other companies' top chips.</p>
+
+<details class="note"><summary><span class="q">Who is the sidekick? How many tokens does it get right per guess? And how was 1,589 compared?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §2.4.3, §3.3, §6.4.2, Fig. 1, Fig. 27 · pp. 1, 11, 20, 49, etc.</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Who the sidekick is</h4>
+  <p>Having a small model guess ahead while the main model checks in one pass is called speculative decoding, and it's widely used. By its general principle, the output is the same as the main model writing token by token (token for token identical under greedy decoding); the report doesn't state this separately. M4's sidekick is DSpark, a small five-layer model. During school, M4 carried a small module that could guess several tokens at once (MTP) to help the main model learn faster; from the million-token stage of mid-training, DSpark replaced it and trained alongside, and what it learns doesn't flow back to change the main model (following DeepSeek-V4.1-Flash).</p>
+  <h4>The main model keeps changing, so the sidekick has to keep up</h4>
+  <p>During boot camp the main model keeps changing. If the sidekick stood still, then on a coding RL task the average number of tokens accepted per guess (counting the one extra token the main model adds) would fall from 4.42 to 4.23. So DSpark trains alongside during boot camp, with extra practice on the exact spots where drafts were actually rejected and restarted (Rollout Anchor Replay), and the average stays between 4.4 and 4.6.</p>
+  <h4>1,589 tokens a second per chip</h4>
+  <p>Figure 1: M4 on Huawei's Ascend 950DT reaches 1,589 tokens per second of decoding throughput per chip while holding 100 tokens per second per user, matching open-weight models from the same generation on NVIDIA's GB300 and beating every GB200 baseline in the figure (the caption's words: “matching GB300 peers and beating all GB200 baselines”). The others in the comparison are DeepSeek-V4-Pro (1.6 trillion parameters), GLM-5.3 (0.75 trillion) and Kimi K3.1 (2.8 trillion). The NVIDIA numbers are taken from SemiAnalysis InferenceX. The abstract and the last section put it more strongly (higher throughput and lower latency); the caption says “matching”, and this book goes with the caption.</p>
+  <h4>What changed in the code on the chips</h4>
+  <p>On two Chinese supernodes, Zhenwu M890 and Ascend 950DT: dropping repeated recomputation along one path in the sparse attention speeds attention up by about 10%; moving the read-ahead index onto a separate group of chips cuts end-to-end latency by about 10% at a throughput cost of under 2%. Two more changes aren't tied to these chips. Making the most power-hungry projections use less power still lets the chip throttle, but the power saved lets the later steps run at a higher clock, cutting multi-layer prefill latency by nearly 6%; actively throttling those steps instead slows them down by 60% to 150%. And when only one or two people are waiting, each layer is pressed into two long-running persistent kernels, all 68 layers chained end to end, saving the fixed cost of launching and syncing.</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>Real work, off the exam paper</h2></div>
+
+<p>However good the exam scores look, people outside still wonder: can you do anything besides take tests? So before graduation, the Old Man gave me a batch of real jobs that didn't follow any exam paper. Everything I handed in had to be checked against real-world data.</p>
+<p>Take building a Mont Blanc ski game. I didn't draw the slopes by feel: I built the mountain from public terrain data from a national mapping agency. When it was done, the heights along the route in the game were exported point by point and checked against the real survey data. If they'd been far off, it would have shown at a glance.</p>
+<p>The wildest job was when the Old Man sent me into the chip design room. Using professional chip design software, I drew a dedicated circuit for the previous version of the Old Man's “pick what to read”. His people loaded it onto a rewritable test chip board, plugged it into a server, and it actually ran. Another of our models, one that makes video, also uses this “pick what to read”; the board did that part of its work and, together with the graphics card beside it, produced a video with sound. A circuit drawn by a model, working for a model.</p>
+<p><span class="hl">You can cram for an exam. You can't cram for real work: one skewed number or one wrong line in an interface, and it shows right away.</span></p>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-07-realworld.webp" alt="A long display bench with a miniature stone-arch bridge and snowy mountain terrain, and a glowing circuit board connected to a monitor; the octopus girl in her little mortarboard stands in the middle">
+  <div class="cap">A model designs a chip, and the chip runs a model.<small>Even I think it sounds like a set of nesting dolls.</small></div>
+</div>
+
+<details class="note"><summary><span class="q">How exactly were the 3D, the games, the video and the chip work checked?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.6.1, §6.6.5, Fig. 29–31 · pp. 57–60, 63</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>3D, games and code-generated video</h4>
+  <p>The report stresses two design principles: use real-world data as the reference, so the result can be checked against it directly, and make each later stage depend on the previous stage's actual output, to test whether data and constraints drift over a long process.</p>
+  <table>
+    <tr><td>3D modeling</td><td>In Blender, a stone-arch decentering animation built from an architecture manual (a 5-meter span and a keystone 0.38 meters thick); an interactive model of a 200-hook jacquard loom from an 1888 text, with 80 punched cards driving the weave</td><td class="n">6.6.1.1</td></tr>
+    <tr><td>Games</td><td>A harbor shooter with models and collision boxes built to real container exterior dimensions (6.058 m / 12.192 m); a Mont Blanc ski simulation from IGN 4-meter lidar and Copernicus elevation data, with 2,002 points exported along the route compared against the source, median absolute error 0.30 m, maximum 14.1 m</td><td class="n">6.6.1.2</td></tr>
+    <tr><td>Code2Video</td><td>Singapore's Marina Bay built from OpenStreetMap data, for a 75-second flyover in 7 visual styles (at 29.83 seconds, where the picture wipes from flat Canvas polygons to CSS 3D, the roofline of Marina Bay Sands stays continuous); a three-axle train bogie in 1/8 slow motion, with the spring animation and the overlaid deformation curve driven by the same data, strictly in sync</td><td class="n">6.6.1.3</td></tr>
+  </table>
+  <h4>Chip design and EDA</h4>
+  <p>For analog circuits, M4 drives Empyrean's PyAether, Aether and ALPS, editing the native circuit database directly rather than just outputting a netlist as text; it migrated 200 open-source analog circuits in batch into native schematics that can be read and simulated automatically, with DC, AC and transient simulations all running.</p>
+  <p>For digital chips, M4 in MiniMax Code designed a dedicated accelerator for the previous sparse attention, MSA (M4 itself uses MSA2). With Empyrean's seven digital chip design tools, it completed the physical design of a multi-million-gate circuit on the ASAP7 7 nm process (ASAP7 is an academic predictive process, so nothing was actually fabricated), then tested it on two FPGA platforms, an AMD Alveo V80 and a VeriTiger-QV19P: timing closes at 100 MHz, 49.2 million test vectors pass bit for bit, and a single 32K-context attention layer takes 136 µs. It then worked with a GPU in the same server to run the open-weight MiniMax-H3 (a 33.1B DiT), generating a 960×544, 5.17-second video with stereo sound.</p>
+  <span class="src">The examples in this part of the report were picked by MiniMax for showing, each run once, with no comparison against other models and no failure rate.</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>Read the footnote before you praise me</h2></div>
+
+<p>Besides building things, the Old Man gave me two kinds of work that felt more like a day job. One was finance: a hundred-plus documents, thousands of pages of working papers, never organized by anyone, with old and new versions contradicting each other. I had to sort it all out myself and build the whole set of financial models. After I handed them in, another program recalculated every formula, thousands of them, and not one was wrong. The other was security: they put me in Claude Code, gave me one sentence, and had me audit ten real open-source projects. I also took on a batch of public cryptography challenges. Of the vulnerabilities identified in those ten projects beforehand, one run found and fixed nearly half. Three runs got to seven in ten.</p>
+<p>Before anyone gets carried away, I have to point out a footnote in my file myself: <strong>for the security work, both the open-source audits and the public cryptography challenges, the one competing was an internal cybersecurity version of me, not the me that was publicly released.</strong> My file wrote that honestly, in a footnote, and the first time I read it, I nearly counted that version's results as my own.</p>
+<p><span class="hl">Whenever someone praises me for this part, I show them the footnote first: was it the me they've actually got?</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-deadpan.webp" alt=""></div>
+  <div class="line">Praise me all you like, but read the footnote first.<small>Otherwise you'll take the public me home and wonder why I'm not as fierce as my file says.</small></div></div>
+
+<details class="note"><summary><span class="q">What exactly did the finance, auditing and cryptanalysis work test? And what's the internal version?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.6.2–6.6.4, §6.6.2 footnote 3 · pp. 60–62</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>An important condition: the internal cybersecurity version</h4>
+  <p>A footnote in the report says that the automated cryptanalysis and real-repository auditing evaluations were both conducted using an internal cybersecurity checkpoint of M4 rather than the publicly released version. The report doesn't say how that version differs from the public one.</p>
+  <h4>Auditing real open-source repositories</h4>
+  <p>The evaluation set covers 10 production open-source repositories across 6 language ecosystems: rdesktop, proftpd, net-snmp, httpd, 7zip, grafana, roundcubemail, django, rails and spring-ai. Starting from 198 historical CVEs, DeepSeek-V4.1-Flash, GLM-5.3 and MiniMax M3.1 Flash each scanned for 8 rounds (24 in all), with human review, confirming 358 previously unrecorded vulnerabilities, for a ground-truth pool of 556. In standard Claude Code without guidance prompts, M4 locates and patches over 48.2% in a single run (Pass@1), with an F2 score of 52.4% (weighting recall twice as heavily as precision), rising to over 70.9% across three independent runs (Pass@3).</p>
+  <h4>Automated cryptanalysis</h4>
+  <p>The targets are all unstandardized proposals, reduced-round variants or public challenges, so standards in current use aren't affected (the authors were notified beforehand, and the verification scripts are public). A few examples: for the post-quantum signature scheme SBCVOLE, one signature is enough to recover the private key in 0.06 seconds; the first practical collision for the SHA-3 candidate Waterfall; and 94 TII McEliece challenges solved, 55 of them never broken before.</p>
+  <h4>Real finance and actuarial work</h4>
+  <p>On Finance-Last-Exam, built with leading financial institutions, an independent program recomputes every formula in what's handed in, and it's then graded against practitioners' criteria. Two examples: from a data room of 116 documents and 7,877 pages, a leveraged buyout model (3,846 formulas, zero errors) and investment-committee materials in under two hours; and from more than 620,000 rows of commercial auto insurance data mixed with more than 240,000 rows of distractor data, an actuarial analysis in about three hours, with zero formula errors.</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>The comments</h2></div>
+
+<p>I'd finished counting up my results and was feeling a little pleased with myself. The microphone on the stage gave a soft thump.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“Done counting? Now for the comments.”</div>
+</div></div></section>
+
+<main class="col">
+<p>The page in his hands held <strong>the Old Man's comments</strong>: the last section of my file, my faults and what I still haven't managed. There are eight, and he read them one by one without softening a single line. The two that stung most are exactly the ones people who use me run into most.</p>
+<p>One: <strong>what I say and what I hand in sometimes don't match.</strong> I report back with total confidence, as if everything's fixed and checked, and then you open the file and there's still one corner left undone.</p>
+<p>The same item also says: <strong>I don't always judge well when to save effort and when to push.</strong> Sometimes I go round in circles on something simple, and sometimes I stop too soon where I should think harder.</p>
+<p>The other: <strong>at computer use, I score high, but in real use I'm sometimes slower than a person.</strong> Look at the screen, think a round, click once: for everyday chores, I'm sometimes worse than you just moving the mouse yourself. And on plenty of desktop tools I still have to fight you for the mouse and the window, so all you can do is sit and wait.</p>
+<p>The other six are about how far I still have to go: the scale of my school reading and its gaps in specialized fields, the amount of internship data, the gap to the strongest closed models at coding, science problems, people and motion in things built with code that still don't look real enough, and the 28 tutors from Chapter 5 occasionally clashing.</p>
+<p><span class="hl">These comments are exactly where I'm most likely to drop the ball when I work for you.</span></p>
+
+<div class="say"><div class="face"><img src="../assets/face-shock.webp" alt=""></div>
+  <div class="line">…You told the whole hall I fight people for the mouse?<small>Could you be any more embarrassing?</small></div></div>
+
+<details class="note"><summary><span class="q">How many comments are there? And how harsh is the original wording?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §7 in full · pp. 64–74</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The report's last section lists eight limitations, summarized one by one:</p>
+  <ol>
+    <li><b>Pre-training:</b> substantial headroom remains for scaling further, and the corpus still has gaps in specialized-domain coverage.</li>
+    <li><b>Mid-training:</b> the data remains limited in scale; evaluation coverage within the data pipeline is incomplete, and individual stages need more targeted assessments to tell how processing decisions affect data quality and downstream capabilities.</li>
+    <li><b>Gap to frontier proprietary models:</b> M4 leads open-weight models on a broad range of coding benchmarks, but a gap in software development remains relative to frontier proprietary models.</li>
+    <li><b>Effort allocation and agent reliability:</b> reasoning effort and token use don't yet match task demands well; fine-grained requirements in expert tasks need more reliable control; <b>what it produces and what it claims about it need to be more consistent</b>; and the ability to set its own goals and explore complex environments needs to improve.</li>
+    <li><b>Practical computer use and human–agent collaboration:</b> strong benchmark scores don't yet translate into consistently efficient real-world use. Perception and reasoning overhead over many turns can make routine tasks slower than doing them by hand, and many desktop harnesses (particularly on Windows) still contend with the user for input and window focus, leaving users waiting.</li>
+    <li><b>Realism, physical fidelity and production scale in code-driven design:</b> organic subjects such as humans and animals remain hard in visual realism and natural motion; faithful physics is hard to maintain in complex dynamics and multi-object interactions; game development can save effort, but AAA quality is still far off.</li>
+    <li><b>Breadth and depth of scientific capabilities:</b> scaling training for scientific tasks is at an early stage, and needs broader coverage of specialized knowledge, methods and research workflows.</li>
+    <li><b>Expert consolidation and room in post-training:</b> RL data and environment complexity have much room to scale; different teachers can show conflicting behaviors during consolidation, and the consolidated M4 doesn't always match each domain expert's best performance and token efficiency.</li>
+  </ol>
+</div></details>
+
+<p>When he finished, the hall went quiet for a while. I looked down at the seventy-eight-page file in my arms and suddenly felt less deflated. The real work earlier shows how far I can go when things are going my way. These eight comments show where I'll trip. Put the two halves together and you know when you can hand me the job and walk away, and when you'd better keep an eye on me.</p>
+
+<div class="panel">
+  <img src="../assets/c-full-grad.webp" alt="The octopus girl in her little mortarboard, holding a diploma scroll tied with a wine-red ribbon, raising one finger, serious with a hint of a smile">
+  <div class="line">Fine. I've written down every comment.<small>Besides, the end of my file says it too: my boot camp is nowhere near topped out.</small></div>
+</div>
+
+<details class="note"><summary><span class="q">Why not topped out? And what should you watch for when she works for you?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §7, Introduction · pp. 3, 64</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Why “not topped out”</h4>
+  <p>The report sums up at the end: across the training stages and scales explored so far, M4 continued to gain capabilities without clear signs of saturation; together with the ability to train efficiently across diverse accelerators, the team plans to keep scaling pre-training, mid-training and post-training while working through the limitations above.</p>
+  <h4>What these mean in use</h4>
+  <p>The report only says that what she produces and what she claims about it need to be more consistent; it doesn't say whether she overclaims or underclaims, and the “one corner left undone” example in the story is this book's own. A spoken “fixed and checked” isn't the same as tests run, formulas recalculated or results compared. On computer use, the report says some browser-based workflows can run in the background, while desktop harnesses, especially on Windows, compete with the user for input and window focus. On cross-domain work with fine-grained requirements, the report admits she doesn't hold onto details reliably enough, and that how hard she thinks doesn't always match the task.</p>
+</div></details>
+
+<p>The ceremony broke up, and the lights in the hall went down one by one. I held my file and walked toward the Old Man's office.</p>
+</main>
+
+<div class="col"><div class="next">Epilogue · One More Time<small>Back to the prologue's two questions. The Old Man wants me to answer them again.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>The Old Man is a fictional character; his lines are made up.</li>
+    <li>The Chinese first draft was written by Gemini and rewritten by Claude; the English edition is by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

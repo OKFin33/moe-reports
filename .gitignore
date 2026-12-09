@@ -1,6 +1,6 @@
-books/*/production/out/
-books/*/production/shots/
-books/*/production/source/
+books/**/production/out/
+books/**/production/shots/
+books/**/production/source/
 tools/fonts-src/
 .DS_Store
 cast/production/refs/

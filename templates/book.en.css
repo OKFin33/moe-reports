@@ -1,0 +1,15 @@
+/* An English translation's stylesheet: copy to <book>/en/book.css. It uses the book's own stylesheet one level up
+   and only swaps the type: Literata for the text, Fredoka for titles (SIL OFL; `build.py <book>/en fonts` subsets them). */
+@import url(../book.css);
+@font-face{font-family:"Literata";src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Fredoka";src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{--f-title:"Fredoka","Avenir Next",sans-serif;--f-body:"Literata",Georgia,serif}
+body{font-size:17.5px;line-height:1.7}
+/* words the book's stylesheet writes itself */
+.note summary .open::before{content:"Open"}
+.note[open] summary .open::before{content:"Close"}
+.leaf .next.go::after{content:"Next chapter ›"}
+/* the journey's stop names are words, not two characters: pills instead of circles */
+.journey::before{left:44px}
+.journey li{grid-template-columns:92px 1fr}
+.journey .st{width:92px;height:34px;border-radius:999px;font-size:15px}

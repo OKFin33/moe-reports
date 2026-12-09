@@ -15,11 +15,14 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /share -->
+<link rel="alternate" hreflang="zh-CN" href="index.html">
+<link rel="alternate" hreflang="en" href="en/index.html">
 <link rel="stylesheet" href="book.css">
 <noscript><style>.leaf[hidden]{display:block!important}.pager{display:none}</style></noscript>
 </head>
 <body class="bound">
 <!-- 由 tools/build.py book 从各章生成，不要手改 -->
+<a class="lang" href="en/index.html" hreflang="en" lang="en">EN</a>
 <article class="leaf" id="c00" data-title="序章　老爹把我的日记公开了" data-label="序章" data-short="" hidden>
 
 <header class="cover">
@@ -1665,6 +1668,7 @@
   addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
     if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
   if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
+  const sw=$(".lang"); if(sw)sw.onclick=()=>{sw.href=sw.getAttribute("href").split("#")[0]+location.hash}; // the same chapter in the other language
 })();
 (function(){(function(){
   const box=document.getElementById("pages"), N=400;

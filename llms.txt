@@ -6,3 +6,4 @@
 
 - [890 字节的大肥鱼](https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/book.md): 把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。
 - [我是怎么被训练出来的](https://okfin33.github.io/moe-reports/books/minimax-m4/book.md): 把 MiniMax-M4 的 78 页技术报告改写成二次元小书：MiniMax M4 第一人称，讲她是怎么被训练出来的。非官方二创科普。
+- [How I Was Trained](https://okfin33.github.io/moe-reports/books/minimax-m4/en/book.md): The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.

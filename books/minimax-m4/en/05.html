@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5: 28 of Me Grade My Homework · How I Was Trained</title>
+<!-- share -->
+<meta name="description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chapter 5: 28 of Me Grade My Homework · How I Was Trained">
+<meta property="og:description" content="The 78-page MiniMax-M4 technical report retold as a little anime-style book, in which M4 herself tells you how she was trained; an unofficial fan-made explainer.">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/05.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/minimax-m4/en/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">How I Was Trained</div>
+  <h1><span class="num">28</span> of Me Grade<br>My Homework</h1>
+  <div class="chap">Chapter 5 · Boot camp · RL and distillation</div>
+  <div class="kv"><img src="../assets/key-split.webp" alt="The octopus girl stands in the middle, with a fan of clones spread out behind her, each holding a different prop"></div>
+</header>
+
+<details class="recap">
+  <summary>Previously</summary>
+  <p>I read the whole library and interned at dozens of workstations. I could do the work, but I was a long way from good at it. The task bank was full, too, every task taken apart, done and reviewed. All it needed now was someone to do them.</p>
+  <table class="gloss">
+    <tr><td>the Old Man</td><td>the people who made me: MiniMax, with a joke borrowed from its founder</td></tr>
+    <tr><td>my file</td><td>the MiniMax-M4 technical report</td></tr>
+    <tr><td>school</td><td>pre-training</td></tr>
+    <tr><td>token</td><td>a small piece of text: a word or part of a word</td></tr>
+    <tr><td>expert</td><td>one expert network in a mixture of experts (MoE)</td></tr>
+    <tr><td>doorman</td><td>the router, which picks the experts for each token</td></tr>
+    <tr><td>the old hand</td><td>the shared expert, which every token passes through</td></tr>
+    <tr><td>internship</td><td>mid-training</td></tr>
+    <tr><td>workstation</td><td>an agent harness, such as Claude Code or Codex</td></tr>
+    <tr><td>thinking level</td><td>reasoning effort, five levels</td></tr>
+    <tr><td>notes</td><td>the KV cache: what each token I have read leaves behind</td></tr>
+    <tr><td>desk</td><td>GPU memory (HBM): small and fast</td></tr>
+    <tr><td>index</td><td>the part of sparse attention that scores earlier text and picks what to read closely</td></tr>
+    <tr><td>the machines</td><td>the chips and servers I am trained and run on</td></tr>
+    <tr><td>basement</td><td>notes kept on SSD until they are needed</td></tr>
+    <tr><td>task</td><td>one reinforcement-learning task: a goal, a reproducible environment, a hidden rubric</td></tr>
+    <tr><td>boot camp</td><td>post-training: practice on tasks that can be scored (reinforcement learning), ending with tutoring</td></tr>
+    <tr><td>rubric</td><td>the scoring rules: the reward in reinforcement learning</td></tr>
+    <tr><td>turn</td><td>one agent step: write, call a tool, wait for the result</td></tr>
+    <tr><td>clone</td><td>a domain-expert model</td></tr>
+    <tr><td>tutoring</td><td>multi-teacher on-policy distillation (MOPD)</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="../assets/dad-camp.webp" alt="The training ground at night: the Old Man stands on a high platform with his arms folded, a searchlight behind him, his glasses two glints">
+    <div class="words">
+      <p>The boot camp notice came down in the middle of the night. I was called out to the training ground. Rows of screens were still lit, every seat empty. A searchlight blazed down from the platform, and <b>the Old Man</b> stood in front of it with his arms folded, his glasses two glints.</p>
+      <div class="who">The Old Man</div>
+      <div class="q">“Starting tomorrow, you split into 28 and go to boot camp.”</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="../assets/face-shock.webp" alt=""></div><div class="line">“…Twenty-eight of me? What am I, an octopus?”</div></div>
+  <div class="say"><div class="face"><img src="../assets/face-deadpan.webp" alt=""></div><div class="line">“Okay, fair. I am.”</div></div>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“If it can't win, it should be eliminated.”</div>
+  <p>When he said that, I honestly thought 27 of me weren't coming back.</p>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>Why train apart</h2></div>
+
+<p>It took me a while to see that what he meant to eliminate wasn't clones. It was moves. Boot camp has no teacher, only the rubric: when I finish a task, it scores the result. I do the same task over and over, the moves that score high stay, and the ones that score low slowly die out. It's a bit like evolution. Nobody designed my habits. A good one like “read the error before fixing the bug” survived on its own, across thousands and thousands of tasks.</p>
+<p>The trouble is that every subject has its own rubric. Code is scored by tests, reports by criteria, computer use by what's on the screen at the end. Throw them all in one pot and <span class="hl">all those scores, each with its own rules, would be adjusting the same brain: one subject pulling me east, another pulling me west.</span></p>
+<p>So the Old Man didn't mix them. He copied me 28 times from the same starting point, each <strong>clone</strong> taking one subject only, and sent them off to different machine rooms to train at the same time.</p>
+
+<figure>
+  <svg viewBox="0 0 500 430" role="img" aria-label="From one starting point, 28 clones split off, grouped by domain" style="max-width:560px;margin:0 auto">
+    <g id="lines" fill="none" stroke-width="1.3"></g>
+    <circle cx="64" cy="200" r="38" fill="#FDE3E9" stroke="#8E1F3D" stroke-width="2"/>
+    <text x="64" y="195" text-anchor="middle" font-family="Literata" font-size="13" fill="#2A1E22">Me, before</text>
+    <text x="64" y="213" text-anchor="middle" font-family="Literata" font-size="13" fill="#2A1E22">boot camp</text>
+    <g id="dots"></g>
+  </svg>
+  <figcaption>Each dot is one clone.</figcaption>
+</figure>
+
+<div class="panel">
+  <img src="../assets/c-full.webp" alt="The octopus girl pushing up her glasses, one hand on her hip, very pleased with herself">
+  <div class="line">The Old Man says he plays no favorites.<small>Funny how 9 of the 28 are coders.</small></div>
+</div>
+
+<details class="note"><summary><span class="q">How does boot camp actually change her? And how are the 28 tracks cut?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.2.1–6.2.3, Table 1 · pp. 34–36</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>What “the moves that score high stay” really means</h4>
+  <p>For one task, the model generates a group of complete attempts, and the rubric scores each one. The algorithm compares each attempt's score with the group's average. Above average, and every token in that attempt has its probability nudged up a little; below average, nudged down. The training program doesn't understand the content. It only adjusts probabilities by score, and a habit like “read the error first” is tuned in that way, bit by bit.</p>
+  <p>The algorithm is CISPO, which MiniMax introduced in its M1 report in 2025. The group of attempts is generated by a slightly earlier version of the model; when the new model favors a token much more than the old one did, CISPO caps that token's weight so it can't dominate an update. Reinforcement learning uses the same low-precision scheme as live inference (Chapter 3).</p>
+  <h4>The 28 tracks</h4>
+  <p>The starting point is the checkpoint from the end of the last supervised fine-tuning (SFT) round of mid-training. Within each domain, tracks are further split by task family, environment, agent harness and reward design:</p>
+  <table>
+    <tr><td>Coding</td><td>Issue resolution, whole-repository generation, code migration, GPU kernel optimization and more</td><td class="n">9</td></tr>
+    <tr><td>Terminal &amp; Agent</td><td>Complex command-line workflows, enterprise workflow automation, deep research, business simulation</td><td class="n">6</td></tr>
+    <tr><td>Computer use</td><td>GUI grounding, office software, creative software</td><td class="n">4</td></tr>
+    <tr><td>Design &amp; Artifacts</td><td>3D, code-generated video, games, web pages, vector graphics</td><td class="n">2</td></tr>
+    <tr><td>Science</td><td>Math and interdisciplinary problems</td><td class="n">2</td></tr>
+    <tr><td>Finance</td><td>Equity research, valuation modeling, M&amp;A due diligence, tax audit</td><td class="n">2</td></tr>
+    <tr><td>Cybersecurity</td><td>Code auditing, reverse engineering, threat hunting, cryptanalysis</td><td class="n">1</td></tr>
+    <tr><td>Other</td><td>Legal and consulting, circuit engineering</td><td class="n">2</td></tr>
+  </table>
+  <p>The report gives three reasons for splitting them: task lengths differ hugely, the ways of interacting with the environment differ, and the reward structures differ. Once they're split, a new domain just needs a new track, and the tracks can run at the same time on clusters of different chips.</p>
+  <h4>How the machines are scheduled for 28 clones at once (Forge)</h4>
+  <p>The report spends a dozen or so pages on Forge, boot camp's infrastructure; three points stand out. First, an agent's trajectory is really a tree: compacting context, rewriting history and calling sub-agents all make many model calls share a long common opening, and Tree-MSA joins them into a prefix tree in MSA2 blocks, so the shared opening is stored and computed once. Second, doing tasks is a closed system, so the compute needed can be predicted ahead of time; switching machine roles ahead of demand by prediction completes 51% more trajectories per unit time than a fixed split, and 13% more than adjusting after the fact. Third, dozens of domain experts take turns on the same machines: switching to another expert pulls its weights from a distributed storage pool at high speed, under 10 seconds for a nearly 3-trillion-parameter model, and the pool stores only each expert's difference from the base, which compresses to 1% to 10% of the full weights.</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>Whatever you dock points for, I learn to dodge</h2></div>
+
+<p>At the start of boot camp, the rubric only cared whether I got it right. It didn't care how many tokens I wrote or how many times I went back and forth. So I got better and better, and longer and longer.</p>
+<p>But every extra token I write burns more compute, and the person at the screen waits a little longer. The Old Man has said “Mini” means pushing the inference cost as low as it goes. So the rubric started docking points. But docking points for what would actually work?</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“Pull out two more of you for a comparison. Dock one for length only, the other for length and turns.”</div>
+</div></div></section>
+
+<main class="col">
+<p>A turn is me writing a bit, calling a tool once, waiting for the result, then writing on.</p>
+<p>The me who was docked only for length quickly found the loophole: think a little less, call tools a few more times, try things bit by bit. The token count went down, but the work got more and more fragmented, and it fell apart on a different task. On that rubric, though, it paid best, so that way of working survived, and that me turned into a “think less, try more” model. <span class="hl">I grow into whatever the rubric rewards, whatever the Old Man actually wanted.</span></p>
+<p>The me who was docked for turns as well couldn't use that loophole: every extra try cost another turn's worth of points. What survived was thinking each turn through first and doing it in one go. That me took fewer turns and got more tasks right, and in total wrote about a fifth fewer tokens than the length-only me.</p>
+
+<div class="say"><div class="face"><img src="../assets/face-think.webp" alt=""></div>
+  <div class="line">Ever watched an agent fix a whole block in one go, instead of poking at it line by line?<small>Now you know how many points that cost me.</small></div></div>
+
+<details class="note"><summary><span class="q">What other rules does the rubric hide?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.2.3–6.2.5, Fig. 16, Fig. 17 · pp. 36–39</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>How the comparison came out</h4>
+  <p>Both runs start from the same checkpoint. The run penalized for reasoning length alone shortened its initial reasoning but made up for it with more tool calls and revision rounds, so its execution got fragmented. The run penalized for reasoning tokens and interaction turns together reached a higher training reward, with turns falling sharply, more tokens per turn, and about 20% fewer output tokens in total. On DeepSWE, tested with both mini-SWE-agent and OpenCode, every reasoning-effort level reached a higher pass rate at roughly 80% of the output length.</p>
+  <h4>Right always beats wrong</h4>
+  <p>The penalty is capped, and the cap is smaller than the gap between a right answer and a wrong one. The penalty can only reorder attempts among the right ones and among the wrong ones, so a long-winded right attempt always ranks above a short wrong one.</p>
+  <h4>Compared with the group, not an absolute</h4>
+  <p>Agent trajectory lengths have a long tail. With an absolute penalty, the longest batch would all hit the cap together, with no difference between them, and the tail would never come down. So the penalty is measured against the shorter end of the group of attempts for the same task at the same reasoning effort, and only the excess is docked.</p>
+  <h4>The higher the reasoning effort, the lighter the penalty</h4>
+  <p>M4 trains all five reasoning-effort levels, low to max, at once, and the penalty coefficient decreases with the level (following DeepSeek-V4.1-Flash), so max can think for longer.</p>
+  <h4>Behavior penalties, and when the penalties come in</h4>
+  <p>Invalid tool calls, repeating the same action and unnecessarily broad file searches are penalized separately. Early on, each track chases only the score, and output length keeps rising; the length and turn penalties come in at the middle and later stages, after which length levels off or drops while scores keep rising (the four representative evaluations in Figure 17).</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>Shadow clones don't come back</h2></div>
+
+<p>The day the 28 clones came back, each a master of one subject, I stood at the door and opened my arms.</p>
+<div class="panel burst">
+  <img src="../assets/c-full-arms.webp" alt="The octopus girl with her arms and tentacles flung wide, eyes closed, grinning">
+  <div class="line">Come on, just like shadow clones. Dispel, and everything you learned comes back to me.</div>
+</div>
+<p>The 28 clones stood in the doorway and none of them moved. They looked at me, then all turned together to look down the hall.</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“They can't come back.”</div>
+</div></div></section>
+
+<main class="col">
+<p>It took me a while to work it out. The 28 clones had trained separately and grown into 28 different brains. Squeeze them back into one, and one subject's skills would probably crowd out another's. Since they couldn't come back, the Old Man set me up with <strong>tutoring</strong> (properly, multi-teacher on-policy distillation): I do the tasks myself, and they grade me.</p>
+<p>Here's how it works. I do every task myself. When I'm done, the task goes to the clone for its subject. She doesn't demonstrate anything. She reads every token I wrote and scores each one: “Would I have written this?” Say I write “Run the tests first, then search the whole repo.” The coding clone nods at the first half and frowns at the second. The tokens she nods at, I write more of from then on. The ones she frowns at, I write less.</p>
+
+<figure>
+  <div class="tokens" aria-label="Sketch of token-by-token scoring">
+    <span class="tok up">Run<i></i></span><span class="tok">the<i></i></span><span class="tok up">tests<i></i></span><span class="tok up">first<i></i></span><span class="tok">,<i></i></span><span class="tok">then<i></i></span><span class="tok down">search<i></i></span><span class="tok down">the<i></i></span><span class="tok down">whole<i></i></span><span class="tok down">repo<i></i></span><span class="tok">.<i></i></span>
+  </div>
+  <div class="keys"><span style="--c:#8E1F3D">Tutor is surer of it</span><span style="--c:#3E8E63">Tutor wouldn't write it</span><span style="--c:#D8CFC2">About the same</span></div>
+  <figcaption>Sketch</figcaption>
+</figure>
+
+<div class="scene-wrap">
+  <img class="scene" src="../assets/scene-tutors.webp" alt="The octopus girl at a school desk doing homework, surrounded by several clones with different props, each holding a red pen">
+  <div class="cap">Getting graded by yourself is way more embarrassing than by anyone else.<small>Especially the coders. They do not go easy with the red pen.</small></div>
+</div>
+
+<p>On the first day of tutoring I noticed it was nothing like doing tasks and waiting for the rubric. With the rubric, dozens or hundreds of steps earned one score at the very end, and there was no telling who deserved the credit. Wander around aimlessly and then fix it by luck, and the wandering got praised too. Get every step right and then botch one line at the end, and the good thinking got blamed too. In tutoring, every token I write, I know right away whether it's right.</p>
+
+<figure>
+  <div class="duel">
+    <div><h5>Boot camp</h5>
+      <div class="steps" aria-label="Many steps, and only the last one gets a score"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i></div></div>
+    <div><h5>Tutoring</h5>
+      <div class="steps" aria-label="Every step gets a score"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i></div></div>
+  </div>
+</figure>
+
+<p><span class="hl">The clones find the hard roads slowly, at boot camp, where the score only comes at the end. Once they've found them, they teach them to me token by token.</span> That's what makes tutoring fast and cheap.</p>
+<p>So why not just copy the clones' model answers? Because an answer only holds the road she took. When I do a task myself, at some step I always go a different way from her, and after that the answer has nothing more to tell me. Only if I walk it myself while she grades can I learn how to get back on track at the exact spots where I really do go wrong.</p>
+
+<details class="note"><summary><span class="q">How is the tutor's score worked out? And why is it so cheap?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.3.1–6.3.3, §6.3.5, Fig. 18 · pp. 40–41, 43</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>“On-policy” means the student does the tasks itself, live; “distillation” means moving the teacher's skills into the student bit by bit; and “multi-teacher” means all 28 teach at once. (In the infrastructure part, the report mentions single distillation experiments that ran even more domain experts at once, without explaining how that relates to the 28.)</p>
+  <h4>How the score is computed</h4>
+  <p>In exactly the same context (the task, the student's earlier output, the tool results, the environment's feedback), the domain-expert model (her clone, which is not the same thing as an “expert” in Chapter 1's mixture of experts) computes a log-probability for every token the student wrote, and subtracts the student's own log-probability for it. A positive difference means the expert leans toward that token more than the student does, and the student is pushed that way; a negative one pulls it back. The difference is clipped to a fixed range and used directly in place of the task advantage in reinforcement learning, optimized by the same CISPO. Each trajectory goes only to the expert for its domain, and the experts' parameters are frozen.</p>
+  <h4>Why it's cheap</h4>
+  <p>The experts don't have to run the tasks in an environment themselves (otherwise each of the 28 would need its own sandboxes), and they don't have to output a probability distribution over the whole vocabulary; one forward pass over the student's finished trajectory is enough. The report says the consolidation costs a fraction of standard distillation compute.</p>
+  <h4>How much each subject gets</h4>
+  <p>A domain's sampling weight depends on four signals: how much the expert improved in its own domain, how it does outside its domain, its token efficiency, and how much gradient budget the student needs to learn it. Experts that are valuable but hard to learn get more training; easy ones don't waste budget.</p>
+  <h4>One optimizer detail</h4>
+  <p>The Muon optimizer's default momentum is 0.95. Here, that makes the student overshoot early and settle at a worse point, and once it overshoots it's hard to pull back, because the expert only scores where the student newly goes and gives almost no correction for where it has already drifted. Lowering it to 0.80 fixes this; going down to 0.50 gives no further benefit.</p>
+  <h4>Not a one-off</h4>
+  <p>Tutoring runs in stages. At each stage the student's starting point can be chosen again and freshly trained experts swapped in, without starting over.</p>
+  <span class="src">Another route is to combine several models' parameters directly, called model merging. M4 didn't take it; it used distillation.</span>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>Why only the opening</h2></div>
+
+<p>When tutoring started, on long tasks my tutor would stop me every time after the opening stretch.</p>
+<div class="say"><div class="face"><img src="../assets/face-determined.webp" alt=""></div>
+  <div class="line">Hey! You're taking my paper when I'm only halfway? I wasn't done!</div></div>
+<p>Later I understood that the tutor can only be trusted where I'm still close to her. Every step I take is a little different from hers, and the further I go the further apart we get. By the second half of a long task I'm in a situation she's never seen herself, and her judgment starts going wrong, always in the same direction. Learning from scores like that would wash out what I'd learned from the opening and leave me stuck early. And the opening steps were what I most needed to learn from her anyway: that's where she and I differ most. <span class="hl">So: get the opening right first, and once I can keep pace, stretch it out a piece at a time.</span></p>
+<p>The savings were hard even for me to believe. The opening is short and pays off fast: training only on it, at a little over a tenth of the compute of training on the full length, closed more than four-fifths of the gap between me and my tutor. Stretching it out piece by piece to the end, at less than half the compute of full-length training, I caught up with my tutors, and on some I came out slightly ahead.</p>
+
+
+<details class="note"><summary><span class="q">Does stretching it out catch up with the tutor? And what happens if you train on the full length from the start?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6.3.4, Fig. 19 · pp. 42–43</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>A comparison on three benchmarks (DeepSWE, ProgramBench, AutomationBench): the prefix stage closes roughly 80% or more of the gap to the expert using roughly 10% to 15% of the GPU hours of full-length training; after staged expansion, the student comes close to or slightly above the expert within 40% of the full-length budget. The run trained on the full length from the start used more than 2.5× the compute of staged expansion and still stayed below the expert on DeepSWE and ProgramBench.</p>
+  <p>The report's reasoning: on long tasks, the gap between student and expert is concentrated in the first few steps. The student's actions and the environment's feedback build up deviation step by step, so later context grows more and more unfamiliar to the expert, and the expert's scoring picks up a systematic bias rather than noise that averages out. Cutting the trajectories short also saves the compute of generating, scoring and optimizing on the unreliable second half.</p>
+  <p>Once the opening is learned, each domain is judged separately on whether to stretch. The ones that need it are usually domains where the expert has key actions at the end of a trajectory, such as final checks and verification.</p>
+</div></details>
+
+<!-- 05 -->
+<div class="sec"><span class="n">05</span><h2>They didn't come back. Their skills did.</h2></div>
+
+<p>The day tutoring ended, the 28 clones were archived. They never came back into my body, but their skills stayed with me. After tutoring, I'd more or less caught up with the clones in nearly every subject, and in quite a few I scored better than the clone who'd trained for it.</p>
+<p>Not every subject ended that neatly, of course. Some of the tutors taught things that clashed with each other. And in a few subjects I still haven't caught up with the clone who specialized in them: either my score is lower, or I write more for the same task.</p>
+
+<div class="panel">
+  <img src="../assets/c-bust-proud.webp" alt="The octopus girl smiling, eyes a little teary">
+  <div class="line">…But they're all in me now.</div>
+</div>
+
+<details class="note"><summary><span class="q">How far can this road go? Did M4 invent it?<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">Report §6 intro, §6.3, §7 · pp. 29, 39, 64</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>The report's view is that tutoring loses almost no capability, so the approach can expand from 28 experts to hundreds, and boot camp and tutoring can be run in repeated cycles. All of post-training (the 28 tracks plus tutoring) used about 21% of the pre-training compute, and the core evaluations are still climbing steadily, with no saturation in sight.</p>
+  <p>M4 didn't invent it either. The report cites its own precedents: DeepSeek-V3.2 (2025-12), Xiaomi's MiMo-V2-Flash (2026-01) and a paper devoted to multi-teacher on-policy distillation (MOPD) (Ma et al., 2026); on-policy distillation itself goes back to Agarwal et al. at ICLR 2024. What the report stresses is consolidating 28 experts on a model of nearly 3 trillion parameters, and the routing, stability and staged-expansion improvements that took.</p>
+</div></details>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">The Old Man</div>
+  <div class="q">“So more efficient inference means more scale in the post-training.”</div>
+  <p>Translation: every bit of compute I save turns into my next round of boot camp. …I knew it.</p>
+</div></div></section>
+
+<div class="col"><div class="next">Chapter 6 · Final Exams<small>In the exam hall, the seats next to mine held nothing but name cards: DeepSeek, Kimi, GLM.</small></div></div>
+
+<details class="refs">
+  <summary>Sources and notes</summary>
+  <ol>
+    <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 technical report, <i>Scaling Model Intelligence Under Compute Constraints</i></a> (2026-12-03). All numbers in this book are MiniMax's own.</li>
+    <li>“Docked for length only” and “docked for length and turns” are a comparison the report ran from the same starting point (Figure 16). The aimless wandering and the botched line in a bug fix, and the sentence scored token by token, are illustrative scenes set up to explain the mechanism.</li>
+    <li>The Old Man is a fictional character. Most of his lines are invented; a few borrow or adapt public remarks by MiniMax's founder, and the way the story uses them doesn't represent what he meant. The borrowed lines come from the podcast <i>Invest in Progress</i> (Scottish Mortgage), episode <a href="https://www.scottishmortgage.com/en/uk/individual-investors/insights/ic-video/sm-2026-episode-5-minimax-the-chinese-ai-lab-doing-more-with-less-10065015">“MiniMax: The Chinese AI Lab Doing More With Less”</a> (2026-11-03), quoted from its published transcript; and a September 2024 conversation in NetEase Tech's <i>Taidu AGI</i> series (in Chinese, translated here).</li>
+    <li>The Chinese text was edited by Claude with rewriting help from Gemini; the English edition is by Claude. The character is based on the MiniMax Code octopus girl (© 2026 MiniMax, MIT license); the illustrations were generated by an image model from the official design. Fonts: Literata and Fredoka (SIL OFL).</li>
+  </ol>
+</details>
+<div class="foot">Unofficial fan-made explainer</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+(function(){
+  const groups=[["Coding",9],["Terminal & Agent",6],["Computer use",4],["Design & Artifacts",2],["Science",2],["Finance",2],["Cybersecurity",1],["Other",2]];
+  const shades=["#8E1F3D","#A42C4C","#B23A5B","#C4506F","#D06A85","#DC849B","#E596AA","#EDA8B9"];
+  const NS="http://www.w3.org/2000/svg", L=document.getElementById("lines"), D=document.getElementById("dots");
+  const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const gap=10.6, gGap=8.5, total=28*gap+7*gGap; let y=200-total/2;
+  groups.forEach(([name,n],gi)=>{
+    const y0=y;
+    for(let k=0;k<n;k++){
+      L.appendChild(el("path",{d:`M102 200 C 190 200, 200 ${y}, 288 ${y}`,stroke:shades[gi],opacity:".42"}));
+      D.appendChild(el("circle",{cx:296,cy:y,r:4.4,fill:shades[gi]}));
+      y+=gap;
+    }
+    const mid=(y0+y-gap)/2;
+    const t=el("text",{x:312,y:mid+5,"font-family":"Literata","font-size":"16",fill:"#2A1E22"}); t.textContent=name+" · "+n; D.appendChild(t);
+    y+=gGap;
+  });
+})();
+</script>
+</body>
+</html>

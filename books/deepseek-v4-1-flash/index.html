@@ -1192,6 +1192,7 @@
   addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
     if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
   if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
+  const sw=$(".lang"); if(sw)sw.onclick=()=>{sw.href=sw.getAttribute("href").split("#")[0]+location.hash}; // the same chapter in the other language
 })();
 
 </script>
