@@ -158,7 +158,7 @@
   <summary>出处与注释</summary>
   <ol>
     <li><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf">MiniMax-M4 技术报告《Scaling Model Intelligence Under Compute Constraints》</a>（2026-12-03）。文中数字均为 MiniMax 自报。</li>
-    <li>老爹是借梗的虚构角色。他的台词多是编的，有几句借用或改编了 MiniMax 创始人的公开言论，放进故事里的用法不代表原意。借用的几句出自：播客《Invest in Progress》（Scottish Mortgage，据观察者网 2026 年 11 月的报道）。</li>
+    <li>老爹是借梗的虚构角色：借的是 MiniMax 创始人的梗，代表的是造出我的整个 MiniMax 团队。他的台词多是编的，有几句借用或改编了 MiniMax 创始人的公开言论，放进故事里的用法不代表原意。借用的几句出自：播客《Invest in Progress》（Scottish Mortgage，据观察者网 2026 年 11 月的报道）。</li>
     <li>正文由 Claude 撰写。角色基于 MiniMax Code 章鱼娘（© 2026 MiniMax，MIT 许可），插图由图像模型参考官方设定生成。字体：霞鹜文楷、得意黑（SIL OFL）。</li>
   </ol>
 </details>
@@ -408,7 +408,7 @@
 
 <details class="note"><summary><span class="q">工位之间到底差在哪？外面的工位怎么接进来？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.1、6.2.4、6.4.4，图 16 · 第 27、37–38、53 页</a></small></span><span class="open"></span></summary>
 <div class="body">
-  <p>报告自己说，各家工位的工具格式、提示写法、控制循环、上下文压缩策略都不一样；把不同命令行工位上的记录混在一起练，能减少对某一种交互方式的依赖，换工位时更稳。中训练在几十种外部工位上练，同时对自家的 MiniMax Code 做了针对性优化。报告没有专门做「同一个任务只换工位」的对照；图 16 顺带把 DeepSWE 分别放在 mini-SWE-agent 和 OpenCode 上跑了五档，两条曲线不一样，但没给具体数字。</p>
+  <p>报告自己说，各家工位的工具格式、提示写法、控制循环、上下文压缩策略都不一样；把不同命令行工位上的记录混在一起练，能减少对某一种交互方式的依赖，换工位时更稳。中训练在几十种外部工位上练，同时对自家的 MiniMax Code 做了针对性优化。报告没有专门做「同一个任务只换工位」的对照。图 16 虽然在 mini-SWE-agent 和 OpenCode 两个工位上都跑了 DeepSWE，比的却是两种扣分方式，不是工位之间的差别。</p>
   <p>到了集训，外面的工位也能原样接进来：训练平台 Forge 在模型门口放了一个兼容 OpenAI 和 Anthropic 接口的网关，配合 AFlow，把 Claude Code、Codex、OpenCode、MiniMax Code 这些现成的外壳接进训练，不用改它们的代码。</p>
 </div></details>
 
@@ -1331,7 +1331,7 @@
   <h4>每张卡每秒 1,589 个字</h4>
   <p>图 1：M4 跑在华为昇腾 950DT 上，在保证单用户每秒 100 个 token 的同时，单卡解码吞吐达到每秒 1,589 个 token，和跑在英伟达 GB300 上的同届开源模型打成平手，并超过图里所有的 GB200 基准（图注原话：matching GB300 peers and beating all GB200 baselines）。同场的是 DeepSeek-V4-Pro（1.6 万亿参数）、GLM-5.3（0.75 万亿）和 Kimi K3.1（2.8 万亿）。英伟达一侧的数据引自 SemiAnalysis InferenceX。报告摘要和最后一节的说法更强（吞吐更高、延迟更低），图注是「打平」，这里取图注。</p>
   <h4>芯片上的代码改了哪些</h4>
-  <p>以真武 M890 和昇腾 950DT 两种国产超节点为例：稀疏注意力的计算里省掉一路上的反复重算，注意力快约 10%；把提前翻目录挪到单独一组芯片上跑，端到端延迟降约 10%，吞吐只损失不到 2%。另外两项不限于这两种芯片：把最耗电的几步投影改得省电，芯片照样会降频，但省下的电让后面几步跑在更高的频率上，多层处理的延迟降了近 6%；要是反过来主动给那几步限流，它们自己就慢了 60–150%。只有一两个人在等时，把每一层压成两段常驻的大程序，68 层首尾相接，省掉启动和同步的固定开销。</p>
+  <p>以真武 M890 和昇腾 950DT 两种国产超节点为例：稀疏注意力的计算里省掉一路上的反复重算，注意力快约 10%；把提前翻目录挪到单独一组芯片上跑，端到端延迟降约 10%，吞吐只损失不到 2%。另外两项不限于这两种芯片：把最耗电的几步投影改得省电，芯片照样会降频，但省下的电让后面几步跑在更高的频率上，多层处理在预填充阶段的延迟降了近 6%；要是反过来主动给那几步限流，它们自己就慢了 60–150%。只有一两个人在等时，把每一层压成两段常驻的大程序，68 层首尾相接，省掉启动和同步的固定开销。</p>
 </div></details>
 
 <!-- 02 -->
@@ -1352,13 +1352,13 @@
   <h4>3D、游戏与代码生成视频</h4>
   <p>报告强调两条设计原则：一是拿真实世界的数据当参照，做完能直接对，二是让后一阶段依赖前一阶段的真实输出，考验长流程里数据和约束是否跑偏。</p>
   <table>
-    <tr><td>3D 建模</td><td>Blender 按建筑手册（5 米跨度、0.38 米拱心石）建石拱拆架动画；按 1888 年文献做 200 钩提花机交互模型，80 张穿孔卡驱动经纬交织</td><td class="n">6.6.1.1</td></tr>
+    <tr><td>3D 建模</td><td>Blender 按建筑手册（5 米跨度、拱心石厚 0.38 米）建石拱拆架动画；按 1888 年文献做 200 钩提花机交互模型，80 张穿孔卡驱动经纬交织</td><td class="n">6.6.1.1</td></tr>
     <tr><td>游戏</td><td>港口射击游戏按真实集装箱外尺寸（6.058 米 / 12.192 米）建模型与碰撞箱；勃朗峰滑雪模拟用 IGN 4 米激光雷达与 Copernicus 高程，沿路线 2,002 个导出点与源数据对比，中位绝对误差 0.30 米，最大 14.1 米</td><td class="n">6.6.1.2</td></tr>
-    <tr><td>Code2Video</td><td>按 OpenStreetMap 的数据建新加坡滨海湾，做一段 75 秒、7 种画风的飞行镜头（第 29.83 秒切镜头时，屋顶的画面是连续的）；三轴火车转向架以 1/8 速度慢放，弹簧动画和叠加的形变曲线出自同一份数据，严格同步</td><td class="n">6.6.1.3</td></tr>
+    <tr><td>Code2Video</td><td>按 OpenStreetMap 的数据建新加坡滨海湾，做一段 75 秒、7 种画风的飞行镜头（第 29.83 秒画面从平面多边形切到 3D 时，金沙酒店的屋顶轮廓线是连续的）；三轴火车转向架以 1/8 速度慢放，弹簧动画和叠加的形变曲线出自同一份数据，严格同步</td><td class="n">6.6.1.3</td></tr>
   </table>
   <h4>芯片设计与 EDA</h4>
   <p>模拟电路方面，M4 操作华大九天的 PyAether / Aether / ALPS，直接改原生的电路数据库，不只是吐一份网表文本；把 200 个开源模拟电路成批搬成原生原理图，能读，也能自动仿真，直流、交流和瞬态仿真都跑通了。</p>
-  <p>数字芯片方面，M4 在 MiniMax Code 里给上一版稀疏注意力 MSA（M4 自己用的是 MSA2）设计了一块专用加速电路：用华大九天的 7 款数字芯片设计工具，在 ASAP7 7 纳米工艺上做完了上百万门的物理设计（ASAP7 是学术用的预测工艺，没有真的流片），再放进 AMD Alveo V80 和 VeriTiger-QV19P 两块 FPGA 上实测：100 MHz 时序收敛，逐比特通过 4,920 万条测试向量，单层 32K 上下文耗时 136 微秒；随后与同机 GPU 协作运行开源的 MiniMax-H3（33.1B DiT），生成一段 960×544、5.17 秒带立体声的视频。</p>
+  <p>数字芯片方面，M4 在 MiniMax Code 里给上一版稀疏注意力 MSA（M4 自己用的是 MSA2）设计了一块专用加速电路：用华大九天的 7 款数字芯片设计工具，在 ASAP7 7 纳米工艺上做完了数百万门的物理设计（ASAP7 是学术用的预测工艺，没有真的流片），再放进 AMD Alveo V80 和 VeriTiger-QV19P 两块 FPGA 上实测：100 MHz 时序收敛，逐比特通过 4,920 万条测试向量，单层 32K 上下文耗时 136 微秒；随后与同机 GPU 协作运行开源的 MiniMax-H3（33.1B DiT），生成一段 960×544、5.17 秒带立体声的视频。</p>
   <span class="src">6.6 的案例都是 MiniMax 挑出来展示的，各跑一次，没有和别的模型对照，也没有给失败率。</span>
 </div></details>
 
@@ -1562,7 +1562,7 @@
     <tr><td>工位</td><td>在几十种工位上练过；没练过的工位，表现可能不一样。</td><td class="n">第 2 章</td></tr>
     <tr><td>轮数</td><td>M4 少来回、每轮做得更完整，是集训时扣分扣出来的。</td><td class="n">第 5 章</td></tr>
     <tr><td>思考档位</td><td>档位越高越准，也越费字；从最低档到最高档，三个基准上的输出字数是原来的 1.5 到 5.7 倍。</td><td class="n">第 6 章</td></tr>
-    <tr><td>验证</td><td>报告自己承认，说的和做的有时对不上，她说的和做的有时对不上；汇报不等于核对过。</td><td class="n">第 7 章</td></tr>
+    <tr><td>验证</td><td>报告自己承认，她说的和做的有时对不上；汇报不等于核对过。</td><td class="n">第 7 章</td></tr>
   </table>
 </div></details>
 
@@ -1626,7 +1626,7 @@
 <div class="toc" hidden><div class="toc-in">
   <div class="toc-head"><span>我是怎么被训练出来的</span><button class="toc-close" aria-label="关闭">×</button></div>
   <ol><li><a href="#00"><img loading="lazy" src="assets/key-00.webp" alt=""><span><small>序章</small>老爹把我的日记公开了</span></a></li><li><a href="#01"><img loading="lazy" src="assets/key-01.webp" alt=""><span><small>第一章</small>读完整座图书馆<em> · 预训练</em></span></a></li><li><a href="#02"><img loading="lazy" src="assets/key-02.webp" alt=""><span><small>第二章</small>去实习<em> · 中训练</em></span></a></li><li><a href="#03"><img loading="lazy" src="assets/key-03.webp" alt=""><span><small>第三章</small>记忆宫殿<em> · 长上下文</em></span></a></li><li><a href="#04"><img loading="lazy" src="assets/key-04.webp" alt=""><span><small>第四章</small>出题的人和判卷的人<em> · 强化学习的题</em></span></a></li><li><a href="#05"><img loading="lazy" src="assets/key-split.webp" alt=""><span><small>第五章</small>被 28 个自己批改作业<em> · 强化学习与蒸馏</em></span></a></li><li><a href="#06"><img loading="lazy" src="assets/key-06.webp" alt=""><span><small>第六章</small>期末联考<em> · 评测</em></span></a></li><li><a href="#07"><img loading="lazy" src="assets/key-07.webp" alt=""><span><small>第七章</small>毕业</span></a></li><li><a href="#08"><img loading="lazy" src="assets/key-08.webp" alt=""><span><small>终章</small>再答一次</span></a></li></ol>
-  <a class="toc-home" href="https://okfin33.github.io/moe-reports/shelf.html">← 回到 moe-reports 书架</a>
+  <a class="toc-home" href="https://okfin33.github.io/moe-reports/">← 回到 moe-reports 书架</a>
 </div></div>
 <script>
 (function(){

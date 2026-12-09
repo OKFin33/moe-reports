@@ -7,7 +7,7 @@
   uv run tools/build.py <book-dir> <command>
 
   fonts                 subset <book>/fonts/*.woff2 to the characters used in <book>/*.html and book.css
-  art NAME [--cutout]   convert <book>/production/out/NAME.png to <book>/assets/NAME.webp (cutout removes a plain white background)
+  art NAME [--cutout]   convert <book>/production/out/NAME.png (or .jpg, .webp) to <book>/assets/NAME.webp (cutout removes a plain white background)
   faces                 crop round-avatar faces from every <book>/assets/c-bust-*.webp into face-*.webp
   book                  bind all chapters into <book>/index.html, one chapter per page, with a pager and a contents panel
   gloss                 copy the glossary in <book>/world.md into each chapter's recap table (terms up to that chapter)
@@ -62,7 +62,9 @@ def fonts():
 
 def art(name, cutout=False, maxw=1600):
     from PIL import Image, ImageDraw, ImageFilter
-    im = Image.open(os.path.join(OUT, name + ".png")).convert("RGB"); w, h = im.size
+    src = next((os.path.join(OUT, name + e) for e in (".png", ".jpg", ".jpeg", ".webp") if os.path.exists(os.path.join(OUT, name + e))), None)
+    if not src: sys.exit("no %s.png (or .jpg, .webp) in %s" % (name, OUT))
+    im = Image.open(src).convert("RGB"); w, h = im.size
     if cutout:
         mask = im.copy()
         for seed in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1)]:
@@ -80,7 +82,8 @@ def art(name, cutout=False, maxw=1600):
 def faces():
     from PIL import Image
     for p in glob.glob(os.path.join(BOOK, "assets", "c-bust-*.webp")):
-        n = os.path.basename(p)[7:-5]; im = Image.open(p).convert("RGB"); W, H = im.size
+        n = os.path.basename(p)[7:-5]; im = Image.open(p).convert("RGBA"); W, H = im.size
+        bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg.convert("RGB")  # a cut-out bust gets a white face circle, not black
         s = 0.40 * W; cx, cy = 0.5 * W, 0.205 * H
         im.crop((int(cx - s / 2), int(cy - s / 2), int(cx + s / 2), int(cy + s / 2))).resize((240, 240), Image.LANCZOS) \
           .save(os.path.join(BOOK, "assets", "face-%s.webp" % n), "WEBP", quality=88, method=6)
@@ -268,7 +271,7 @@ def pagemap(pdf):
             g = re.match(r"^(\d+(?:\.\d+){0,3})\.?\s+[A-Z][A-Za-z]", s)
             if g and 1 <= int(g.group(1).split(".")[0]) <= 12:
                 m.setdefault(g.group(1), i + 1)
-            g = re.match(r"^([A-H])\.?\s+[A-Z][A-Za-z]", s)
+            g = re.match(r"^([A-H](?:\.\d+){0,2})\.?\s+[A-Z][A-Za-z]", s)
             if g and refs:
                 m.setdefault("附录 " + g.group(1), i + 1)
         for g in re.finditer(r"(Figure|Table)\s*(\d+)\s*[|:]", text):
@@ -288,9 +291,11 @@ def locate(line, m):
         for n in range(int(g.group(2)), int(g.group(3) or g.group(2)) + 1):
             pages.add(m[g.group(1) + " " + str(n)])
     s = re.sub(r"(图|表)\s*\d+(?:\s*[–-]\s*\d+)?", "", s)
-    for g in re.finditer(r"附录\s*([A-H])", s):
+    for g in re.finditer(r"附录\s*([A-H](?:\.\d+)*)", s):  # 附录 B or 附录 B.3
+        if "附录 " + g.group(1) not in m:
+            sys.exit("no page for %r in %r" % ("附录 " + g.group(1), line))
         pages.add(m["附录 " + g.group(1)])
-    s = re.sub(r"附录\s*[A-H]", "", s)
+    s = re.sub(r"附录\s*[A-H](?:\.\d+)*", "", s)
     if "摘要" in s:
         pages.add(1)
     for g in re.finditer(r"(\d+(?:\.\d+)*)(?:\s*[–-]\s*(\d+(?:\.\d+)*))?(全文)?", s):

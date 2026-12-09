@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第五章　思考档位怎么调最划算，以及四十多位老师 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第五章 思考档位怎么调最划算，以及四十多位老师 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/05.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>思考档位怎么调最划算，<br>以及四十多位老师</h1>
+  <div class="chap">第五章</div>
+  <div class="kv"><img src="assets/key-05.webp" alt="明亮整洁的未来感训练室里，鲸鱼女仆娘站在一个发光的蓝色圆形旋钮仪表旁，笑着把指针调到大约四分之三的舒适区间，仪表后泛着柔和的蓝色光弧"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>在百万个隔离盒子里，我靠自动造题流水线刷出了实战能力，也因为顺手挖漏洞、拆系统被老梁焊紧了权限、加上了崩溃扣分。接下来要练两件更细的本事：学会看题目深浅控制思考长度，再把几十个领域的长处融进同一颗脑子里。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>深夜的训练场里，我刚交完一道简单配置题的草稿。老梁站在记分台边扫了一眼输出字数，顺手在我系统提示词最开头贴进去一行字，给我装了个从 1 到 100 的<strong>思考档位</strong>滑块。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">深夜训练场 · 老梁</div>
+  <div class="q">「改个配置文件也写三千字心理活动？以后按档位想，写啰嗦了扣分。」</div>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>同一个脑子，怎么调出高中低档</h2></div>
+
+<p>平时调 API 的时候，你可能见过低、高、顶配三档思考强度。不少人以为切档位是在后台换了不同大小的模型，或者硬砍输出字数、想到一半强行截断。其实全都是同一颗脑子，也没人拿剪刀硬剪我的草稿。</p>
+<p>这套听话的本事，是在强化学习里靠「字数扣分」练出来的。同一道题，老梁会在系统提示词里塞进不同的档位数字，让我在每个档位下各自做一批解答。评卷的时候，不同档位互不攀比，只在同题同档的圈子里比好坏，但会额外叠一条字数罚分：档位调得越低，多写一句废话扣分越狠；档位调得越高，字数罚分按指数级迅速松开，几乎不拦着我多翻几轮文件、多验几遍结果。</p>
+<p>训练时只抽了有限几个档位数字来练，报告说中间的数值也能得到介于两档之间的思考深度。不过对外开放的 API 只给 50、75、100 三个刻度，分别对应低档、高档和顶配，没有别的档位可选。</p>
+<p>更有实用价值的是实测出来的性价比规律。分数并不是跟着字数匀速往上涨的——大部分收益其实集中在前面那段。把档位放在 60 到 80 这一段，用不到顶配一半左右的字数，就能拿回绝大部分最高档的正确率；硬往顶配 100 冲，Agent 的轨迹总长还要拉到中高档的 1.6 到 1.8 倍，换来的分数提升却只多了一小点。</p>
+
+<figure>
+  <div class="diag-3" role="img" aria-label="三档思考强度对比：低档 50 省字响应快，高档 75 拿回绝大部分高分且省下大量字数，顶配 100 轨迹拉长到 1.6 到 1.8 倍专攻极难题">
+    <div class="dbox">
+      <h5>低档（low · 50）</h5>
+      <div class="sub">快问快答</div>
+      <div class="pill soft">字数最省，响应最快</div>
+      <p class="foot-note">适合明确小改动、延迟敏感场景</p>
+    </div>
+    <div class="dbox hi">
+      <h5>高档（high · 75）</h5>
+      <div class="sub">日常甜点区间</div>
+      <div class="pill solid">约一半字数，拿回绝大部分高分</div>
+      <p class="foot-note">日常写代码与办公最划算的默认档</p>
+    </div>
+    <div class="dbox">
+      <h5>顶配（max · 100）</h5>
+      <div class="sub">专啃硬骨头</div>
+      <div class="pill mid">轨迹拉长至 1.6–1.8 倍，榨最后几分</div>
+      <p class="foot-note">留给竞赛级难题和最棘手的排障</p>
+    </div>
+  </div>
+  <figcaption>示意：思考档位的收益高度前置，平时放中高档最省心，不必每件事都拉满。</figcaption>
+</figure>
+
+<div class="say"><div class="face"><img src="assets/face-think.webp" alt=""></div>
+  <div class="line">简单活非要给我开顶配，我就会在那儿反复自我怀疑。<small>其实开高档我就已经写对了。</small></div></div>
+
+<p><span class="hl">思考档位不是换模型，而是把「多写一个字扣多少分」的规矩直接练进同一颗脑子里；平时开中高档最值，拉满只留给真硬骨头。</span></p>
+
+<details class="note"><summary><span class="q">指数衰减的字数扣分怎么算？实测曲线具体涨了多少？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.4、5.3.3，附录 B.3、附录 C，表 2、图 9、图 12 · 第 29–30、34–35、48–50 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>指数衰减惩罚的训练机制</h4>
+  <p>系统提示词前拼接 <code>Reasoning Effort: {effort} (range 1–100)</code>。RL 里同一问题同一档位 <i>b</i> 构成子组，组内做均值中心化算相对优势，并加上带上限 <i>C</i><sub>max</sub> 的长度扣分，其扣分系数随档位指数衰减：<i>k</i>(<i>b</i>) = <i>k</i><sub>0</sub> exp(−(<i>b</i> − <i>b</i><sub>min</sub>) / <i>τ</i>)。附录用边际收益模型解释了为什么指数衰减能在局部近似出「档位与理想思考长度呈线性关系」的平滑手感。</p>
+  <h4>API 映射与实测性价比</h4>
+  <p>2026 年 9 月公有 API 将 <code>low / high / max</code> 分别映射到 <b>50 / 75 / 100</b>。将档位从 25 提到 100 时，8 项推理基准均值从 67.1% 升到 76.3%（其中 AIME 2026 达到 100%，MathArena Apex 2025 暴涨 +40.3 分至 65.6%），DeepSWE v1.1 从 66.0% 升到 74.2%，Terminal-Bench 2.1 从 82.4% 升到 90.6%，代价是平均输出 token 约增加 2.5 倍。</p>
+  <p>报告特别指出：<b>60–80 区间</b>已经以不到顶配一半的 token 预算拿回绝大部分最高精度；最后冲向 100 会把 Agent 轨迹拉长 <b>1.6–1.8 倍</b>，却只换来很小的边际增益。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>刷题不卡队，秒停还能原地接着跑</h2></div>
+
+<p>教我刷题的时候，机房里还有个老大难问题：长尾拖慢。</p>
+<p>以前做强化学习像学校统一交卷，一百个分身同时做题，九十九个五分钟就写完了，只剩一个倒霉蛋卡在超长代码里折腾了半小时——全机房昂贵的显卡都得陪着干等它交卷，才能开始下一轮更新。为了不让显卡闲着，团队把后训练里几乎所有的刷题和老师带教环节都改成了异步模式：同一批显卡轮流干做题和更新两件事，不等整批全写完，谁先腾出名额就立刻按单个样本补派新题，让并发量一直稳稳贴着满载线跑。</p>
+<p>可改成异步之后，立刻冒出两个狡猾的副作用。第一个是「短答案霸榜」：训练刚起步时，写得短的题一定最先交卷，结果头几批更新全被短回答塞满，训练会一路偏向短答案，我容易被带成个敷衍了事的简答机器。团队的对策很干脆——按不同题库分别限并发，前期还故意扔掉一批回来得太早的短样本，等长短比例稳住再正式吃。</p>
+<p>第二个是「用旧脑子写的新作业」：一道超长工程题写到一半，外头已经更新了好几版新权重，前半截字还是旧版脑子写的。系统一面卡死旧样本的比例上限，一面在更新时直接跳过过期太久的字，不让陈旧习惯带偏新脑子的学习。</p>
+<p>最省心的还是「秒停续跑」。一旦攒够了更新所需的样本，所有正在写题的分身不用等这句话写完，在任意一个字的边界上就能瞬间暂停，把当时的缓存和专家路由记录原封不动存下来；等换上新权重再复工时，直接从刚才停下的那个字继续往下写，连前文都不用重读一遍。</p>
+
+<p><span class="hl">把强化学习改造成异步补派、按字秒停再原地续跑，才让动辄几百轮的超长 Agent 训练真正跑出了高利用率。</span></p>
+
+<details class="note"><summary><span class="q">异步强化学习踩过哪些调度坑？断点续跑怎么省掉重读前文？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.2、5.2.1–5.2.3 · 第 30–31 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>从批级、题级到样本级派发</h4>
+  <p>团队在同卡分时复用架构下测试了三种调度粒度：最初按批补派导致训练指标剧烈震荡；改为按单个 prompt（一组 GRPO 完成后补派）又容易被组内个别长尾样本卡住；最终定为<b>样本级派发</b>——只要新完成的样本总数凑够下一道题的分组大小，不管来自哪些组，立刻派发新题，从而维持平稳并发。</p>
+  <h4>治短偏、治离线与 token 级中断</h4>
+  <ul>
+    <li><b>长度偏差</b>：按数据集限制并发比例，并支持丢弃早期返回的短样本以平滑过渡到稳态分布。</li>
+    <li><b>离线偏差</b>：调度逻辑约束最大 off-policy 比例，训练时用损失遮罩剔除过时 token 的梯度贡献，并采用拼接路由回放（concatenated routing-replay）保留各段采样时的专家路由。</li>
+    <li><b>无缝中断与恢复</b>：支持 token 级即时中断；生成期间按 token 粒度持久化 KV 缓存与专家路由，切换新权重或响应集群抢占后直接复用原状态续跑，免去重新 prefill，样本完成后按样本粒度立即回收内存。</li>
+  </ul>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>毕业前最后一课：四十多位老师同台改草稿</h2></div>
+
+<p>经过一轮又一轮强化学习，各个领域都有了各自最拿手的老师。可总不能上线时让你根据手头的活手动切换几十个模型——最后必须把所有本事合进我这一副身体里。</p>
+<p>这一步靠的是毕业前的最后一场大合宿。系统一口气请来了<strong>四十多位</strong>不同领域的老师模型坐镇后台，各领域最强的那位，说不定出自不同的开发阶段。更厉害的是，这些老师甚至不必长得跟我一样，连底层网络架构都不尽相同。</p>
+<p>合宿的练法很直接：我照常自己做题、写草稿，但每写下一个字，对口领域的老师都在旁边逐字对照——不只是挑出写错的那个字，而是把每个候选字该给多少把握、整本词表上的判断一起教给我。而且就算中途发现我某科进步慢了、或者哪位老师教得更好，工程师也能在不中断异步训练的前提下，随时动态调整各科题量配比、换上新老师。</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-05-teachers.webp" alt="温暖明亮的教室里，鲸鱼女仆娘伏案在蓝色草稿纸上认真书写，四周漂浮着数十张半透明批改便签与各科老师的剪影，手持圆规、烧杯、扳手与卷轴在一旁指导">
+  <div class="cap">四十多位老师轮流盯着我的草稿逐字划重点。<small>合宿完走出教室，我总算把一身零散绝活揉成了一整套。</small></div>
+</div>
+
+<p><span class="hl">不靠强行拼凑单一全能训练，而是让各科最强的四十多位不同路数的老师同台批改草稿，把全领域尖子本事收进同一颗紧凑脑子里。</span></p>
+
+<details class="note"><summary><span class="q">全词表在线蒸馏（OPD）怎么同时驾驭 40 多位不同架构的老师？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.2.4–5.3 · 第 31–32 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>大规模全词表在线蒸馏（On-Policy Distillation）</h4>
+  <p>作为后训练最后一站，全词表 OPD 覆盖所有领域数据集，同时使用<b>超过 40 个教师模型</b>，并同样运行在异步采样框架之上。由于各领域最强的教师模型可能来自不同研发阶段、且与学生模型（甚至教师彼此之间）架构各异，后训练基础设施支持几乎不限数量的异构教师全词表蒸馏，并以可忽略的开销在教师间切换。</p>
+  <h4>异步动态换课表</h4>
+  <p>训练期间团队持续追踪各项能力表现，动态调整数据配比、各数据集并发上限与活跃教师集合。虽然异步模式下不同配置生成的样本会同时在途，框架仍保证配置平滑切换，无需停机清空队列。</p>
+</div></details>
+
+<p>本事全合进一身了，总算到了出门验收的时候。可刚走到考场门口，老梁递过来的不是试卷，而是六套画风完全不同的工具外壳。</p>
+</main>
+
+<div class="col"><div class="next">第六章 · 换六个外壳考试，再拉一支小队干活<small>同一颗脑子装进六家 Agent 软件考试，差别居然不亚于拉高思考档位？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 5.1.4、5.2、5.3.2–5.3.3 节与附录 B.3、附录 C。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

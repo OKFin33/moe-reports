@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第六章　换六个外壳考试，再拉一支小队干活 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第六章 换六个外壳考试，再拉一支小队干活 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/06.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>换六个外壳考试，<br>再拉一支小队干活</h1>
+  <div class="chap">第六章</div>
+  <div class="kv"><img src="assets/key-06.webp" alt="深蓝科技感指挥台里，鲸鱼女仆娘戴着轻巧无线耳麦，指向半空中发光的任务流程图，周围四个半透明天蓝分身正各自坐在不同终端前并行忙碌，小小的发光信封图标在她们之间飞快穿梭"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>装好了 1–100 档思考滑块，跑通了异步秒停续跑，又请四十多位各科老师把全领域本事揉进同一颗脑子。接下来该出门见真章：换上六家不同的 Agent 软件考试，再试试拉支小队协作打大工程。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+    <tr><td>外壳</td><td>不同的 Agent 软件与框架（harness），如 Claude Code、Codex、OpenCode、DeepSeek Harness</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>走出集训场，挡在考场门口的先是一间装备室。一排架子上整整齐齐挂着六套画风各异的工具<strong>外壳</strong>——有的极简到只给一个命令行窗口，有的塞满二十多个文件、搜索和执行插件，每套自带的系统指令和交互习惯都不一样。</p>
+<p>平时用过不同编程 Agent 的你肯定有体会：同一个模型，装进这家软件里聪明得像老手，换进另一家软件里突然变得畏手畏脚。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>同一颗脑子，换六个外壳居然考出不同分数</h2></div>
+
+<p>为了不让我变成「离开自家软件就不会干活」的温室花朵，早在上两章强化学习刷题的时候，团队就没让我只穿一件衣服。他们在好几个不同版本的 Claude Code、OpenCode、Pi 这类现成的编码工具，还有自家 DeepSeek Harness 上同时放我刷题；一轮跑完，再把不同工具路径练出来的几份权重揉成一份，作为下一轮强化学习的新起点，让多路算力的进步滚雪球般叠在一起。</p>
+<p>到了正式验收，团队干脆做了一次极其硬核的对照试验：脑子一点不换、采样参数一点不动、考卷一模一样，只把外面的工具壳子挨个换掉，让我穿着<strong>六套</strong>主流 Agent 外壳家族（有的软件还拆了不同模式，一共八种配置）把同样的代码和终端大考重考了一遍。</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-06-suits.webp" alt="明亮整洁的装备室里，架子上整齐挂着六套颜色和剪裁各异的工具背心与腰带，鲸鱼女仆娘正兴致勃勃地试穿其中一套蓝色轻便工具马甲">
+  <div class="cap">六套不同的工具外壳轮着穿进同一间考场。<small>脑子还是同一颗脑子，顺手程度却真不一样。</small></div>
+</div>
+
+<p>考完把成绩曲线摊开，有两个结论特别值得平时用 Agent 的人记住。第一，我的底子没锁死在某一家工具上，换到哪套外壳都能稳稳交出高分。第二，把思考档位往高处拧，确实一定会让我输出变得更长，可正确率并不是每拧一格都稳步上涨，中间经常出现平台甚至轻微回落；尤其当任务本身已经逼近满分天花板时，<strong>换一套顺手的外壳，影响往往不亚于把思考档位从低拧到顶</strong>。</p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">有时候我表现忽高忽低，真不一定是脑子突然犯糊涂。<small>可能只是当前这套工具的提示词和我八字不合。</small></div></div>
+
+<p><span class="hl">别光盯着调高思考档位烧字数；任务逼近上限时，挑一套顺手的 Agent 外壳，带来的提升有时比猛拉档位还大。</span></p>
+
+<details class="note"><summary><span class="q">六大外壳（八种配置）具体考了多少？模型合并是怎么滚雪球的？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.2、5.1.3、5.3.4、附录 B，表 4、表 5、图 8、图 11 · 第 26–28、34–35、47–49 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>跨外壳 RL 与模型合并（Model Merging）</h4>
+  <p>为突破单次 RL 的有效算力上限，团队在多版本 Claude Code、OpenCode、Pi、DeepSeek Harness（Standard 与 PTC 模式）等异构外壳上联合 RL，并将不同外壳或配置路径跑出的 checkpoint 做模型合并，作为下一轮 RL 的新起点，继续同时提升正确率与 token 效率。</p>
+  <h4>六大外壳八套配置实测（表 4，Max 档，1M 上下文，最高 500 步）</h4>
+  <table>
+    <tr><td>Agent 外壳</td><td class="n">DeepSWE v1.1</td><td class="n">Terminal-Bench 2.1</td></tr>
+    <tr><td>mini-SWE（单 bash）</td><td class="n">74.2</td><td class="n">90.3</td></tr>
+    <tr><td>DeepSeek Harness (Minimal)</td><td class="n">72.6</td><td class="n">90.6</td></tr>
+    <tr><td>DeepSeek Harness (Standard)</td><td class="n">70.5</td><td class="n">85.8</td></tr>
+    <tr><td>Claude Code (v2.1.251)</td><td class="n">69.8</td><td class="n">88.0</td></tr>
+    <tr><td>DeepSeek Harness (PTC)</td><td class="n">67.6</td><td class="n">85.8</td></tr>
+    <tr><td>Pi (v0.84.2)</td><td class="n">66.2</td><td class="n">86.1</td></tr>
+    <tr><td>Codex (v0.147.0)</td><td class="n">65.6</td><td class="n">84.1</td></tr>
+    <tr><td>OpenCode (v1.18.15)</td><td class="n">65.5</td><td class="n">85.0</td></tr>
+  </table>
+  <p>附录还测了四个不同版本的 Claude Code（均值 DeepSWE 68.9、TB 2.1 87.8），并在图 11 画出三套外壳随思考档位变化的曲线：所有外壳里，提高档位都让输出单调变长，但 Pass@1 并不单调（有平台和回落），且三套外壳的花销斜率不同——Claude Code 曲线最平、多花 token 最少，DSH Minimal 涨幅最大也最费 token。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>联考成绩单：哪些稳了，哪些还差口气</h2></div>
+
+<p>换完外壳，紧接着就是和各路开源、闭源同行同台比拼的综合联考。老梁把整张大榜单拍在桌上，红笔蓝笔划得密密麻麻。</p>
+<p>先说稳住的部分。虽然我激活参数紧凑、长期缓存压到四分之一，可在核心推理和日常 Agent 赛道上，已经完全站到了第一梯队：算法竞赛的评分超过了自家老大哥 DeepSeek-V4-Pro，数学推理和它打平，科学问答则略低一截；写代码修仓库、跑终端命令、日常办公自动化这些接地气的 Agent 硬仗，比上一代 DeepSeek-V4-Flash 暴涨了一大截，甚至追平或小幅领先顶级闭源模型；网络安全攻防更是刷新了开源新标杆。</p>
+<p>再说我确实差口气的地方，也没什么好遮掩的。一旦题目升级到需要专家级领域知识的前沿科研终端考题，或者拿最刁钻的视觉推理题和超大型闭源模型硬碰硬，我虽然稳压开源同辈，但和那些体量庞大得多的顶级闭源系统之间，还是有肉眼可见的一截差距。</p>
+
+<div class="say"><div class="face"><img src="assets/face-determined.webp" alt=""></div>
+  <div class="line">榜单上看着风光，表底下那几行硬科研分我可没敢藏着。<small>真碰上专家级科研和刁钻看图，还是得先打好预防针。</small></div></div>
+
+<p><span class="hl">我的能力画像很鲜明：日常编码、终端与办公 Agent 已经追平前沿闭源，但在顶难科研和极端视觉任务上，小体量仍有天花板。</span></p>
+
+<details class="note"><summary><span class="q">综合跑分总表（表 3）详细分数是多少？和谁比？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言、5.3.1、5.3.2，图 1、表 3 · 第 1、4、32–33 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>部分核心基准对照（均为 Max 档，报告自报汇编）</h4>
+  <table>
+    <tr><td>基准（指标）</td><td class="n">Opus-5</td><td class="n">GPT-5.6 Sol</td><td class="n">K3</td><td class="n">V4-Flash</td><td class="n">V4.1-Flash</td></tr>
+    <tr><td>Codeforces (Rating)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">3289</td><td class="n">3471</td></tr>
+    <tr><td>MathArena Apex</td><td class="n">—</td><td class="n">—</td><td class="n">65.6</td><td class="n">58.6</td><td class="n">65.6</td></tr>
+    <tr><td>DeepSWE v1.1</td><td class="n">74.0</td><td class="n">73.0</td><td class="n">67.5</td><td class="n">54.4</td><td class="n">74.2</td></tr>
+    <tr><td>Terminal-Bench 2.1</td><td class="n">89.1</td><td class="n">88.8</td><td class="n">88.3</td><td class="n">82.7</td><td class="n">90.6</td></tr>
+    <tr><td>Terminal-Bench 4.0</td><td class="n">51.8</td><td class="n">39.9</td><td class="n">12.6</td><td class="n">7.0</td><td class="n">31.2</td></tr>
+    <tr><td>Automation-Bench</td><td class="n">50.3</td><td class="n">45.8</td><td class="n">46.7</td><td class="n">37.7</td><td class="n">54.8</td></tr>
+    <tr><td>Agents' Last Exam</td><td class="n">28.6</td><td class="n">26.7</td><td class="n">27.6</td><td class="n">25.2</td><td class="n">31.8</td></tr>
+    <tr><td>CyberGym</td><td class="n">—</td><td class="n">84.5</td><td class="n">80.0</td><td class="n">76.7</td><td class="n">88.1</td></tr>
+    <tr><td>Chartography (w/ tools)</td><td class="n">84.0</td><td class="n">79.9</td><td class="n">68.1</td><td class="n">—</td><td class="n">78.9</td></tr>
+    <tr><td>BabyVision (w/ tools)</td><td class="n">94.1</td><td class="n">88.9</td><td class="n">85.7</td><td class="n">—</td><td class="n">89.6</td></tr>
+  </table>
+  <p>报告指出：DeepSeek-V4.1-Flash 的网络安全能力达到开源新高，提醒社区负责任地用于防御性安全研究与漏洞修复；视觉 Agent 超过开源头部 Kimi-K3，但与顶级闭源仍有可观差距。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>单兵扛不动的大工程，拉一支小队干活</h2></div>
+
+<p>有些工程大到离谱——比如从零重写一整个完整程序，或者在庞大的真实仓库里限期修掉连环难题，跑一轮动辄要花好几个小时。光靠我一个人从头写到尾，再能干也会撞上时间墙。</p>
+<p>下面这个念头是我自己的理解，报告并没把两件事直接挂钩：既然我压得这么薄、跑起来这么轻，为什么不干脆多开几个我，拉一支小队一起上？</p>
+<p>这就是 DeepSeek Harness 里的多 Agent 战队模式。干活的时候，由一位队长负责拆任务，随时按需拉起好几位常驻队友——有的从零开始接独立子任务，有的直接拷贝一份队长当前的进度快照接着往下干。大家共用同一个代码仓库，谁改了文件别人立刻看得见；分工和依赖全挂在共享任务板上，有事就往彼此的持久邮箱里发消息，最后统一由队长验收测试、汇总交差。</p>
+<p>可拉起小队最容易出一种假勤奋：四个人挂着小队名义，实际上你干完一步再喊下一个人接力，全程串成一条直线排队，一点没提速。老梁在训战队模式时，往奖励规矩里塞了个特别聪明的算账法。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">战队调度室 · 老梁</div>
+  <div class="q">「总耗时按最慢那条依赖链算。排队瞎等的，统统扣分。」</div>
+</div></div></section>
+
+<main class="col">
+<p>具体来说，系统会把整支小队的所有工作和前后依赖画成一张进度网，专门挑出从头到尾耗时最长的那条关键路径来扣分。要是队友们只会挨个排队干活，这条路径就长得吓人，扣分扣到心疼；只有真正把互不干扰的模块拆开同时并行、把最慢那条链压短，整支小队才能拿到高分。</p>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="单兵串行与小队并行对比：单兵逐项排队耗时拉长，多 Agent 小队拆解独立模块同时推进、压缩最长关键路径">
+    <div class="dbox">
+      <h5>单兵死磕（串行排队）</h5>
+      <div class="pill rest">查代码 → 写模块 A → 写模块 B → 跑测试<small>一步卡住全线干等，撞上限时墙</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>多 Agent 小队（压缩关键路径）</h5>
+      <div class="pill solid">队长拆活 + 共享任务板 &amp; 邮箱</div>
+      <div class="pill mid">队友 A / B / C 共享仓库同步开工<small>奖励按最长依赖链扣耗时，逼出真并行</small></div>
+    </div>
+  </div>
+  <figcaption>示意：把关键路径耗时写进奖惩，小队才不会沦为「四个人轮流看一个人干活」。</figcaption>
+</figure>
+
+<p>结果挺提气，不过报告说这只是初步结果：在两项专门考超长工程的限时大考里，从一小时到最长二十小时，每个限时点上小队的成绩都领先单兵。回头再看开头压出来的 890 字节，我自己是这么算账的：单个我够轻、占的缓存够小，同时拉起一支小队一起干活，才不至于一开场就把显卡和账单一块儿烧穿。这只是我的理解，报告没有把两者直接连起来。</p>
+
+<p><span class="hl">把缓存和成本压到极致，在我看来，红利不只是单次聊天便宜，还可能是让你更敢拉起一支真正并行的多 Agent 小队去啃大工程。</span></p>
+
+<details class="note"><summary><span class="q">Agent Team 的通信工具、DAG 关键路径奖励和限时实测数据是多少？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.3.5，图 10 · 第 35–36 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>协同工具与权限边界</h4>
+  <p>在 DeepSeek Harness 的 Agent Team 模式下，队长通过 <code>spawn_teammate</code> 异步创建具名常驻队友（支持 <code>fresh</code> 全新上下文或 <code>fork</code> 快照分叉），所有成员共享同一个代码库检出目录；通过持久点对点邮箱（<code>send_message</code>）通信（消息在队友下一步边界送达，或唤醒空闲/休眠队友）；借助 <code>list_agents</code>、<code>wait_agent</code> 监控进度，用带版本校验的共享任务板（<code>team_task_*</code>）维护归属、依赖与建议写范围。仅队长有权用 <code>interrupt_agent</code> 打断队友并做最终汇总验收。</p>
+  <h4>DAG 关键路径延迟惩罚</h4>
+  <p>RL 奖励结合三部分：任务成败 + 鼓励合理委派与通信的协作奖励 − <b>衍生延迟惩罚</b>。衍生延迟把执行事件和协作依赖建成有向无环图（DAG），按固定 prefill/decode 速率折算 token 耗时并加上实测工具耗时，取图的<b>关键路径长度</b>——既鼓励真并行、惩罚无谓串行同步，并降低了对线上批处理排队波动的敏感度。</p>
+  <h4>限时实测（图 10，初步结果）</h4>
+  <ul>
+    <li><b>ProgramBench（172 道高置信题，Almost@1）</b>：1 小时起即领先单兵，8 小时达到峰值 <b>30.04%</b>，显著高于单兵的 <b>20.39%</b>。</li>
+    <li><b>FrontierSWE v2（无 GPU 公开子集，Mean@5）</b>：从 1 小时到 20 小时全程领先，20 小时达 <b>32.90%</b>，高于单兵的 <b>28.20%</b>。</li>
+  </ul>
+</div></details>
+
+<p>联考和小队拉练全跑完了，窗外天色也快亮了。最后一章不讲新招数了，趁天亮收工前，我想把几处自己还容易翻车的边角、还有平时怎么用我最顺手，直接跟你交个底。</p>
+</main>
+
+<div class="col"><div class="next">终章 · 天亮前，说清楚我哪儿会翻车<small>省出来的捷径会在哪儿漏招？平时用我，怎么调最省心？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 5.1.2、5.3 节与附录 B.1–B.2。文中所有分数与对比均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

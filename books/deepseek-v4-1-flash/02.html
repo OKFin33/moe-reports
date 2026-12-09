@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二章　活不过几分钟的记忆，凭什么占一半硬盘 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第二章 活不过几分钟的记忆，凭什么占一半硬盘 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/02.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>活不过几分钟的记忆，<br>凭什么占一半硬盘</h1>
+  <div class="chap">第二章</div>
+  <div class="kv"><img src="assets/key-02.webp" alt="整洁的蓝色存储机房里，地上堆着半屋子正在融化的半透明冰块和便签，鲸鱼女仆娘拿着扫把把它们痛快地扫出门外，身后留下一排紧凑整齐的蓝色固态存储柜"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>靠着读输入只开一半脑子、楼上楼下共用缓存、加上低精度压缩，常驻显存的长期缓存已经缩到了上一代的四分之一。可推开硬盘机房的门，另一种活不过几分钟的短期记忆正占着将近一半空间。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>显存里空出一大截，我本来挺高兴，顺脚去查了查硬盘缓存的旧账，结果吓了一跳：在上一代架构里，负责长期存历史缓存的固态硬盘，将近一半的空间全被那种只记最近一百来个字的短期记忆吃掉了。</p>
+<p>要是现在把长期缓存压到四分之一，却还留着这堆短期记忆不管，硬盘里一大半地方就全归它了。正琢磨着，头顶的机房广播响了。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">机房广播 · 老梁</div>
+  <div class="q">「只活几分钟的东西，干嘛在硬盘里躺三天？全清出去。」</div>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>把短期记忆清出硬盘，丢了再临时补</h2></div>
+
+<p>先说清楚，硬盘里本来存着两种缓存。一种是上一章讲的长期缓存，记着整场长对话的来龙去脉；你隔半天再回来接着聊，它还能直接命中复用，所以存在硬盘里留上三天很划算。</p>
+<p>另一种是<strong>短期记忆</strong>，只盯紧你刚刚说过的最近一百来个字，用来保证眼下衔接顺畅。问题在于，它只在你正在聊的那几分钟里有用。只要你把这一轮聊完、或者关掉窗口去忙别的，这份短期记忆立刻变成死数据。可上一代的做法，是把每轮结束时的短期记忆也一块儿写进硬盘，和长期缓存一样躺满三天。碰上大家爱发短消息、你来我往几十轮，这份死数据愣是吃掉了将近一半硬盘空间。</p>
+<p>那直接不存硬盘不就完了？以前大家不敢，是因为每一层算短期记忆都要看上一层最近的一百来个字，四十层往回倒推像滚雪球，想严丝合缝算回来得重跑好几千个字，线上根本算不起。</p>
+<p>后来老梁让人做了一次大胆实验：干脆把短期记忆搬出硬盘，只挪进每台机器一小块主机内存里暂存几分钟，过期就立刻腾给别人。万一真碰上没命中的请求，也不傻乎乎按理论长度全部重算，只抓着最后那一百多个字重跑一遍，凑出一份近似的短期记忆接着用。</p>
+<p>结果跑完测试大家都松了口气：这点近似误差，几乎没让回答质量掉分。原本占掉一半硬盘的短期记忆彻底清了出去，再叠加上一章把长期缓存砍到四分之一，两项一乘，我留在硬盘里的持久化缓存直接缩到了上一代 DeepSeek-V4-Flash 的<strong>八分之一</strong>左右。</p>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="硬盘缓存改版对比：旧方案把长期缓存和短期记忆全存硬盘三天，新方案硬盘只留长期缓存，短期记忆进主机内存短池、丢了只重算末尾一截">
+    <div class="dbox">
+      <h5>以前的存法（硬盘胀满）</h5>
+      <div class="pill soft">长期缓存：存硬盘 72 小时</div>
+      <div class="pill rest">短期记忆：也存硬盘 72 小时<small>其实只活几分钟，白白吃掉近一半容量</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>现在的存法（硬盘缩到 1/8）</h5>
+      <div class="pill solid">长期缓存：压到 1/4 后留硬盘</div>
+      <div class="pill mid">短期记忆：移进一小块主机内存短池<small>偶发没命中，只重算最后 128 个字近似补回</small></div>
+    </div>
+  </div>
+  <figcaption>示意：把短命数据赶出长期存储，再配一个便宜的兜底重算，硬盘立刻松快一大截。</figcaption>
+</figure>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">想想也是，哪有人把刚吃过的午饭菜单锁进银行保险柜存三天呀。</div></div>
+
+<p><span class="hl">硬盘缓存能压到八分之一，靠的不是硬压体积，而是把活不过几分钟的短期记忆请出硬盘，真丢了就只重算末尾那一小截来兜底。</span></p>
+
+<details class="note"><summary><span class="q">只重算最后 128 个字（SWA 有界回放），怎么做到几乎不掉分？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言全文、2.2、3.2.1、3.2.2 · 第 4–6、9、19–20 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>为什么 SWA 占了近一半 SSD</h4>
+  <p>DeepSeek-V4 的持久化缓存建在 SSD 上，典型负载下保留超过 72 小时以保证高命中率。其中滑动窗口注意力（SWA，窗口大小 128 token）在每轮提示词末尾和输出末尾都会落盘，虽然单点只存 128 个 token，但在大量短回合多轮对话下，未压缩的 SWA KV 吃掉了接近一半的 SSD 持久化空间。且 SWA 只在活跃会话几分钟内有效，与 72 小时留存策略严重错配。</p>
+  <h4>有界回放（SWA Bounded Replay）</h4>
+  <p>V4 报告曾提过「零 SWA 缓存」，但跨 <i>L</i> 层精确恢复 SWA 需要重放 <i>L</i> × 128 个 token，生产环境代价过高。据前人研究，SWA 的实际有效感受野远小于理论值；V4.1-Flash 据此改用<b>有界回放</b>，实验里性能只有可忽略的下降：只重放最后 128 个 token，并在回放段内截断 SWA 注意力，接受近似状态。</p>
+  <ul>
+    <li><b>编码器端</b>：SWA 移出 SSD，改放每机 10% 主机 DRAM 组成的短 TTL 分布式内存池，高周转足以覆盖绝大多数活跃会话；偶发未命中时，重放前缀最后 128 个 token 仅重建 SWA KV，直接复用已命中的全局 KV。</li>
+    <li><b>解码器端</b>：CED 架构下解码器 SWA 永不落盘，每次 prefill 同样只把末尾 128 个 token 送进解码器做有界回放，且在后训练阶段专门模拟这一回放让模型提前适应。</li>
+  </ul>
+  <p>两项相乘：去掉占一半空间的 SWA，再叠加全局 KV 压到 1/4，持久化 KV 总占用降为 V4-Flash 的约 1/8。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>死记硬背的活，外包给外置词典</h2></div>
+
+<p>除了对话缓存，我脑子本身也在做减法。平时干活，很多事其实用不着动用几十层神经网络去「推理」——比如某个冷门专有名词怎么拼、常见短语后面接什么、一段固定搭配是什么意思，这些纯粹是死记硬背的查表活。</p>
+<p>如果把死记硬背和动脑推理混在同一个网络里硬算，既浪费算力又占参数。老梁干脆给我挂了一面独立的<strong>外置词典</strong>：里面密密麻麻存着海量常见词组的对应记忆，专门承接那些「查一下就知道」的知识，把主干脑子的算力省下来去啃真正难的逻辑。</p>
+<p>这面外置词典个头挺大，全塞显存太奢侈，干脆放在容量大得多的主机内存里。可放内存里会不会拿得太慢？完全不会。因为该查哪一页，只取决于你刚刚输入的词本身，压根不用等我把前面几层算完。你刚把话发过来，系统就在后台提前把要用到的词典页从主机内存拉过来——等我算到需要查表的楼层，纸页已经稳稳递到手边了。</p>
+
+<div class="scene-wrap">
+  <img class="scene" src="assets/scene-02-engram.webp" alt="明亮整洁的蓝白机房工坊里，鲸鱼女仆娘站在一整面发着微光的索引抽屉墙旁，高速光管自动把一张蓝色卡片稳稳送到她伸出的手里，另一只手正自在地留在草稿本上">
+  <div class="cap">还没等我开口问，要查的那一页已经顺着管道送到手边了。<small>死记硬背归词典，动脑子归我，分工清清楚楚。</small></div>
+</div>
+
+<p><span class="hl">把死记硬背的静态知识剥离成能提前预取的外置词典，既扩充了脑容量，又不给推理算力添堵。</span></p>
+
+<details class="note"><summary><span class="q">外置词典（Engram）有多大？具体插在哪几层？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.4.2、3.1.3 · 第 13、18 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>196B 独立条件记忆</h4>
+  <p><b>Engram</b> 是一套将「查表记忆」与「神经网络计算」解耦的条件记忆模块。V4.1-Flash 共分配了 <b>196B</b> Engram 参数，平分放在第 1 层和第 14 层（0 索引），以平衡训练流水线各阶段的显存占用。</p>
+  <p>每个模块对长度为 2、3、4 的 N-gram 词组建立查表，每阶配 8 个哈希头、每头约 1,600 万条记录（表长取不同素数以减少碰撞），嵌入表与投影层均采用 FP8 精度。相比原版 Engram，V4.1-Flash 去掉了收益不及复杂度的短因果卷积，并改用动量 + Sinkhorn 均衡更新来大幅节省训练时的优化器显存。</p>
+  <h4>为什么能后台预取</h4>
+  <p>因为查表索引完全由输入 token 序列确定（确定性寻址），推理时系统可通过后台 RDMA 直接从主机内存预取嵌入向量，第一处 Engram 的传输与第 1 层 Transformer 计算重叠，几乎隐藏了通信延迟。在强化学习采样阶段，Engram 表则常驻 GPU 显存以避免主机内存碎片引发的 OOM。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>三趟搬运并一趟，再配个猜词小草稿</h2></div>
+
+<p>显存和硬盘都瘦完身，最后还有两处藏在底层的顺手加速，直接决定了你平时看我吐字顺不顺滑。</p>
+<p>第一处是少跑冤枉路。我的楼层之间并行走着几条信息通路，每过一层都要汇合一次、再按比例重新分给下一层。原本前后几步互相卡着脖子，同一批中间结果得在显存里反复读写好几趟。老梁把计算分配比例那一步错后了一层，让这一层直接沿用上一层算好的比例——实测几乎不掉分，却把几步活合并成一趟读写干完，显存来回搬运量直接砍半。</p>
+<p>第二处是边猜边验。大模型平时一次只能吐一个字，每吐一个字都得把海量参数读一遍，其实很吃亏。所以等我读完书之后，老梁还冻结了我的主干脑子，单独给我配了个三层厚的轻量小草稿。写回复的时候，小草稿先一口气往前猜五个字，还会顺手给自己每个字打个把握分；系统看着当前服务器忙不忙、小草稿把握大不大，动态决定这一步一次验收几个字，猜对就直接放行，省下好几轮重复搬运。</p>
+
+<div class="say"><div class="face"><img src="assets/face-smug.webp" alt=""></div>
+  <div class="line">小草稿猜对了算我手速快，猜错了当场划掉重来。<small>反正是免费试错。</small></div></div>
+
+<p><span class="hl">把层间搬运并成一趟、再靠小草稿按把握动态多猜几个字，让我虽然块头不小，吐起字来却轻快得很。</span></p>
+
+<details class="note"><summary><span class="q">Single-Pass mHC 和 DSpark 具体怎么提速？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.4.1、2.4.3、2.4.4、3.2、3.2.1 · 第 12–14、18–19 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Single-Pass mHC 与 Mega-mHC 融合算子</h4>
+  <p>DeepSeek-V4 的 mHC 在相邻层之间维护 <i>n</i> = 4 条残差流。原本由于输入混合系数 <i>A</i><sub>l</sub> 依赖当前层的全维度规约，三个步骤必须串行执行，激活显存读写量高达 (4<i>n</i> + 4)<i>d</i>，是理论下界的两倍。</p>
+  <p>V4.1-Flash 提出 <b>Single-Pass mHC</b>，让每层改用前一层算出的 <i>A</i><sub>l−1</sub>，打破数据依赖且实验几乎无损。部署时融合成单个 <b>Mega-mHC</b> 算子（连带 pre-norm 与 FP8 转换），激活读写量直接减半至理论下界 (2<i>n</i> + 2)<i>d</i>。再结合 FlashMLA、DeepGEMM、TileKernels、DeepSelect 等算子融合，占绝大多数的 CSA2 Reuse 层在 prefill 时只需 <b>15 个 kernel</b>，decode 时只需 <b>11 个 kernel</b>。线上部署同时采用视觉编码–预填充–解码（EPD）分离架构。</p>
+  <h4>DSpark 投机解码</h4>
+  <p>与 DeepSeek-V3 在预训练时同步训练的 MTP 不同，<b>DSpark</b> 是在预训练结束后冻结主干单独训练的投机解码模块（后训练里也会同步更新，但不向主干回传梯度，既加速线上推理，也加速 RL 和 OPD 采样）。</p>
+  <p>草稿模块由 3 层滑动窗口（128）Transformer 组成，单次前向并行给出 5 个草稿位置的基准分布，再用轻量马尔可夫头建模草稿词间依赖、用置信度头预测每个位置的接受概率，结合实时引擎吞吐曲线动态选择每次验证的长度。</p>
+</div></details>
+
+<p>到这里，我的身体和机房算是彻底改轻了。不过骨架搭得再省电，脑子里空空如也还是干不了活——接下来，该进书库啃那四十五万亿字的书单了。</p>
+</main>
+
+<div class="col"><div class="next">第三章 · 四十五万亿字的挑食课<small>书单里混进来的劣质 AI 二手内容，老梁为什么宁可全筛掉？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 2.4 节与第 3 节（基础设施与推理系统）。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章广播台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

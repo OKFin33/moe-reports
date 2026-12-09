@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>终章　天亮前，说清楚我哪儿会翻车 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="终章 天亮前，说清楚我哪儿会翻车 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/07.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>天亮前，<br>说清楚我哪儿会翻车</h1>
+  <div class="chap">终章</div>
+  <div class="kv"><img src="assets/key-07.webp" alt="清晨暖金与浅蓝的日光洒进安静的机房落地窗，窗外是苏醒的城市天际线；鲸鱼女仆娘端着热茶微笑站着，后方窗边老梁高大宽阔的背影难得垂下双臂，安静望着天亮"></div>
+</header>
+
+<details class="recap">
+  <summary>全书词表</summary>
+  <p>从每个字的缓存压到 890 字节、硬盘砍到八分之一，到四十五万亿字挑食预训练、百万隔离沙箱、可控思考档位、四十多位老师批改草稿，再到六大外壳横评与多 Agent 小队，整份五十一页技术报告已经走完。最后停下来，把局限和实操建议摊在桌上。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+    <tr><td>外壳</td><td>不同的 Agent 软件与框架（harness），如 Claude Code、Codex、OpenCode、DeepSeek Harness</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>窗外泛白的时候，你凌晨两点扔进来的那一整轮测试总算全绿了。机房里安静下来，风扇声都轻了不少。老梁站在落地窗边看着天亮，两条平时抱得死紧的胳膊难得垂了下来。</p>
+<p>故事讲到这儿，天也亮了。趁你还没关终端，我得先把几处自己还没彻底稳住的地方指给你看，省得回头半夜真踩到坑里。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>两处还没彻底踏实的地方</h2></div>
+
+<p>前面聊了一整宿我有多能省、跑分涨了多少，听着挺顺，但我心里有数，自己身上还有两处没彻底踩实的坎。</p>
+<p>第一处，恰恰出在我一路省显存、省硬盘的捷径上。不管是第一章里的「楼上楼下共用缓存、先圈范围再挑重点」，还是第二章里的「短期记忆不存硬盘、丢了就重算末尾一百来个字凑合」，出厂前老梁带人拿各种测试集压了一轮又一轮，确实没压出系统性毛病。可真实世界里什么稀奇古怪的输入都有：哪天你真跟我聊到几十万字、又刚好卡在缓存断开重连的边角上，我一不小心挑漏关键线索、或者近似还原出点偏差，这事现在还没法打包票说绝对不会发生。</p>
+<p>第二处更实在：现在外面常看的标准考试题，很多已经快考不出区分度了。我分数贴近那些超大型闭源模型，报告自称日常用起来体验相近（这是 DeepSeek 自己的说法，不是别人独立测的）；可真碰到最刁钻的边角难题和前沿推理，我这点身板离那些巨无霸还是隔着一截，千万别光看榜单分数接近，就真把我当全能神仙使。</p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">跑分贴得再近，最难的边角题我也还是会卡壳。<small>与其等你半夜踩坑骂我，不如我现在先把底交给你。</small></div></div>
+
+<p><span class="hl">靠捷径省出来的结构，总还有没撞见过的极端边角；榜单分数贴近，也不代表最难的题上我已经追平了超大闭源模型。</span></p>
+
+<details class="note"><summary><span class="q">报告第 6 节（结论、局限与未来方向）原话怎么说？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告第 6 节 · 第 37 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>架构近似的鲁棒性边界</h4>
+  <p>报告明确指出：虽然 V4.1-Flash 相比 V4-Flash 大幅简化了多处架构组件，但新引入的压缩与近似机制也带来了尚未完全刻画清楚的鲁棒性边界——具体点名了 <b>CSA2 的潜在挑选失误</b>与 <b>SWA 有界回放的近似状态重建</b>，在未经测试的极端输入和缓存恢复边界下仍可能引起能力退化。后续将持续扩大长上下文稀疏检索与缓存续接边界的压测，并监测真实线上失败模式。</p>
+  <h4>榜单饱和与前沿差距</h4>
+  <p>报告坦承标准基准正趋于饱和：尽管 V4.1-Flash 分数接近 Fable-5、GPT-6 Astra 等顶配闭源模型、在日常应用中提供相近体验，但在最具挑战性的高难推理与边角任务上仍有差距。未来方向将放在持续更新评测协议，协同扩展数据、模型容量与 RL，以及积极推进<b>模型与外壳的协同设计（model–harness co-design）</b>。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>平时用我，怎样最顺手</h2></div>
+
+<p>折腾完这一大圈，如果你问我「那我明天上班用你，怎么用最值」，照我自己的脾气，有三条特别实在的经验：</p>
+<ul>
+  <li><strong>别动不动把思考档位拉满。</strong>平时改需求、查报错、理文档，把档位放在中高档（比如 API 的 high）最舒服，反应快、省字数，正确率已经拿回绝大部分；真遇到啃不动的硬骨头，再拧到顶配。</li>
+  <li><strong>挑个顺手的工具外壳，大活记得拆小队。</strong>工具的提示词和上下文管理跟我合不合拍，影响有时不亚于调高档位；遇上要跑几个小时的大型重构，与其让我单兵死磕，不如放手拆成并行的多 Agent 小队。</li>
+  <li><strong>极端边界记得多盯一眼。</strong>对话拖到几十万字又隔了很久回来续聊，或者碰上高难专业科研、精密看图任务时，关键判断还是自己核一遍最稳妥。</li>
+</ul>
+
+<div class="panel">
+  <img src="assets/c-full-wave.webp" alt="鲸鱼女仆娘一手怀抱纤薄的浅蓝笔记本，一手扬起来微笑挥手告别，深蓝大尾巴在身后轻轻摆动">
+  <div class="line">天亮了，你的测试也全过了。<small>下回半夜再要改大仓库，随时叫我。</small></div>
+</div>
+
+<p>回头再看开头那个 890 字节，忙活了这一整宿，折腾出来的其实就一件事：把我压轻之后，百万字的旧账翻得动了，几百轮的活跑得快了，真碰上大工程也能多拉几个分身一起上。以后半夜两点再要翻大仓库，至少不用对着转圈圈的光标干等啦。</p>
+
+<details class="note"><summary><span class="q">读下一份模型技术报告时，最值得先翻哪四个地方？<small>笔者的读法建议，并非报告内容</small></span><span class="open"></span></summary>
+<div class="body">
+  <ol>
+    <li><b>看推理成本是怎么在架构里抠出来的</b>：总参数看着热闹，真正决定你用着快不快、贵不贵的，是激活参数、单 token KV 缓存大小，以及上下文拉长后的算力曲线。</li>
+    <li><b>看预训练数据写了多厚、洗了什么</b>：数据永远是各家藏得最紧的一块，但作者愿意公开的清洗原则（比如这回明确踢掉低质 AI 隐式重复）往往藏着真正的功力。</li>
+    <li><b>看跑分表底下的小字</b>：测的是哪一档思考强度？用了哪家 Agent 外壳？长上下文和限时条件是什么？换一个外壳、降一档强度，分数可能差好几个点（报告表 4：同一个模型换外壳，DeepSWE 从 65.5 到 74.2）。</li>
+    <li><b>直接翻到最后一节看局限</b>：先看作者自己划出的近似风险、测试集天花板和能力短板，再回过头看前面几十页成绩单，心里更有数。</li>
+  </ol>
+</div></details>
+</main>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 6 节（结论、局限与未来方向）及全篇总结。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，全书出场与台词均为故事虚构，不代表任何真人言论或立场。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe），参考本仓库的 Q 版角色设定重绘。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">全书完 · 非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

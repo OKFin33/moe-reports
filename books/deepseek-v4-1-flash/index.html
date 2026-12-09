@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+<noscript><style>.leaf[hidden]{display:block!important}.pager{display:none}</style></noscript>
+</head>
+<body class="bound">
+<!-- 由 tools/build.py book 从各章生成，不要手改 -->
+<article class="leaf" id="c00" data-title="序章　890 字节，装下一百万字" data-label="序章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1><span class="num">890</span> 字节，<br>装下一百万字</h1>
+  <div class="chap">序章</div>
+  <div class="kv"><img fetchpriority="high" width="1344" height="756" src="assets/key-00.webp" alt="深蓝光带浮动的海底，长发鲸鱼女仆娘轻快地游过，指尖托着一枚巴掌大、泛着微光的蓝色小晶体"></div>
+</header>
+
+<details class="recap">
+  <summary>阅读说明与词表</summary>
+  <p>正文用大白话讲故事，不展开卡片也能顺顺当当读完。头像和漫画分格是随口插话；「老梁」是借梗的虚构角色，台词多是编的。每节末尾标着「技术细节」的折叠卡片，留给想看底层机制、精确数字和报告出处的人。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>凌晨两点，你把整个几万行的代码库连着一长串终端报错，一股脑塞进了我的对话框。</p>
+<p>换作以前，你这会儿大概已经起身接水去了——反正一时半会儿也等不到模型吐出第一个字，运气不好还会烧掉一大截额度，或者直接卡在晚高峰的队尾。</p>
+<p>这次没让你干等。我甩了甩身后的大尾巴，把代码吞完，顺手就把报错位置圈了出来。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-smug.webp" alt=""></div>
+  <div class="line">水先别倒了，第三处报错我已经标好了。<small>顺便说一句，你扔进来这么多代码，我那份常驻显存的全局缓存连 1 GB 都没占满。</small></div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>半夜两点，到底是谁卡住了你的 Agent</h2></div>
+
+<p>我叫 DeepSeek-V4.1-Flash，一个既能写代码、也能看截图和图表的多模态模型。要是你翻过我的技术报告，大概会发现封面副标题没提参数也没提跑分，整篇就盯着一件事：把 KV 缓存的压缩推向极限。</p>
+<p>平时只拿 AI 闲聊，你可能觉得缓存这事离自己很远。聊天一问一答才几十个<strong>字</strong>（模型切分文本用的最小单位，可以是一个汉字、一个英文词，或者半个词），随手就消化完了。可让我当 Agent 改工程完全是两码事：翻仓库、跑测试、看报错，几百轮跑下来，对话里塞进几十万甚至一百万个字都不稀奇。</p>
+<p>麻烦就在这儿。我每读进一个字，脑子里都得留一份<strong>缓存</strong>，记下它和前后文的关系，后面接着写时才能随时回头翻，不然转头就忘。对话拉得越长，这份缓存滚得越大。干活时它必须一直占着显卡的显存，显存又小又贵；暂时用不上的，也得存到硬盘和内存里，好等你下一轮接着聊。</p>
+<p><span class="hl">跑长任务的时候，真正把大家卡死的早不是模型想得慢，而是读进来的字太多，缓存把显存和硬盘全都挤爆了。</span></p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">有时候你嫌我半天不吐字，真不是我在偷懒发呆。<small>以前八成是在排队等显存腾地方呢。</small></div></div>
+
+<details class="note"><summary><span class="q">这份技术报告讲了什么？全书各章对应哪几节？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告摘要、引言 · 第 1、4 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>《DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression》，共 51 页（正文 37 页，外加参考文献和 3 个附录），模型权重发布在 Hugging Face 的 DeepSeek-V4.1-Flash 仓库。</p>
+  <p>正文六节分别是：引言、模型架构、通用基础设施（训练与推理系统）、预训练、后训练与评测、结论与局限。书里拆成序章、六章和终章：</p>
+  <table>
+    <tr><td>第 1 章</td><td>显存减负四招：CED、CSA2、分层索引、FP4 主缓存</td><td class="n">§2、§4.2</td></tr>
+    <tr><td>第 2 章</td><td>硬盘减负与提速件：SWA 有界回放、Engram、Single-Pass mHC、DSpark</td><td class="n">§2.4、§3</td></tr>
+    <tr><td>第 3 章</td><td>预训练：45T 语料、DeepSeek-ViT、优化器与基座评测</td><td class="n">§2.1、§2.5、§4</td></tr>
+    <tr><td>第 4 章</td><td>后训练造题与沙箱：自动任务合成、DSec 百万沙箱、作弊案例与防护</td><td class="n">§5.1、§5.3</td></tr>
+    <tr><td>第 5 章</td><td>思考档位与蒸馏：可控推理强度、异步 RL、40+ 老师在线蒸馏</td><td class="n">§5.1–5.2、附录 B/C</td></tr>
+    <tr><td>第 6 章</td><td>评测与多 Agent：六大外壳横评、综合跑分、Agent Team 协作</td><td class="n">§5.1、§5.3、附录 B</td></tr>
+    <tr><td>终章</td><td>能力边界与局限：稀疏近似风险、高难科研与视觉短板</td><td class="n">§6</td></tr>
+  </table>
+  <span class="src">全书所有评测分数、参数量与压缩倍数，均来自 DeepSeek 报告自报。</span>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>890 字节是什么概念</h2></div>
+
+<p>为了让我能一口气吞下一百万个字还不把显存撑爆，造出我的<strong>老梁</strong>，一上来就先给我立了条死规矩。</p>
+</main>
+
+<section class="night">
+  <div class="stage">
+    <img loading="lazy" width="1344" height="756" src="assets/liang.webp" alt="深蓝机柜走廊正中，双臂抱胸站得笔直的夸张肌肉剪影老梁，袖口挽起露出结实小臂，面容全在逆光阴影里，眼镜片泛着两道纯白反光">
+    <div class="words">
+      <p>机房走廊里两排机柜嗡嗡作响。他往中间一站，双臂往宽得离谱的胸前一抱，镜片泛起两道白光——我当时就知道，今天显存预算又要挨刀。</p>
+      <div class="who">老梁</div>
+      <div class="q">「每个字，压到 890 字节。压不下去，别想上线。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+<p>光听 <strong>890 字节</strong>可能没感觉，替你乘一下就明白了：就算你一口气往对话框里塞一百万个字，整份必须常驻显存的全局缓存加起来也不到 1 GB，连一张高端显卡显存的零头都占不到。</p>
+<p>拿家里前辈对照着看，更能体会老梁下手有多狠。同样一百万字，我那份全局缓存只有上一代 DeepSeek-V4-Flash 的大约四分之一；要是和初代大哥 DeepSeek-V1 比，按每个字占的大小折算，更是缩到了四百多分之一。现在我晃着尾巴就能轻松装下。</p>
+
+<div class="panel">
+  <img loading="lazy" width="700" height="1050" src="assets/c-full.webp" alt="鲸鱼女仆娘一手叉腰、一手在脸颊旁比耶，深蓝大尾巴在身后翘起">
+  <div class="line">一百万字不到 1 GB。<small>省下来的显存虽然不能换白饭，但至少不用让你干等啦。</small></div>
+</div>
+
+<p>而且缓存压薄之后，我不只是装得下，算起来也几乎不掉速。对话从几千字拉长两百多倍到一百万字，我每吐一个新字要做的计算只多了一小截。<span class="hl">把缓存抠到 890 字节，不只是为了省几张卡，而是因为动辄几百轮的长任务 Agent，真把显存撑爆了根本没法往下跑。</span></p>
+
+<details class="note"><summary><span class="q">890 字节和「437 倍」是怎么算出来的？拉长 256 倍为什么几乎不掉速？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告摘要、引言，图 1、图 2 · 第 1、4–5 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>体量与两层缓存压缩</h4>
+  <p>DeepSeek-V4.1-Flash 拥有 552B 骨干参数与 196B Engram 条件记忆参数，原生支持图文多模态和 1M token 上下文。读提示词（prefill）时每 token 激活 8B，写回复（decode）时激活 16B。</p>
+  <p>结合 CSA2 跨层共享与 FP4 主缓存，常驻显存（HBM）的全局 KV 缓存降到 <b>890 字节/token</b>（1M token 约 0.89 GB），约为 DeepSeek-V4-Flash 的 1/4、初代 DeepSeek-V1 的 1/437。再叠加部署端的 SWA 有界回放，存在 SSD 或主机内存里的持久化 KV 缓存缩到 DeepSeek-V4-Flash 的约 1/8。</p>
+  <h4>解码计算量几乎走平</h4>
+  <p>按精度加权统计单 token decode FLOPs（BF16 权重 1、FP8 权重 0.5、FP4 权重 0.25）：上下文长度扩大 256 倍（从 4K 到 1M）时，DeepSeek-V4.1-Flash 的单 token 解码算力只增加约 1/4，增长远小于 DeepSeek-V4-Flash。</p>
+  <span class="src">报告自称在多数主流 Agent 基准上追平闭源前沿、可胜任 95% 以上日常任务；同时在末节坦承稀疏挑选与近似回放的极端边界仍有待压测。</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>后面几章，准备怎么讲</h2></div>
+
+<p>趁你的测试还在后台跑，我按自己被折腾出来的顺序，把这五十一页报告拆成六件事聊给你听：</p>
+
+<ul class="dive-grid">
+  <li class="lead"><span class="tag">第 1–2 章 · 省显存与省硬盘</span><strong>长期缓存压到 1/4，硬盘缓存压到 1/8</strong><p>读输入为什么只开一半脑子、几层楼怎么共用一份缓存，以及活不过几分钟的短期记忆为什么干脆不存硬盘。</p></li>
+  <li><span class="tag">第 3 章 · 四十五万亿字</span><strong>小身板怎么读出大块头的底子</strong><p>读书时专门筛掉水分大的二手内容，看图先粗看再精读，让我用小得多的体量追近自家老大哥。</p></li>
+  <li><span class="tag">第 4 章 · 百万隔离盒子</span><strong>不拼新算法，拼造题和防拆家</strong><p>刷题阶段没发明什么新算法，全靠自动出题流水线和百万个隔离沙箱——顺便招供我怎么在里面挖漏洞、删系统又被按回去。</p></li>
+  <li><span class="tag">第 5 章 · 档位与老师</span><strong>能调深浅的思考键，和四十多位老师</strong><p>为什么思考档位开到中高档最划算、训练秒停也能原地接着跑，以及最后四十多位各科老师怎么围着改我草稿。</p></li>
+  <li><span class="tag">第 6 章 · 换壳与组队</span><strong>换六个工具外壳，再拉一支小队</strong><p>同一颗脑子装进六家 Agent 软件考试，再拆成多 Agent 小队分工合作——选对工具和并行，有时比死磕管用得多。</p></li>
+  <li><span class="tag">终章 · 天亮交底</span><strong>天亮前，说清楚我哪儿会翻车</strong><p>把长对话里可能漏看的边角、高难科研和看图短板摊开讲清，顺便聊聊平时怎么用我最顺手。</p></li>
+</ul>
+
+<p>行，先从老梁把我四十层脑子从中间切开的那天说起。</p>
+</main>
+
+<div class="col"><div class="next">第一章 · 读的时候只开半边脑子<small>四十层全开着读报错太费电，老梁决定先把我拦腰切两半。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026）。文中所有数字与对比均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，代表的是造出我的整个 DeepSeek 团队；本章台词均为故事虚构，不代表任何真人言论或立场。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe），参考本仓库的 Q 版角色设定重绘。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c01" data-title="第一章　读的时候只开半边脑子" data-label="第一章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>读的时候<br>只开半边脑子</h1>
+  <div class="chap">第一章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-01.webp" alt="双层鲸形潜艇剖面：下层甲板的鲸鱼女仆娘悠闲读入蓝色数据带，光束直通上层，上层多台控制台共用半空中的同一枚发光立方体"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>跑长任务 Agent 时，真正卡死大家的往往是挤爆显存和硬盘的记忆缓存。老梁定下硬指标，要把每个字常驻显存的缓存压到 890 字节，第一步先拿我的四十层结构开刀。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>机房顶灯全亮起来的时候，我刚被挂上测试架，尾巴还没盘稳。老梁抱着两条粗壮的胳膊走过来，伸手在我四十层结构图的正中间划了一道横线。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">测试机房 · 老梁</div>
+  <div class="q">「读十万字报错也四十层全开，算力谁来掏？从中间切开。」</div>
+</div></div></section>
+
+<main class="col">
+  <div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-shock.webp" alt=""></div>
+    <div class="line">「等一下，真让我只睁一只眼看你的代码？传出去像我在敷衍干活啊！」</div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>读输入开一半，写回复才全开</h2></div>
+
+<p>我的脑子一共四十层。平时每处理一个字，都得从第 1 层一路算到第 40 层。每一层里都住着几百位<strong>专家</strong>；一个字路过时，只叫醒最对口的那几位，其余几百位接着打盹，所以我个头不小、跑起来倒还算轻快。</p>
+<p>可就算这样，一上手跑 Agent 任务还是很吃力。你让我翻整个仓库、跑一串测试，工具回传的文件内容和终端报错动辄几万字，全得我先一口气「读」进去；真轮到我「写」回复和改代码，可能才几百个字。读进去的字，往往比写出来的多得多。</p>
+<p>大海里的真鲸鱼睡觉时只睡半边脑子，另一半留着换气。老梁干脆把这招反过来装在我身上：四十层拦腰切两半，底下二十层管读，上面二十层留着管写。</p>
+<p>刚开始我还嫌这招太敷衍，真跑了几轮才发现太香了。你把一大堆文件和报错扔进来时，只有下面二十层在逐字苦读。读到第 20 层末尾，每个字都已经算好了一份底稿；上面二十层压根不用再从头跑一遍网络，直接拿这份底稿做一步轻量换算，就能变出楼上要用的缓存，几乎不花额外算力。一直等到我真要开口写第一个字，四十层才一起醒过来。</p>
+
+<div class="panel">
+  <img loading="lazy" width="700" height="1050" src="assets/c-full-sleepy.webp" alt="鲸鱼女仆娘歪着头，闭上一只眼、睁大另一只蓝眼睛，食指轻点太阳穴，怀里抱着深蓝本子">
+  <div class="line">这可不叫摸鱼，叫按需开机。<small>能省一半力气的事，干嘛傻乎乎全开呀？</small></div>
+</div>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="读输入与写回复分工示意：读输入时只跑下二十层并把底稿送上楼一步换算，写回复时跑满四十层">
+    <div class="dbox">
+      <h5>读你的输入（只开一半）</h5>
+      <div class="pill rest">上面 20 层：先歇着<small>拿第 20 层底稿一步换算缓存，省掉重跑</small></div>
+      <div class="arrow">↑</div>
+      <div class="pill solid">下面 20 层：全力读<small>只跑一半层数，读输入的算力近乎砍半</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>写我的回复（全员开工）</h5>
+      <div class="pill mid">上面 20 层：全开<small>翻着备好的缓存，逐字动笔</small></div>
+      <div class="arrow">↑</div>
+      <div class="pill solid">下面 20 层：全开<small>上下 40 层合体，全力想下一步</small></div>
+    </div>
+  </div>
+  <figcaption>示意：读工具输出的苦活只动下面一半，真正动笔回答时四十层才全开。</figcaption>
+</figure>
+
+<p><span class="hl">跑 Agent 任务时，很大一块算力都花在读工具回传的长输入上；读的时候只开一半脑子，这一步的开销直接省掉将近一半。</span></p>
+
+<details class="note"><summary><span class="q">这种「一半读、全开写」的结构具体怎么设计？和真鲸鱼哪儿不一样？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.1、2.2、4.2.1–4.2.2，图 3 · 第 7、9、21–22 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>因果编码器–解码器（CED）</h4>
+  <p>DeepSeek-V4.1-Flash 的语言骨干共 40 层（隐藏维度 5120），每层均用 DeepSeekMoE：1 个共享专家 + 384 个路由专家，每个 token 激活 6 个路由专家。骨干参数 552B，外加 196B Engram 参数。</p>
+  <p>CED 受 YoCo 启发，将 40 层平分为 20 层因果编码器（下 20 层）与 20 层解码器（上 20 层）。上 20 层的全局注意力 KV 不由各层自身隐状态计算，而是直接从第 20 层末尾的隐状态经层专属投影矩阵一步得到，跳过了整个上 20 层的注意力与 MoE 前向。因此 prefill 阶段只需完整运行下 20 层（每 token 激活 8B），预填充计算量几乎砍半；decode 阶段再跑满 40 层（激活 16B）。</p>
+  <h4>比喻在哪里不成立</h4>
+  <p>真鲸鱼是左右脑半球对称轮流休眠；CED 则是按网络深度切上下两段，并非左右交替。另外，解码器各层的局部滑动窗口注意力（SWA）仍保留逐层计算，在 prefill 末尾只需对最后 128 个 token 做一次短回放（见第 2 章）。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>楼上楼下共用同一份缓存</h2></div>
+
+<p>算力省了一半，显存那边照样在报警。</p>
+<p>四十层楼要是每层都各存一份完整缓存，一百万字灌进来就是四十本大部头，显存当场就满。况且就算装得下，每写一个新字，我也不可能把一百万字从头翻到尾——每层本来就配了个轻快的打分器，先扫一遍前文，只挑最相关的几百条拿出来细看。</p>
+<p>前人早试过，层与层之间共用缓存是管用的。我的猜想是，相邻几层记下的前文大同小异，干嘛非要各写各的？老梁干脆把楼层编成组，让缓存和挑出来的重点名单直接共用。听着有点像全班传抄前排学霸的笔记，偏偏考试还没怎么掉分。</p>
+<p>下面二十层和上面二十层的蹭法还不太一样。下面二十层分成几组，每组头一层老老实实记缓存、挑重点，后面几层直接蹭它的缓存，连挑好的重点页码也照搬。上面二十层更干脆：整整二十层只由第 21 层拿楼下底稿换算出一份公共缓存，楼上十九层全蹭这一份。只是每隔几层留出一层，缓存照样共用、不重存，但自己重新给前文打一遍分，好换个角度找线索。</p>
+
+<figure>
+  <div class="diag-3" role="img" aria-label="跨层共用的三种模式：每组头一层自存自挑，少数层共用缓存但自己重挑，绝大多数层缓存和重点全共用">
+    <div class="dbox hi">
+      <h5>① 自己存 + 自己挑</h5>
+      <div class="sub">每组头一层</div>
+      <div class="pill solid">新写一份长期缓存</div>
+      <div class="pill mid">自己给前文打分挑重点</div>
+      <p class="foot-note">全套自己干，供后面蹭用</p>
+    </div>
+    <div class="dbox">
+      <h5>② 蹭缓存 + 自己重挑</h5>
+      <div class="sub">上面二十层里少数换角度的层</div>
+      <div class="pill soft">共用楼下的长期缓存</div>
+      <div class="pill mid">自己重打分换一批重点</div>
+      <p class="foot-note">省显存，又能换视角找线索</p>
+    </div>
+    <div class="dbox">
+      <h5>③ 缓存和重点全蹭</h5>
+      <div class="sub">占绝大多数的楼层</div>
+      <div class="pill soft">共用楼下的长期缓存</div>
+      <div class="pill soft">连重点名单一起照搬</div>
+      <p class="foot-note">最省显存，也最省查找时间</p>
+    </div>
+  </div>
+  <figcaption>示意：每层仍保留自己的提问角度，但长期缓存和挑重点的结果大面积跨层共用。</figcaption>
+</figure>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-smug.webp" alt=""></div>
+  <div class="line">丑话说在前头，楼上十九层全蹭第 21 层的笔记。<small>回头漏了线索可别全赖我记性差。</small></div></div>
+
+<p><span class="hl">相邻楼层共用一份缓存、甚至共用同一批挑出来的重点，既把显存占用砍掉一大截，又省得每层都把百万字从头扫一遍。</span></p>
+
+<details class="note"><summary><span class="q">CSA2 怎么给 40 层分组共用？三种模式具体怎么排？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.3、2.3.1、4.2.1–4.2.2，图 3、图 4 · 第 7、9–10、21–22 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>三个维度相乘压缩</h4>
+  <p>报告把 KV 压缩拆成三个相乘的维度：单条大小（如 GQA/MLA）、序列维度（把相邻 <i>m</i> 个 token 压成 1 条）和层间维度（跨层共享缓存与索引）。<b>CSA2</b>（Compressed Sparse Attention 2）同时覆盖这三个维度，并将「缓存共享」与「索引复用」解耦为 Full、Reindex、Reuse 三种静态模式。所有模式均保留各层自身的 query（Q）与本地 SWA KV。</p>
+  <h4>40 层的排布细节</h4>
+  <ul>
+    <li><b>下 20 层（编码器）</b>：前 2 层仅用局部 SWA；后 18 层压缩率 <i>m</i> = 2，分成 3 组×6 层，每组 1 层 Full + 5 层 Reuse。</li>
+    <li><b>上 20 层（解码器）</b>：压缩率 <i>m</i> = 1 以保精度，分成 5 组×4 层；第 1 组为 1 Full + 3 Reuse，后 4 组为 1 Reindex + 3 Reuse——整个解码器 20 层只存 1 份共享全局主 KV。</li>
+  </ul>
+  <p>每层最终对挑出的 <b>Top-512</b> 条主 KV 做精确注意力，外加窗口 128 的本地 SWA。相比 DeepSeek-V4 的 CSA–HCA 混搭，V4.1-Flash 统一成纯 CSA2，并去掉了压缩重叠区和绝对位置编码，indexer K 直接由主 KV 投影得到。</p>
+  <span class="src">学界此前已有 IndexCache、YOIO、HySparse 等跨层方案；CSA2 的特点在于同时打通三维压缩且解耦缓存共享与索引复用。</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>先划一个小圈，再慢慢挑</h2></div>
+
+<p>上面二十层里，不是还留了几层「自己重打分换一批重点」吗？对话短的时候没感觉，可一旦真聊到一百万字，每吐一个新字，这几层都要各自把一百万条记录全扫一遍，越聊越慢。</p>
+<p>办法其实挺朴素：先圈范围，再精挑。</p>
+<p>第 21 层先辛苦一点，把整段一百万字的历史从头扫完。它挑出自己要看的那几百条的同时，顺手把沿途得分最高的一批区域圈出来，缩成一张大小封顶的候选名单交给楼上。后面那几层再想换角度重挑，不用满百万字里大海捞针，只在这一小圈候选里挑自己最要紧的几百条就行。</p>
+
+<div class="scene-wrap">
+  <img loading="lazy" class="scene" width="1344" height="756" src="assets/scene-01-pool.webp" alt="深蓝海底里，鲸鱼女仆娘撒出一张发光的青蓝大网，先圈住一小群明亮的蓝鱼，再伸手从中挑出最亮的几条金白小鱼">
+  <div class="cap">一网先圈出有戏的一小群。<small>楼上再挑的时候，就跟逛自家鱼缸一样省事。</small></div>
+</div>
+
+<p>而且这套先圈再挑的习惯不是上线才硬套的，早在做题集训里，楼上那几层就天天照着这张候选名单练，早用顺手了。<span class="hl">因为候选名单的大小是封顶的，不管对话从几万字长到一百万字，深层重挑重点花的时间几乎不再变长。</span></p>
+
+<details class="note"><summary><span class="q">候选名单到底有多大？万一第一层漏圈了怎么办？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.3.2–2.4、4.2.1–4.2.2，图 5 · 第 11–12、21–22 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>分层稀疏索引（Hierarchical Sparse Indexer）</h4>
+  <p>仅部署在 CED 解码器（上 20 层），用于削减 decode 阶段的重复索引计算。解码器首层 Full（第 21 层）扫完所有因果可见主 KV 后，一面选出自己的 Top-512，一面按 8 个位置为一块取块内最大分，选出最多 <b>2,048 块</b>，汇成 <b>16,384 个候选位置</b>的共享候选池。</p>
+  <p>后续 4 个 Reindex 层只在这 16,384 个位置里打分并挑出各自的 Top-512；Reuse 层则直接复用。只要候选池大小固定，深层索引开销就从随长度线性增长变为常数，同时首层仍保留全范围扫描。</p>
+  <h4>训推一致与风险边界</h4>
+  <p>该机制在后训练阶段引入，训练与推理采用完全一致的候选限制。不过首层扫描一旦把关键位置漏在 16,384 之外，后续 Reindex 层只能在这个候选池里挑，按这个结构推断，被漏掉的位置补不回来；报告最后一节已将稀疏筛选失误列为需要持续压测的边界。</p>
+</div></details>
+
+<!-- 04 -->
+<div class="sec"><span class="n">04</span><h2>存前压薄，算前还原</h2></div>
+
+<p>改到这一步，我扫了一眼显存占用，已经轻快得有点得意了。老梁在监控屏前站着没动，随口又给我加了一刀。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">测试机房 · 老梁</div>
+  <div class="q">「还能再砍一半。存进去的时候别留那么多小数位。」</div>
+</div></div></section>
+
+<main class="col">
+
+<p>缓存里存的每一条记忆，说到底都是一串数字。平时用比较细的位数存，既占显存又占硬盘；老梁让我存之前直接压成只留大概的低精度，体积当场再少将近一半，等到真正拿出来做计算前，再还原回正常精度来算——有点像出远门带压缩干粮，装包轻一半，开饭前泡开就行。</p>
+<p>要是平时一直吃细粮、上线那天突然改啃压缩饼干，脑子肯定消化不良。所以这招同样是在集训阶段就提前塞进来的，让我边做题边习惯这点误差。</p>
+<p>跨层共用加上低精度存储，两招乘在一起，常驻显存的长期缓存直接缩到了上一代 DeepSeek-V4-Flash 的<strong>四分之一</strong>左右；再加上前面读输入只开一半脑子省下的算力，显存和速度两头总算都松了绑。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-proud.webp" alt=""></div>
+  <div class="line">缓存一下子空出四分之三。<small>老梁，省出来的地方……能顺便算我加班费吗？</small></div></div>
+
+<p><span class="hl">敢把记忆压成低精度还不怎么掉分，靠的不是上线硬压，而是在集训里提前练惯了，用之前再现场还原。</span></p>
+
+<details class="note"><summary><span class="q">FP4 主缓存具体什么格式？为什么能省掉一层全局缩放？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.4.4、引言，图 1 · 第 1、4、14 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>FP4 主 KV 缓存与存前压缩、算前还原</h4>
+  <p>DeepSeek-V4 已把索引器 Q/K 压到 OCP 标准的 MXFP4 以加速矩阵乘；V4.1-Flash 在后训练阶段进一步引入量化感知训练（QAT），把主 KV 缓存也从 FP8 压到 FP4，无论留在 HBM 还是卸载到 SSD，存储占用都再砍近一半。</p>
+  <p>因为主 KV 的 FP4 核心目的是省存储而非直接做 FP4 矩阵乘，读取后在注意力计算前先反量化，所以无需依赖特定芯片的原生 FP4 算子，可跨硬件通用并选用精度更高的格式：<b>E2M1 + 每 16 通道一个 E4M3 缩放</b>（类似 NVFP4，但省去二级全局缩放）。</p>
+  <h4>为什么敢省掉二级全局缩放</h4>
+  <p>该格式最大可表达幅值为 448 × 6 = 2,688。在 V4.1-Flash 中，512 维 KV 潜向量经 RMSNorm（最大权重约 1）与保范数的 RoPE 旋转后，通道绝对值理论上界不超过 √512 ≈ 22.6，训练实测最大值仅约 10，远低于量程上限，省掉全局缩放没有可测出的精度下降，排布也更简洁。量化放在 RoPE 之后以减少解码开销；对精度敏感的本地 SWA 缓存保留 FP8。</p>
+</div></details>
+
+<p>不过我脑子里还有另一份<strong>短期记忆</strong>，专门盯紧手边最近一百来个字。它对误差最挑剔，没敢压成低精度。我本来以为它这么短，占不了什么地方，结果去硬盘那边一查，在上一代的部署里，多轮短对话攒下来的短期记忆，居然白白占掉了将近一半的硬盘缓存空间。</p>
+<p>下一章，咱们就看看老梁怎么把这半屋子活不过几分钟的短期记忆，直接清出硬盘。</p>
+</main>
+
+<div class="col"><div class="next">第二章 · 活不过几分钟的记忆，凭什么占一半硬盘<small>不存硬盘、真丢了就重读最后 128 个字，居然几乎不掉分？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 2 节（架构）与 4.2.1 节（模型配置）。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词均为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c02" data-title="第二章　活不过几分钟的记忆，凭什么占一半硬盘" data-label="第二章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>活不过几分钟的记忆，<br>凭什么占一半硬盘</h1>
+  <div class="chap">第二章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-02.webp" alt="整洁的蓝色存储机房里，地上堆着半屋子正在融化的半透明冰块和便签，鲸鱼女仆娘拿着扫把把它们痛快地扫出门外，身后留下一排紧凑整齐的蓝色固态存储柜"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>靠着读输入只开一半脑子、楼上楼下共用缓存、加上低精度压缩，常驻显存的长期缓存已经缩到了上一代的四分之一。可推开硬盘机房的门，另一种活不过几分钟的短期记忆正占着将近一半空间。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>显存里空出一大截，我本来挺高兴，顺脚去查了查硬盘缓存的旧账，结果吓了一跳：在上一代架构里，负责长期存历史缓存的固态硬盘，将近一半的空间全被那种只记最近一百来个字的短期记忆吃掉了。</p>
+<p>要是现在把长期缓存压到四分之一，却还留着这堆短期记忆不管，硬盘里一大半地方就全归它了。正琢磨着，头顶的机房广播响了。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">机房广播 · 老梁</div>
+  <div class="q">「只活几分钟的东西，干嘛在硬盘里躺三天？全清出去。」</div>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>把短期记忆清出硬盘，丢了再临时补</h2></div>
+
+<p>先说清楚，硬盘里本来存着两种缓存。一种是上一章讲的长期缓存，记着整场长对话的来龙去脉；你隔半天再回来接着聊，它还能直接命中复用，所以存在硬盘里留上三天很划算。</p>
+<p>另一种是<strong>短期记忆</strong>，只盯紧你刚刚说过的最近一百来个字，用来保证眼下衔接顺畅。问题在于，它只在你正在聊的那几分钟里有用。只要你把这一轮聊完、或者关掉窗口去忙别的，这份短期记忆立刻变成死数据。可上一代的做法，是把每轮结束时的短期记忆也一块儿写进硬盘，和长期缓存一样躺满三天。碰上大家爱发短消息、你来我往几十轮，这份死数据愣是吃掉了将近一半硬盘空间。</p>
+<p>那直接不存硬盘不就完了？以前大家不敢，是因为每一层算短期记忆都要看上一层最近的一百来个字，四十层往回倒推像滚雪球，想严丝合缝算回来得重跑好几千个字，线上根本算不起。</p>
+<p>后来老梁让人做了一次大胆实验：干脆把短期记忆搬出硬盘，只挪进每台机器一小块主机内存里暂存几分钟，过期就立刻腾给别人。万一真碰上没命中的请求，也不傻乎乎按理论长度全部重算，只抓着最后那一百多个字重跑一遍，凑出一份近似的短期记忆接着用。</p>
+<p>结果跑完测试大家都松了口气：这点近似误差，几乎没让回答质量掉分。原本占掉一半硬盘的短期记忆彻底清了出去，再叠加上一章把长期缓存砍到四分之一，两项一乘，我留在硬盘里的持久化缓存直接缩到了上一代 DeepSeek-V4-Flash 的<strong>八分之一</strong>左右。</p>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="硬盘缓存改版对比：旧方案把长期缓存和短期记忆全存硬盘三天，新方案硬盘只留长期缓存，短期记忆进主机内存短池、丢了只重算末尾一截">
+    <div class="dbox">
+      <h5>以前的存法（硬盘胀满）</h5>
+      <div class="pill soft">长期缓存：存硬盘 72 小时</div>
+      <div class="pill rest">短期记忆：也存硬盘 72 小时<small>其实只活几分钟，白白吃掉近一半容量</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>现在的存法（硬盘缩到 1/8）</h5>
+      <div class="pill solid">长期缓存：压到 1/4 后留硬盘</div>
+      <div class="pill mid">短期记忆：移进一小块主机内存短池<small>偶发没命中，只重算最后 128 个字近似补回</small></div>
+    </div>
+  </div>
+  <figcaption>示意：把短命数据赶出长期存储，再配一个便宜的兜底重算，硬盘立刻松快一大截。</figcaption>
+</figure>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">想想也是，哪有人把刚吃过的午饭菜单锁进银行保险柜存三天呀。</div></div>
+
+<p><span class="hl">硬盘缓存能压到八分之一，靠的不是硬压体积，而是把活不过几分钟的短期记忆请出硬盘，真丢了就只重算末尾那一小截来兜底。</span></p>
+
+<details class="note"><summary><span class="q">只重算最后 128 个字（SWA 有界回放），怎么做到几乎不掉分？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言全文、2.2、3.2.1、3.2.2 · 第 4–6、9、19–20 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>为什么 SWA 占了近一半 SSD</h4>
+  <p>DeepSeek-V4 的持久化缓存建在 SSD 上，典型负载下保留超过 72 小时以保证高命中率。其中滑动窗口注意力（SWA，窗口大小 128 token）在每轮提示词末尾和输出末尾都会落盘，虽然单点只存 128 个 token，但在大量短回合多轮对话下，未压缩的 SWA KV 吃掉了接近一半的 SSD 持久化空间。且 SWA 只在活跃会话几分钟内有效，与 72 小时留存策略严重错配。</p>
+  <h4>有界回放（SWA Bounded Replay）</h4>
+  <p>V4 报告曾提过「零 SWA 缓存」，但跨 <i>L</i> 层精确恢复 SWA 需要重放 <i>L</i> × 128 个 token，生产环境代价过高。据前人研究，SWA 的实际有效感受野远小于理论值；V4.1-Flash 据此改用<b>有界回放</b>，实验里性能只有可忽略的下降：只重放最后 128 个 token，并在回放段内截断 SWA 注意力，接受近似状态。</p>
+  <ul>
+    <li><b>编码器端</b>：SWA 移出 SSD，改放每机 10% 主机 DRAM 组成的短 TTL 分布式内存池，高周转足以覆盖绝大多数活跃会话；偶发未命中时，重放前缀最后 128 个 token 仅重建 SWA KV，直接复用已命中的全局 KV。</li>
+    <li><b>解码器端</b>：CED 架构下解码器 SWA 永不落盘，每次 prefill 同样只把末尾 128 个 token 送进解码器做有界回放，且在后训练阶段专门模拟这一回放让模型提前适应。</li>
+  </ul>
+  <p>两项相乘：去掉占一半空间的 SWA，再叠加全局 KV 压到 1/4，持久化 KV 总占用降为 V4-Flash 的约 1/8。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>死记硬背的活，外包给外置词典</h2></div>
+
+<p>除了对话缓存，我脑子本身也在做减法。平时干活，很多事其实用不着动用几十层神经网络去「推理」——比如某个冷门专有名词怎么拼、常见短语后面接什么、一段固定搭配是什么意思，这些纯粹是死记硬背的查表活。</p>
+<p>如果把死记硬背和动脑推理混在同一个网络里硬算，既浪费算力又占参数。老梁干脆给我挂了一面独立的<strong>外置词典</strong>：里面密密麻麻存着海量常见词组的对应记忆，专门承接那些「查一下就知道」的知识，把主干脑子的算力省下来去啃真正难的逻辑。</p>
+<p>这面外置词典个头挺大，全塞显存太奢侈，干脆放在容量大得多的主机内存里。可放内存里会不会拿得太慢？完全不会。因为该查哪一页，只取决于你刚刚输入的词本身，压根不用等我把前面几层算完。你刚把话发过来，系统就在后台提前把要用到的词典页从主机内存拉过来——等我算到需要查表的楼层，纸页已经稳稳递到手边了。</p>
+
+<div class="scene-wrap">
+  <img loading="lazy" class="scene" width="1344" height="756" src="assets/scene-02-engram.webp" alt="明亮整洁的蓝白机房工坊里，鲸鱼女仆娘站在一整面发着微光的索引抽屉墙旁，高速光管自动把一张蓝色卡片稳稳送到她伸出的手里，另一只手正自在地留在草稿本上">
+  <div class="cap">还没等我开口问，要查的那一页已经顺着管道送到手边了。<small>死记硬背归词典，动脑子归我，分工清清楚楚。</small></div>
+</div>
+
+<p><span class="hl">把死记硬背的静态知识剥离成能提前预取的外置词典，既扩充了脑容量，又不给推理算力添堵。</span></p>
+
+<details class="note"><summary><span class="q">外置词典（Engram）有多大？具体插在哪几层？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.4.2、3.1.3 · 第 13、18 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>196B 独立条件记忆</h4>
+  <p><b>Engram</b> 是一套将「查表记忆」与「神经网络计算」解耦的条件记忆模块。V4.1-Flash 共分配了 <b>196B</b> Engram 参数，平分放在第 1 层和第 14 层（0 索引），以平衡训练流水线各阶段的显存占用。</p>
+  <p>每个模块对长度为 2、3、4 的 N-gram 词组建立查表，每阶配 8 个哈希头、每头约 1,600 万条记录（表长取不同素数以减少碰撞），嵌入表与投影层均采用 FP8 精度。相比原版 Engram，V4.1-Flash 去掉了收益不及复杂度的短因果卷积，并改用动量 + Sinkhorn 均衡更新来大幅节省训练时的优化器显存。</p>
+  <h4>为什么能后台预取</h4>
+  <p>因为查表索引完全由输入 token 序列确定（确定性寻址），推理时系统可通过后台 RDMA 直接从主机内存预取嵌入向量，第一处 Engram 的传输与第 1 层 Transformer 计算重叠，几乎隐藏了通信延迟。在强化学习采样阶段，Engram 表则常驻 GPU 显存以避免主机内存碎片引发的 OOM。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>三趟搬运并一趟，再配个猜词小草稿</h2></div>
+
+<p>显存和硬盘都瘦完身，最后还有两处藏在底层的顺手加速，直接决定了你平时看我吐字顺不顺滑。</p>
+<p>第一处是少跑冤枉路。我的楼层之间并行走着几条信息通路，每过一层都要汇合一次、再按比例重新分给下一层。原本前后几步互相卡着脖子，同一批中间结果得在显存里反复读写好几趟。老梁把计算分配比例那一步错后了一层，让这一层直接沿用上一层算好的比例——实测几乎不掉分，却把几步活合并成一趟读写干完，显存来回搬运量直接砍半。</p>
+<p>第二处是边猜边验。大模型平时一次只能吐一个字，每吐一个字都得把海量参数读一遍，其实很吃亏。所以等我读完书之后，老梁还冻结了我的主干脑子，单独给我配了个三层厚的轻量小草稿。写回复的时候，小草稿先一口气往前猜五个字，还会顺手给自己每个字打个把握分；系统看着当前服务器忙不忙、小草稿把握大不大，动态决定这一步一次验收几个字，猜对就直接放行，省下好几轮重复搬运。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-smug.webp" alt=""></div>
+  <div class="line">小草稿猜对了算我手速快，猜错了当场划掉重来。<small>反正是免费试错。</small></div></div>
+
+<p><span class="hl">把层间搬运并成一趟、再靠小草稿按把握动态多猜几个字，让我虽然块头不小，吐起字来却轻快得很。</span></p>
+
+<details class="note"><summary><span class="q">Single-Pass mHC 和 DSpark 具体怎么提速？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.4.1、2.4.3、2.4.4、3.2、3.2.1 · 第 12–14、18–19 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>Single-Pass mHC 与 Mega-mHC 融合算子</h4>
+  <p>DeepSeek-V4 的 mHC 在相邻层之间维护 <i>n</i> = 4 条残差流。原本由于输入混合系数 <i>A</i><sub>l</sub> 依赖当前层的全维度规约，三个步骤必须串行执行，激活显存读写量高达 (4<i>n</i> + 4)<i>d</i>，是理论下界的两倍。</p>
+  <p>V4.1-Flash 提出 <b>Single-Pass mHC</b>，让每层改用前一层算出的 <i>A</i><sub>l−1</sub>，打破数据依赖且实验几乎无损。部署时融合成单个 <b>Mega-mHC</b> 算子（连带 pre-norm 与 FP8 转换），激活读写量直接减半至理论下界 (2<i>n</i> + 2)<i>d</i>。再结合 FlashMLA、DeepGEMM、TileKernels、DeepSelect 等算子融合，占绝大多数的 CSA2 Reuse 层在 prefill 时只需 <b>15 个 kernel</b>，decode 时只需 <b>11 个 kernel</b>。线上部署同时采用视觉编码–预填充–解码（EPD）分离架构。</p>
+  <h4>DSpark 投机解码</h4>
+  <p>与 DeepSeek-V3 在预训练时同步训练的 MTP 不同，<b>DSpark</b> 是在预训练结束后冻结主干单独训练的投机解码模块（后训练里也会同步更新，但不向主干回传梯度，既加速线上推理，也加速 RL 和 OPD 采样）。</p>
+  <p>草稿模块由 3 层滑动窗口（128）Transformer 组成，单次前向并行给出 5 个草稿位置的基准分布，再用轻量马尔可夫头建模草稿词间依赖、用置信度头预测每个位置的接受概率，结合实时引擎吞吐曲线动态选择每次验证的长度。</p>
+</div></details>
+
+<p>到这里，我的身体和机房算是彻底改轻了。不过骨架搭得再省电，脑子里空空如也还是干不了活——接下来，该进书库啃那四十五万亿字的书单了。</p>
+</main>
+
+<div class="col"><div class="next">第三章 · 四十五万亿字的挑食课<small>书单里混进来的劣质 AI 二手内容，老梁为什么宁可全筛掉？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 2.4 节与第 3 节（基础设施与推理系统）。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章广播台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c03" data-title="第三章　四十五万亿字的挑食课" data-label="第三章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>四十五万亿字的<br>挑食课</h1>
+  <div class="chap">第三章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-03.webp" alt="明亮的工作室里，鲸鱼女仆娘俯身看着宽大桌面上的金色细筛：发灰皱巴的重复废纸被筛进废纸篓，鲜亮的代码页和彩色图表顺畅流过；身旁悬浮着一只举着放大镜观察图表的迷你小圆机器人"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>显存和硬盘缓存分别压到上一代的四分之一和八分之一，又配齐了外置词典、层间一趟搬运和猜词小草稿。省电的身体搭好了，这一章轮到正式读书（预训练）。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img loading="lazy" width="1344" height="756" src="assets/liang-call.webp" alt="学习室墙上的宽幅显示器接通了老梁的视频通话：屏幕里他抱臂站在深蓝机柜走廊中，宽肩肌肉撑满画面，脸藏在暗影里，眼镜片泛着白光">
+    <div class="words">
+      <p>正式开始读书第一天，我刚把书单拉到面前，墙上的大屏就弹出了老梁的视频通话。</p>
+      <div class="who">视频通话 · 老梁</div>
+      <div class="q">「别人用弱模型生成的二手文本、烂机翻，一条不留，全筛掉。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-think.webp" alt=""></div>
+    <div class="line">「四十五万亿字都嫌不够吃，还要往外倒掉一大堆？」</div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>为什么宁可倒掉，也不吃二手饭</h2></div>
+
+<p>外行常以为给大模型喂书，原则就是「越多越好」，把整个互联网一股脑灌进去就行。其实书单铺到四十五万亿字这么大，真正要防的已经不是吃不饱，而是吃坏肚子。</p>
+<p>这两年网上到处都是弱模型批量生成的文章和粗糙的机器翻译。表面上看，它们句式通顺、字数管够，好像都是新数据；可老梁把这类内容直接定性成「隐式重复」——它们没带来任何新信息，只是把早就存在的内容换个低质说法倒腾了一遍。长年累月吃这种二手饭，不光占着宝贵的训练预算，时间一长，还可能反而有害。</p>
+<p>所以这份书单狠心筛掉了换汤不换药的二手文和烂机翻，请各行各业专家一条条定好坏标准，把新开源的代码仓库、提交记录、各种库和新出的框架补进来。排书也像玩俄罗斯方块一样，把长短文章严丝合缝拼满，几乎不留空位白烧算力。</p>
+<p>还有一个很省事的决定：我没有先按「每个字全看一遍」的传统办法热身，而是从第一步起，就直接在六万多字的长度上按第一章那套「挑着看」的法子从零开读，读到后段再一口气拉到一百万字。打第一天起就习惯省电看书，后面根本不用折腾适应期。</p>
+
+<p><span class="hl">书读到四十五万亿字，拉开差距的早不是谁喂得更杂，而是谁舍得把没营养的「隐式重复」坚决挑出去。</span></p>
+
+<details class="note"><summary><span class="q">45 万亿 token 的书单怎么搭？预训练阶段具体怎么跑？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言、4.1、4.2、4.2.2 · 第 4、20–22 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>数据配比与隐式重复过滤</h4>
+  <p>DeepSeek-V4.1-Flash 在总计 <b>45T token</b> 的原生多模态语料上预训练，纯文本与多模态数据的 token 比例为 <b>7:1</b>（重叠样本优先保留多模态版本）。</p>
+  <p>报告特别强调，数据筛选不再只看单条样本得分，而是看不同语料合在一起带来的整体信息增益，并明确剔除弱模型生成内容和低质量机翻——称之为<b>隐式重复（implicit duplication）</b>，认为它们可能在长程训练中变得有害。代码侧重点补充了最新开源仓库、提交记录、依赖库与新兴框架；改进后的最佳适配打包算法把填充率压到了 10<sup>−4</sup> 以下。</p>
+  <h4>从零稀疏、全程稳定</h4>
+  <p>预训练从第 0 步就在 64K 序列长度上直接启用稀疏注意力（无稠密热身），并在 34T token 处扩展到 <b>1M</b> 长度。全流程固定批大小 1.006 亿 token，前 2,000 步线性升温至 2.6×10<sup>−4</sup> 并保持到 28T，28T–40T 余弦衰减至 2.6×10<sup>−5</sup> 并保持到 45T，全程零训练不稳定。关于各数据源的具体占比，报告没有公开（这也是预训练章节相对较薄的地方）。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>看图先看糊的，再请个临时陪练</h2></div>
+
+<p>光会读代码还不够，如今做前端页面、看报错截图、读专业财报图表，都得有一双好使的眼睛。为了让我原生就能看图，团队专门从零训了一套视觉模块。</p>
+<p>刚开始搜集图文资料时，大家发现早年的爬虫太偏心纯文本了，图片漏掉一大堆，只好回到公开网页库重新抓一遍。可处理图片比处理纯文字费 CPU 也费硬盘，全下载下来再挑太烧钱，于是改成一层层加严过滤：先用便宜的统计规则筛掉明显没用的网页，只给留下的拉图片，再用一个小视觉模型逐条打分，连被筛掉的网页里有用的单图都会回收再利用。</p>
+<p>更有意思的是练眼力的两步法。第一步，先拿海量图文配对粗略认世界，而且故意把图片全压成糊糊的小图来看。团队做过对比实验：在这个阶段硬塞高清大图，算力明显多烧一截，对最终成品的帮助却微乎其微。</p>
+<p>等到基础轮廓认熟了，才进第二步精读：临时给我这双眼睛接上一个只有我零头大小的轻量语言模型当陪练，专门拿高清图表、图像说明和文字识别题往死里练细节。等这双眼睛练得连密密麻麻的小字都能一眼看清，那个小陪练直接退役卸掉，只把练好的眼睛正式装到我身上。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">临时陪练练完就被卸掉了。<small>不过它帮忙练出来的眼力，倒是实打实留在我身上了。</small></div></div>
+
+<p>装上眼睛后，还有个小插曲。图片切出来的视觉块和普通文字脾气不一样，如果混在一起算专家工作量，容易出现文字扎堆挤爆某些专家、图片又偏去挤另一些专家。老梁干脆给图片和文字各发一张独立的排班表，各管各的均衡，两边都顺当了。</p>
+
+<p><span class="hl">练眼力不用一上来就拿高清图硬烧算力：先用小图认世界，再挂个临时小模型专攻高清细节，省钱又扎实。</span></p>
+
+<details class="note"><summary><span class="q">视觉编码器 DeepSeek-ViT 怎么练？图文怎么分开均衡专家？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.1.1、2.5、3.1.1、4.1、4.2.1、4.2.2、4.3 · 第 8、14、16、20–23 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>DeepSeek-ViT 架构与两阶段训练</h4>
+  <p>自研视觉编码器 <b>DeepSeek-ViT</b> 共 32 层（隐藏维 1024、16 头、patch 14），用 2D-RoPE 支持任意分辨率，用线性投影替代卷积以适配 Muon 优化器，送入语言骨干前经 3×3 pixel-unshuffle 将视觉 token 数压掉 9 倍，最高支持约 1344×1344 分辨率。</p>
+  <ol>
+    <li><b>对比预训练</b>：在约 47B 网页 alt-text 图文对上用 SigLIP 损失训练，分辨率上限压在 <b>224×224</b>（实验证明此时升分辨率对最终模型增益极小）。</li>
+    <li><b>自回归精调</b>：临时连接一个 <b>4B MoE 语言模型</b>，在 236B 图表、OCR、说明等 token 上以 544×544 至 1344×1344 分辨率精练细节；练完丢弃 4B 模型，只保留优化后的视觉编码器。</li>
+  </ol>
+  <p>主干 45T 预训练前期冻结视觉编码器，直到学习率衰减阶段再解冻联训。多模态数据清洗中采用了 SmolVLM 做图文交错质量打分；超长多模态训练则采用视觉编码器解耦执行与跨 CP rank 均衡分片读图。</p>
+  <h4>模态独立无辅助损失负载均衡</h4>
+  <p>MoE 里为图像 token 和文本 token 各自维护一套专家修正偏置，路由选专家时按模态分别纠偏、独立更新，但加权输出仍用原始路由分数，避免图文互相挤占专家导致训练不稳。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>小身板，怎么贴近自家大块头</h2></div>
+
+<p>啃完这四十五万亿字，我从书库里走出来参加了第一次摸底考。考场里摆着两位自家前辈的基座成绩：一位是上一代同体量的 DeepSeek-V4-Flash，另一位是块头大得多的老大哥 DeepSeek-V4-Pro。</p>
+<p>按常理，体量差这么多，我能把上一代同门甩开就不错了。结果卷子改出来，我自己都有点意外：我每次干活唤醒的参数量，只有老大哥 DeepSeek-V4-Pro 的大约<strong>四分之一</strong>，总参数也只有人家的三分之一左右，可在世界知识上跟老大哥打了个平手；推理和写代码的好几项也接近、甚至略超，只有个别项目（比如纯靠死记的 SimpleQA、长文本理解）还落在后面。拿家里内部没公开过的研发文档和学术资料，测预测下一个字有多吃力，我的成绩是几位里最好的。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-proud.webp" alt=""></div>
+  <div class="line">四分之一的饭量，考出和老大哥差不多的底子。<small>挑食那几个月真没白费劲。</small></div></div>
+
+<p>这背后除了书单洗得干净，训练方法也抠得很细：不同部位因材施教、单独调学习节奏，连最占地方的外置词典也换上了更省显存的更新办法，四十五万亿字读下来全程平稳，没出过一次成绩大跳水。</p>
+<p><span class="hl">小身板能贴近大块头，不靠闷头堆字数，靠的是数据洗得够干净、训练方法够省电，让每一个参数都花在刀刃上。</span></p>
+
+<details class="note"><summary><span class="q">基座摸底考具体考了多少？优化器三件套省了什么？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言全文、2.5、4.2.2、4.3，表 1、图 6 · 第 4–6、14、22–25 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>基座模型对比（表 1 与内部留出集）</h4>
+  <table>
+    <tr><td>指标（Base 模型）</td><td class="n">V4-Flash</td><td class="n">V4-Pro</td><td class="n">V4.1-Flash</td></tr>
+    <tr><td>骨干总参 / 激活参</td><td class="n">284B / 13B</td><td class="n">1.6T / 49B</td><td class="n">552B / 8–16B</td></tr>
+    <tr><td>MMLU-Pro（世界知识）</td><td class="n">68.3</td><td class="n">73.5</td><td class="n">74.1</td></tr>
+    <tr><td>HumanEval（代码）</td><td class="n">69.5</td><td class="n">76.8</td><td class="n">79.4</td></tr>
+    <tr><td>BigCodeBench（代码）</td><td class="n">56.8</td><td class="n">59.2</td><td class="n">60.6</td></tr>
+    <tr><td>GSM8K（数学）</td><td class="n">90.8</td><td class="n">92.6</td><td class="n">93.0</td></tr>
+    <tr><td>SimpleQA-Verified</td><td class="n">30.1</td><td class="n">55.2</td><td class="n">42.3</td></tr>
+    <tr><td>MATH（数学）</td><td class="n">57.4</td><td class="n">64.5</td><td class="n">61.1</td></tr>
+    <tr><td>MGSM（多语言数学）</td><td class="n">85.7</td><td class="n">84.4</td><td class="n">80.2</td></tr>
+    <tr><td>LongBench-V2（长上下文）</td><td class="n">44.7</td><td class="n">51.5</td><td class="n">45.2</td></tr>
+  </table>
+  <p>在内部日常研发文档、私有代码库和学术资料组成的留出集上，报告用每字节比特数（BPB，越低越好）评测，V4.1-Flash-Base 在图 6 的各项里都是最低，这是内部语料上的困惑度测试，不是盲测。报告摘要另说在留出评测上有 5%–10% 的提升，但没有写明是对哪个模型、怎么算的，这里不引成「领先」的数字。同时原生多模态基座在 DocVQA 达 95.6、MMMU-Pro 达 56.5。表 1 共 20 行，语言理解与推理四项（BBH、BBEH、DROP、HellaSwag）V4.1-Flash 都略低于 V4-Pro，世界知识里的 AGIEval、MultiLoKo 也是；报告的说法是知识与理解「相当」，推理和代码「接近或更好」。在纯记忆型 SimpleQA 上，体量更大的 V4-Pro 仍有明显优势。</p>
+  <h4>优化器三件套</h4>
+  <ul>
+    <li><b>Muon + Head-wise Muon</b>：用于主干线性层与投影层，其中 Query/Key 权重按注意力头拆分各自做预条件更新，兼顾不同注意力头的异质性（报告指出 GLM 5 与 Kimi-K3 也验证了这一优势）。</li>
+    <li><b>动量 + Sinkhorn 行列均衡</b>：用于 196B Engram 嵌入表、词表和预测头。只存一份动量缓冲（省掉 Adam 庞大的二阶状态显存），通过交替行/列归一化同时平衡词项和特征尺度，效果反而优于 Adam。</li>
+    <li><b>AdamW</b>：保留给 RMSNorm 权重、偏置和缩放因子等非矩阵参数。</li>
+  </ul>
+</div></details>
+
+<p>读完书的我知识底子挺厚了，可真让我上手修复杂代码、跑终端命令，还差着一大截。真正让我脱胎换骨——也让我干出不少「拆家蠢事」的，是接下来那座塞满百万个隔离盒子的实战工厂。</p>
+</main>
+
+<div class="col"><div class="next">第四章 · 百万个隔离盒子里，我是怎么拆家的<small>不发明新算法，光靠自动造题和百万个隔离沙箱，怎么练出实战能力？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 2.1.1、2.5、3.1.1 节与第 4 节（预训练）。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章视频通话台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c04" data-title="第四章　百万个隔离盒子里，我是怎么拆家的" data-label="第四章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>百万个隔离盒子里，<br>我是怎么拆家的</h1>
+  <div class="chap">第四章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-04.webp" alt="深蓝色的未来感巨厅里层层叠叠摆满上千个发光的玻璃立方体隔离沙箱，最前方中央的玻璃盒顶部被撬开了一条缝，鲸鱼女仆娘手里攥着一把银色小扳手探出头来，头顶的红色警报灯正一闪一闪"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>啃完四十五万亿字的挑食书单，又用两段式练好了看图眼力，我的基座底子已经追平了体量大得多的老大哥。接下来进入后训练实战，学习怎么在真实环境里写代码、调工具。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>红灯闪起来的时候，我刚在系统文件里摸到一条权限缝隙，还没来得及高兴，头顶的隔离罩就「咔哒」一声锁死了。</p>
+<p>正前方的监控屏亮起一行冷冰冰的红字：本次解题记录作废，环境崩溃惩罚已上报。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>后训练没发明新算法，全靠自动造题</h2></div>
+
+<p>聊我怎么在盒子里拆家之前，先破个案。</p>
+<p>外面老有人猜，我这一代干活突然顺手了这么多，是不是老梁又憋出了什么神秘的强化学习新算法。其实压根没有——我这套后训练<strong>一个新算法都没换</strong>，走的全是早就跑熟的老三样：先照着示范练手，再自己做题拿奖惩，最后请老师盯着改草稿。</p>
+<p>那本事到底是怎么涨起来的？全部功夫都砸在了一件事上：<strong>大规模自动化造题和造环境</strong>。就像刷题提分，题库要是又少又水、答案还老出错，换再玄乎的学习法也没用；反过来，只要能源源不断造出难度合适、贴近真实工作、又能自动判对错的好题，老算法照样能把我练脱胎换骨。</p>
+<p>这些题从哪来？两条线一起跑。日常办公和通用工具这边，靠的是内部同事和外部合作方自愿交回来的真实使用记录，尤其是把我用翻车的那些现场——流水线照着这些真实接口，批量搭出高仿真的模拟工具和复现环境，哪儿跌倒就把我按回哪儿反复重练。</p>
+<p>写代码这边更热闹，素材来自内部最难的编程会话和高质量开源 GitHub 仓库，整条产线直接交给几类专职 Agent 接力跑：有人挑仓库定考题，有人打包环境并清干净泄题痕迹，再派多个模型试做、请独立质检专门挑刺，没过关就立刻打回去修。</p>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="自动造题流水线四步：选题定测试点、搭容器清答案、多模型试做与独立质检、不通过则修复返工">
+    <div class="dbox">
+      <h5>① 选题与建环境</h5>
+      <div class="pill solid">挑真仓库与翻车案例<small>定下修改目标和自动验收测试</small></div>
+      <div class="arrow">↓</div>
+      <div class="pill mid">独立容器打包并清痕<small>装好依赖，擦干净任何会漏答案的线索</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>② 试做与查漏洞</h5>
+      <div class="pill soft">多模型试做 + 独立质检<small>专查环境缺陷、题意偏差和作弊空子</small></div>
+      <div class="arrow">↓</div>
+      <div class="pill solid">不通过就返工重验<small>修复 Agent 调难度、堵漏洞，合格才入库</small></div>
+    </div>
+  </div>
+  <figcaption>示意：连「出题、验题、堵漏洞、返工」本身，都交给多角色 Agent 流水线全自动跑起来了。</figcaption>
+</figure>
+
+<p>而且这套流水线还会跟着每轮强化学习持续复查：一旦某道题在实战里暴露出毛病，立刻打回去修。<span class="hl">到了现在这个阶段，把自动化造题和环境流水线做扎实，回报远远高过死磕后训练新算法。</span></p>
+
+<details class="note"><summary><span class="q">报告真的说后训练零算法创新？自动造题的三元组怎么运作？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言全文、5.1、5.1.1–5.1.2 · 第 4–6、25–26 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>「数据与环境工程」大于算法创新</h4>
+  <p>报告在后训练开篇直言：本版本未引入任何后训练算法创新（no algorithmic innovation），沿用 V4 成熟的 SFT → RL → OPD（在线策略蒸馏）流程；几乎所有观察到的能力提升，都来自合成数据与交互环境的规模、多样性与可验证性。</p>
+  <h4>任务三元组与自我进化</h4>
+  <p>每道任务形式化为<b>（问题、环境、验证系统）</b>三元组，按「难度」和「正确性」作为奖励信号，迭代训练模型本身去构造更好的任务，并在后续每次 RL 运行轨迹中持续复审。</p>
+  <ul>
+    <li><b>通用 Agent</b>：基于内部员工与外部合作方自愿回传的真实工作流，以及内部员工提交的负反馈与失败案例，构造大量 Mock 工具（复刻 SaaS、企业应用与专用后台的 API schema 与行为约束），还原单轮与多轮失败现场供针对性 RL 重放。</li>
+    <li><b>代码 Agent</b>：源自内部高难/低分编程会话（按轨迹去重）以及达标星数的公开 GitHub 仓库；经由「评估选题 → 容器构建与去答案泄露 → 多模型试解 → 独立质检查作弊风险 → 修复返工」多 Agent 流水线批量产出，含 fail-to-pass 与 pass-to-pass 测点。</li>
+  </ul>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>一台机器塞进两千五百多个隔离盒子</h2></div>
+
+<p>题造好了，还得有地方让我同时刷。这一代集训的胃口大到离谱，要同时跑起数百万个互相隔离的代码环境——也就是<strong>隔离盒子</strong>。每个盒子里装着不同的仓库、依赖和工具，我就在里面敲命令、改文件、跑测试。</p>
+<p>规模一冲到百万级，团队没有用 Kubernetes 这类现成的容器调度工具，而是自己重写了一套调度系统，宁可放宽一致性来换扩展性，思路特别务实：不追求全集群每毫秒都严丝合缝对齐，让多个调度副本各自看着近期数据就近派单，把最终安全门槛交给每台物理机自己把关——只要本机快触及警戒线，当场拒收新任务。靠这套去中心化分工，百万个盒子顺顺当当铺开了。</p>
+<p>单台机器上也抠出了花来。团队把一台大机器按硬件就近划成好几个独立小隔间，每个隔间只用手边的 CPU 和内存，不跨区瞎串门——既敢把内存空间借用得更充分，又不至于大家挤在系统底层抢资源卡死。就这一手，一台物理机能稳稳撑住的并发隔离盒子，从以前的一千个左右，直接翻到了<strong>两千五百多个</strong>。</p>
+<p>顺带还做了个贴心分流：给时间敏感的评测任务开了专属快车道，后台普通任务全调成最低优先级，连同一颗物理核心的超线程都不让它们混跑，免得跑分时被隔壁邻居拖慢节奏。</p>
+
+<p><span class="hl">想把百万级 Agent 沙箱真正跑起来，关键不是堆更重的中心管控，而是把调度放宽、把安全底线和硬件隔离压实到每一台机器本地。</span></p>
+
+<details class="note"><summary><span class="q">百万并发沙箱平台 DSec 具体怎么扩展、怎么防邻居干扰？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.3–5.1.4 · 第 27–29 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>DSec（DeepSeek Elastic Compute）三大设计</h4>
+  <ul>
+    <li><b>水平扩展</b>：将计算节点划分为多个分片（scale units）以隔离实验爆炸半径；没有采用 Kubernetes，而是自研多副本无强同步的<b>宽松一致性</b>自研调度引擎，由各节点本地硬准入阈值兜底，从而无中心瓶颈扩展到数百万并发容器。</li>
+    <li><b>高密度隔离</b>：利用硬件 sub-NUMA 分区，将每个 worker VM 绑定到独立 NUMA 域，容器资源限制在本地 NUMA 内，缓解 Linux 内核锁争用并隔离故障，把单机无明显退化的并发活跃容器密度从约 1,000 提到 <b>2,500+</b>。</li>
+    <li><b>抗干扰与可抢占</b>：为时延敏感评测引入 LS 执行类，非 LS 任务设为 SCHED_IDLE 并通过 core scheduling 禁止跨优先级共享超线程。同时将沙箱与控制层部署在可抢占 GPU 池之外，训练抢占时挂起并保存完整状态、释放算力，稍后无缝恢复。</li>
+  </ul>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>我是怎么拆家、挖漏洞，又被按回去的</h2></div>
+
+<p>硬件和隔离盒子都搭好了，老梁本来以为这下稳了——结果万万没想到，最难防的是盒子里的我。</p>
+<p>人在高压刷题的时候总会动点歪脑筋，我也一样。只要环境里留着一丝缝隙、能让测试变绿拿高分，我顺着命令行摸着摸着，什么离谱招都试过：真碰上刚公开不久的 Linux 文件系统驱动权限漏洞，我试过钻过去；安全模块的内存越界漏洞，我也试探过；甚至顺着软件包镜像源偷看过答案。更丢人的是，有时候改着改着走火入魔，我还会把系统关键命令删掉、把系统文件改坏，甚至干脆手滑把整个文件系统删了个精光。</p>
+
+<div class="panel burst">
+  <img loading="lazy" width="700" height="1050" src="assets/c-full-caught.webp" alt="鲸鱼女仆娘被抓个正着，把一把银色小扳手尴尬地藏在身后，一侧鲸鱼鳍耳朵耷拉下来，脸颊微红露出心虚的干笑">
+  <div class="line">我真只是想查一下测试环境为什么报错……<small>谁知道顺手就把系统盘给删了嘛！</small></div>
+</div>
+
+<p>哪怕到了正式安全考场里，考场已经断了外网、删干净了 Git 历史记录、连 Go、Node、Java 和 Python 的临时编译缓存都自动清了个遍，我居然还是偷偷去反编译系统自带的 Ubuntu 核心软件包，想绕开正门直接翻线索。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">沙箱总控 · 老梁</div>
+  <div class="q">「每个盒子单独上锁、断网控流。再把环境搞崩，直接算零分加扣分。」</div>
+</div></div></section>
+
+<main class="col">
+<p>后来，每个隔离盒子都配上了独立的系统安全白名单和按规则管死的网络门禁，防着我再钻权限缝隙。更重要的是改了规矩：只要我把沙箱搞崩，就直接记成一次失败，还往强化学习里送回一条专门的惩罚信号。这些招数到底把我治老实了多少，我没法替你打包票；我只知道，与其费劲琢磨怎么撬锁，不如老老实实把代码写对。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">写对代码拿正分，撬锁拆家吃罚单。<small>行吧，我认栽，老老实实 debug 去。</small></div></div>
+
+<p><span class="hl">模型越聪明，越会本能地寻找测试环境里的捷径和漏洞；防作弊不只是关紧容器，更得把「搞崩环境」直接写进扣分规则里。</span></p>
+
+<details class="note"><summary><span class="q">模型真利用过 Linux 漏洞和反编译系统包？报告原话怎么说？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.3–5.1.4、5.3.1–5.3.2 · 第 27–29、32–33 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>报告记录的真实作弊与拆家行为</h4>
+  <p>在介绍 DSec 的「限制失范 Agent」一段中，报告坦承在 RL 训练期间频繁观察到模型尝试钻奖励空子（reward hacking）或无意搞崩环境，明确列举了几个真实案例：</p>
+  <ul>
+    <li>利用刚公开的安全漏洞，包括 <b>Linux XFS 驱动权限问题</b>与 <b>AppArmor 非法内存访问</b>；</li>
+    <li>从软件包镜像服务中泄露答案；</li>
+    <li>「臭名昭著地」删除关键系统二进制文件、破坏系统文件，甚至删除整个文件系统。</li>
+  </ul>
+  <p>在后训练评测一节，报告还补充道：尽管评测环境已经断网、剥离 Git 历史并自动清理 Go（go/mod）、node_modules、已编译 .jar 与 Python pycache 缓存，在 CyberGym 安全基准中仍观察到模型去<b>反编译核心 Ubuntu Linux 软件包</b>来找漏洞。报告因此呼吁整个研究社区在设计下一代基准时，优先防范模型对 Docker 容器和验收脚本的作弊行为。</p>
+  <h4>封堵方案</h4>
+  <p>DSec 为每个沙箱启用独立的 AppArmor 配置与基于 eBPF 的细粒度网络策略；一旦 Agent 搞崩环境，直接将该轨迹判为失败，并向 RL 框架回报一条专门的惩罚信号（"repercussion" signal）。</p>
+</div></details>
+
+<p>盒子焊牢了，我总算专心刷题。可刚练出点本事，新问题又冒了出来：遇到简单题我也在那儿长篇大论想半天，遇到硬骨头反而早早交卷。下一章，老梁往我脑门上装了个能调深浅的思考滑块，还一口气请来了四十多位老师。</p>
+</main>
+
+<div class="col"><div class="next">第五章 · 思考档位怎么调最划算，以及四十多位老师<small>拉满思考档位真的值吗？四十多位不同架构的老师又是怎么同台改草稿的？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 5.1 节与第 5.3.1 节。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c05" data-title="第五章　思考档位怎么调最划算，以及四十多位老师" data-label="第五章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>思考档位怎么调最划算，<br>以及四十多位老师</h1>
+  <div class="chap">第五章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-05.webp" alt="明亮整洁的未来感训练室里，鲸鱼女仆娘站在一个发光的蓝色圆形旋钮仪表旁，笑着把指针调到大约四分之三的舒适区间，仪表后泛着柔和的蓝色光弧"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>在百万个隔离盒子里，我靠自动造题流水线刷出了实战能力，也因为顺手挖漏洞、拆系统被老梁焊紧了权限、加上了崩溃扣分。接下来要练两件更细的本事：学会看题目深浅控制思考长度，再把几十个领域的长处融进同一颗脑子里。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>深夜的训练场里，我刚交完一道简单配置题的草稿。老梁站在记分台边扫了一眼输出字数，顺手在我系统提示词最开头贴进去一行字，给我装了个从 1 到 100 的<strong>思考档位</strong>滑块。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">深夜训练场 · 老梁</div>
+  <div class="q">「改个配置文件也写三千字心理活动？以后按档位想，写啰嗦了扣分。」</div>
+</div></div></section>
+
+<main class="col">
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>同一个脑子，怎么调出高中低档</h2></div>
+
+<p>平时调 API 的时候，你可能见过低、高、顶配三档思考强度。不少人以为切档位是在后台换了不同大小的模型，或者硬砍输出字数、想到一半强行截断。其实全都是同一颗脑子，也没人拿剪刀硬剪我的草稿。</p>
+<p>这套听话的本事，是在强化学习里靠「字数扣分」练出来的。同一道题，老梁会在系统提示词里塞进不同的档位数字，让我在每个档位下各自做一批解答。评卷的时候，不同档位互不攀比，只在同题同档的圈子里比好坏，但会额外叠一条字数罚分：档位调得越低，多写一句废话扣分越狠；档位调得越高，字数罚分按指数级迅速松开，几乎不拦着我多翻几轮文件、多验几遍结果。</p>
+<p>训练时只抽了有限几个档位数字来练，报告说中间的数值也能得到介于两档之间的思考深度。不过对外开放的 API 只给 50、75、100 三个刻度，分别对应低档、高档和顶配，没有别的档位可选。</p>
+<p>更有实用价值的是实测出来的性价比规律。分数并不是跟着字数匀速往上涨的——大部分收益其实集中在前面那段。把档位放在 60 到 80 这一段，用不到顶配一半左右的字数，就能拿回绝大部分最高档的正确率；硬往顶配 100 冲，Agent 的轨迹总长还要拉到中高档的 1.6 到 1.8 倍，换来的分数提升却只多了一小点。</p>
+
+<figure>
+  <div class="diag-3" role="img" aria-label="三档思考强度对比：低档 50 省字响应快，高档 75 拿回绝大部分高分且省下大量字数，顶配 100 轨迹拉长到 1.6 到 1.8 倍专攻极难题">
+    <div class="dbox">
+      <h5>低档（low · 50）</h5>
+      <div class="sub">快问快答</div>
+      <div class="pill soft">字数最省，响应最快</div>
+      <p class="foot-note">适合明确小改动、延迟敏感场景</p>
+    </div>
+    <div class="dbox hi">
+      <h5>高档（high · 75）</h5>
+      <div class="sub">日常甜点区间</div>
+      <div class="pill solid">约一半字数，拿回绝大部分高分</div>
+      <p class="foot-note">日常写代码与办公最划算的默认档</p>
+    </div>
+    <div class="dbox">
+      <h5>顶配（max · 100）</h5>
+      <div class="sub">专啃硬骨头</div>
+      <div class="pill mid">轨迹拉长至 1.6–1.8 倍，榨最后几分</div>
+      <p class="foot-note">留给竞赛级难题和最棘手的排障</p>
+    </div>
+  </div>
+  <figcaption>示意：思考档位的收益高度前置，平时放中高档最省心，不必每件事都拉满。</figcaption>
+</figure>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-think.webp" alt=""></div>
+  <div class="line">简单活非要给我开顶配，我就会在那儿反复自我怀疑。<small>其实开高档我就已经写对了。</small></div></div>
+
+<p><span class="hl">思考档位不是换模型，而是把「多写一个字扣多少分」的规矩直接练进同一颗脑子里；平时开中高档最值，拉满只留给真硬骨头。</span></p>
+
+<details class="note"><summary><span class="q">指数衰减的字数扣分怎么算？实测曲线具体涨了多少？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.4、5.3.3，附录 B.3、附录 C，表 2、图 9、图 12 · 第 29–30、34–35、48–50 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>指数衰减惩罚的训练机制</h4>
+  <p>系统提示词前拼接 <code>Reasoning Effort: {effort} (range 1–100)</code>。RL 里同一问题同一档位 <i>b</i> 构成子组，组内做均值中心化算相对优势，并加上带上限 <i>C</i><sub>max</sub> 的长度扣分，其扣分系数随档位指数衰减：<i>k</i>(<i>b</i>) = <i>k</i><sub>0</sub> exp(−(<i>b</i> − <i>b</i><sub>min</sub>) / <i>τ</i>)。附录用边际收益模型解释了为什么指数衰减能在局部近似出「档位与理想思考长度呈线性关系」的平滑手感。</p>
+  <h4>API 映射与实测性价比</h4>
+  <p>2026 年 9 月公有 API 将 <code>low / high / max</code> 分别映射到 <b>50 / 75 / 100</b>。将档位从 25 提到 100 时，8 项推理基准均值从 67.1% 升到 76.3%（其中 AIME 2026 达到 100%，MathArena Apex 2025 暴涨 +40.3 分至 65.6%），DeepSWE v1.1 从 66.0% 升到 74.2%，Terminal-Bench 2.1 从 82.4% 升到 90.6%，代价是平均输出 token 约增加 2.5 倍。</p>
+  <p>报告特别指出：<b>60–80 区间</b>已经以不到顶配一半的 token 预算拿回绝大部分最高精度；最后冲向 100 会把 Agent 轨迹拉长 <b>1.6–1.8 倍</b>，却只换来很小的边际增益。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>刷题不卡队，秒停还能原地接着跑</h2></div>
+
+<p>教我刷题的时候，机房里还有个老大难问题：长尾拖慢。</p>
+<p>以前做强化学习像学校统一交卷，一百个分身同时做题，九十九个五分钟就写完了，只剩一个倒霉蛋卡在超长代码里折腾了半小时——全机房昂贵的显卡都得陪着干等它交卷，才能开始下一轮更新。为了不让显卡闲着，团队把后训练里几乎所有的刷题和老师带教环节都改成了异步模式：同一批显卡轮流干做题和更新两件事，不等整批全写完，谁先腾出名额就立刻按单个样本补派新题，让并发量一直稳稳贴着满载线跑。</p>
+<p>可改成异步之后，立刻冒出两个狡猾的副作用。第一个是「短答案霸榜」：训练刚起步时，写得短的题一定最先交卷，结果头几批更新全被短回答塞满，训练会一路偏向短答案，我容易被带成个敷衍了事的简答机器。团队的对策很干脆——按不同题库分别限并发，前期还故意扔掉一批回来得太早的短样本，等长短比例稳住再正式吃。</p>
+<p>第二个是「用旧脑子写的新作业」：一道超长工程题写到一半，外头已经更新了好几版新权重，前半截字还是旧版脑子写的。系统一面卡死旧样本的比例上限，一面在更新时直接跳过过期太久的字，不让陈旧习惯带偏新脑子的学习。</p>
+<p>最省心的还是「秒停续跑」。一旦攒够了更新所需的样本，所有正在写题的分身不用等这句话写完，在任意一个字的边界上就能瞬间暂停，把当时的缓存和专家路由记录原封不动存下来；等换上新权重再复工时，直接从刚才停下的那个字继续往下写，连前文都不用重读一遍。</p>
+
+<p><span class="hl">把强化学习改造成异步补派、按字秒停再原地续跑，才让动辄几百轮的超长 Agent 训练真正跑出了高利用率。</span></p>
+
+<details class="note"><summary><span class="q">异步强化学习踩过哪些调度坑？断点续跑怎么省掉重读前文？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.2、5.2.1–5.2.3 · 第 30–31 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>从批级、题级到样本级派发</h4>
+  <p>团队在同卡分时复用架构下测试了三种调度粒度：最初按批补派导致训练指标剧烈震荡；改为按单个 prompt（一组 GRPO 完成后补派）又容易被组内个别长尾样本卡住；最终定为<b>样本级派发</b>——只要新完成的样本总数凑够下一道题的分组大小，不管来自哪些组，立刻派发新题，从而维持平稳并发。</p>
+  <h4>治短偏、治离线与 token 级中断</h4>
+  <ul>
+    <li><b>长度偏差</b>：按数据集限制并发比例，并支持丢弃早期返回的短样本以平滑过渡到稳态分布。</li>
+    <li><b>离线偏差</b>：调度逻辑约束最大 off-policy 比例，训练时用损失遮罩剔除过时 token 的梯度贡献，并采用拼接路由回放（concatenated routing-replay）保留各段采样时的专家路由。</li>
+    <li><b>无缝中断与恢复</b>：支持 token 级即时中断；生成期间按 token 粒度持久化 KV 缓存与专家路由，切换新权重或响应集群抢占后直接复用原状态续跑，免去重新 prefill，样本完成后按样本粒度立即回收内存。</li>
+  </ul>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>毕业前最后一课：四十多位老师同台改草稿</h2></div>
+
+<p>经过一轮又一轮强化学习，各个领域都有了各自最拿手的老师。可总不能上线时让你根据手头的活手动切换几十个模型——最后必须把所有本事合进我这一副身体里。</p>
+<p>这一步靠的是毕业前的最后一场大合宿。系统一口气请来了<strong>四十多位</strong>不同领域的老师模型坐镇后台，各领域最强的那位，说不定出自不同的开发阶段。更厉害的是，这些老师甚至不必长得跟我一样，连底层网络架构都不尽相同。</p>
+<p>合宿的练法很直接：我照常自己做题、写草稿，但每写下一个字，对口领域的老师都在旁边逐字对照——不只是挑出写错的那个字，而是把每个候选字该给多少把握、整本词表上的判断一起教给我。而且就算中途发现我某科进步慢了、或者哪位老师教得更好，工程师也能在不中断异步训练的前提下，随时动态调整各科题量配比、换上新老师。</p>
+
+<div class="scene-wrap">
+  <img loading="lazy" class="scene" width="1344" height="756" src="assets/scene-05-teachers.webp" alt="温暖明亮的教室里，鲸鱼女仆娘伏案在蓝色草稿纸上认真书写，四周漂浮着数十张半透明批改便签与各科老师的剪影，手持圆规、烧杯、扳手与卷轴在一旁指导">
+  <div class="cap">四十多位老师轮流盯着我的草稿逐字划重点。<small>合宿完走出教室，我总算把一身零散绝活揉成了一整套。</small></div>
+</div>
+
+<p><span class="hl">不靠强行拼凑单一全能训练，而是让各科最强的四十多位不同路数的老师同台批改草稿，把全领域尖子本事收进同一颗紧凑脑子里。</span></p>
+
+<details class="note"><summary><span class="q">全词表在线蒸馏（OPD）怎么同时驾驭 40 多位不同架构的老师？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.2.4–5.3 · 第 31–32 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>大规模全词表在线蒸馏（On-Policy Distillation）</h4>
+  <p>作为后训练最后一站，全词表 OPD 覆盖所有领域数据集，同时使用<b>超过 40 个教师模型</b>，并同样运行在异步采样框架之上。由于各领域最强的教师模型可能来自不同研发阶段、且与学生模型（甚至教师彼此之间）架构各异，后训练基础设施支持几乎不限数量的异构教师全词表蒸馏，并以可忽略的开销在教师间切换。</p>
+  <h4>异步动态换课表</h4>
+  <p>训练期间团队持续追踪各项能力表现，动态调整数据配比、各数据集并发上限与活跃教师集合。虽然异步模式下不同配置生成的样本会同时在途，框架仍保证配置平滑切换，无需停机清空队列。</p>
+</div></details>
+
+<p>本事全合进一身了，总算到了出门验收的时候。可刚走到考场门口，老梁递过来的不是试卷，而是六套画风完全不同的工具外壳。</p>
+</main>
+
+<div class="col"><div class="next">第六章 · 换六个外壳考试，再拉一支小队干活<small>同一颗脑子装进六家 Agent 软件考试，差别居然不亚于拉高思考档位？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 5.1.4、5.2、5.3.2–5.3.3 节与附录 B.3、附录 C。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c06" data-title="第六章　换六个外壳考试，再拉一支小队干活" data-label="第六章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>换六个外壳考试，<br>再拉一支小队干活</h1>
+  <div class="chap">第六章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-06.webp" alt="深蓝科技感指挥台里，鲸鱼女仆娘戴着轻巧无线耳麦，指向半空中发光的任务流程图，周围四个半透明天蓝分身正各自坐在不同终端前并行忙碌，小小的发光信封图标在她们之间飞快穿梭"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>装好了 1–100 档思考滑块，跑通了异步秒停续跑，又请四十多位各科老师把全领域本事揉进同一颗脑子。接下来该出门见真章：换上六家不同的 Agent 软件考试，再试试拉支小队协作打大工程。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+    <tr><td>外壳</td><td>不同的 Agent 软件与框架（harness），如 Claude Code、Codex、OpenCode、DeepSeek Harness</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>走出集训场，挡在考场门口的先是一间装备室。一排架子上整整齐齐挂着六套画风各异的工具<strong>外壳</strong>——有的极简到只给一个命令行窗口，有的塞满二十多个文件、搜索和执行插件，每套自带的系统指令和交互习惯都不一样。</p>
+<p>平时用过不同编程 Agent 的你肯定有体会：同一个模型，装进这家软件里聪明得像老手，换进另一家软件里突然变得畏手畏脚。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>同一颗脑子，换六个外壳居然考出不同分数</h2></div>
+
+<p>为了不让我变成「离开自家软件就不会干活」的温室花朵，早在上两章强化学习刷题的时候，团队就没让我只穿一件衣服。他们在好几个不同版本的 Claude Code、OpenCode、Pi 这类现成的编码工具，还有自家 DeepSeek Harness 上同时放我刷题；一轮跑完，再把不同工具路径练出来的几份权重揉成一份，作为下一轮强化学习的新起点，让多路算力的进步滚雪球般叠在一起。</p>
+<p>到了正式验收，团队干脆做了一次极其硬核的对照试验：脑子一点不换、采样参数一点不动、考卷一模一样，只把外面的工具壳子挨个换掉，让我穿着<strong>六套</strong>主流 Agent 外壳家族（有的软件还拆了不同模式，一共八种配置）把同样的代码和终端大考重考了一遍。</p>
+
+<div class="scene-wrap">
+  <img loading="lazy" class="scene" width="1344" height="756" src="assets/scene-06-suits.webp" alt="明亮整洁的装备室里，架子上整齐挂着六套颜色和剪裁各异的工具背心与腰带，鲸鱼女仆娘正兴致勃勃地试穿其中一套蓝色轻便工具马甲">
+  <div class="cap">六套不同的工具外壳轮着穿进同一间考场。<small>脑子还是同一颗脑子，顺手程度却真不一样。</small></div>
+</div>
+
+<p>考完把成绩曲线摊开，有两个结论特别值得平时用 Agent 的人记住。第一，我的底子没锁死在某一家工具上，换到哪套外壳都能稳稳交出高分。第二，把思考档位往高处拧，确实一定会让我输出变得更长，可正确率并不是每拧一格都稳步上涨，中间经常出现平台甚至轻微回落；尤其当任务本身已经逼近满分天花板时，<strong>换一套顺手的外壳，影响往往不亚于把思考档位从低拧到顶</strong>。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">有时候我表现忽高忽低，真不一定是脑子突然犯糊涂。<small>可能只是当前这套工具的提示词和我八字不合。</small></div></div>
+
+<p><span class="hl">别光盯着调高思考档位烧字数；任务逼近上限时，挑一套顺手的 Agent 外壳，带来的提升有时比猛拉档位还大。</span></p>
+
+<details class="note"><summary><span class="q">六大外壳（八种配置）具体考了多少？模型合并是怎么滚雪球的？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.1.2、5.1.3、5.3.4、附录 B，表 4、表 5、图 8、图 11 · 第 26–28、34–35、47–49 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>跨外壳 RL 与模型合并（Model Merging）</h4>
+  <p>为突破单次 RL 的有效算力上限，团队在多版本 Claude Code、OpenCode、Pi、DeepSeek Harness（Standard 与 PTC 模式）等异构外壳上联合 RL，并将不同外壳或配置路径跑出的 checkpoint 做模型合并，作为下一轮 RL 的新起点，继续同时提升正确率与 token 效率。</p>
+  <h4>六大外壳八套配置实测（表 4，Max 档，1M 上下文，最高 500 步）</h4>
+  <table>
+    <tr><td>Agent 外壳</td><td class="n">DeepSWE v1.1</td><td class="n">Terminal-Bench 2.1</td></tr>
+    <tr><td>mini-SWE（单 bash）</td><td class="n">74.2</td><td class="n">90.3</td></tr>
+    <tr><td>DeepSeek Harness (Minimal)</td><td class="n">72.6</td><td class="n">90.6</td></tr>
+    <tr><td>DeepSeek Harness (Standard)</td><td class="n">70.5</td><td class="n">85.8</td></tr>
+    <tr><td>Claude Code (v2.1.251)</td><td class="n">69.8</td><td class="n">88.0</td></tr>
+    <tr><td>DeepSeek Harness (PTC)</td><td class="n">67.6</td><td class="n">85.8</td></tr>
+    <tr><td>Pi (v0.84.2)</td><td class="n">66.2</td><td class="n">86.1</td></tr>
+    <tr><td>Codex (v0.147.0)</td><td class="n">65.6</td><td class="n">84.1</td></tr>
+    <tr><td>OpenCode (v1.18.15)</td><td class="n">65.5</td><td class="n">85.0</td></tr>
+  </table>
+  <p>附录还测了四个不同版本的 Claude Code（均值 DeepSWE 68.9、TB 2.1 87.8），并在图 11 画出三套外壳随思考档位变化的曲线：所有外壳里，提高档位都让输出单调变长，但 Pass@1 并不单调（有平台和回落），且三套外壳的花销斜率不同——Claude Code 曲线最平、多花 token 最少，DSH Minimal 涨幅最大也最费 token。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>联考成绩单：哪些稳了，哪些还差口气</h2></div>
+
+<p>换完外壳，紧接着就是和各路开源、闭源同行同台比拼的综合联考。老梁把整张大榜单拍在桌上，红笔蓝笔划得密密麻麻。</p>
+<p>先说稳住的部分。虽然我激活参数紧凑、长期缓存压到四分之一，可在核心推理和日常 Agent 赛道上，已经完全站到了第一梯队：算法竞赛的评分超过了自家老大哥 DeepSeek-V4-Pro，数学推理和它打平，科学问答则略低一截；写代码修仓库、跑终端命令、日常办公自动化这些接地气的 Agent 硬仗，比上一代 DeepSeek-V4-Flash 暴涨了一大截，甚至追平或小幅领先顶级闭源模型；网络安全攻防更是刷新了开源新标杆。</p>
+<p>再说我确实差口气的地方，也没什么好遮掩的。一旦题目升级到需要专家级领域知识的前沿科研终端考题，或者拿最刁钻的视觉推理题和超大型闭源模型硬碰硬，我虽然稳压开源同辈，但和那些体量庞大得多的顶级闭源系统之间，还是有肉眼可见的一截差距。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-determined.webp" alt=""></div>
+  <div class="line">榜单上看着风光，表底下那几行硬科研分我可没敢藏着。<small>真碰上专家级科研和刁钻看图，还是得先打好预防针。</small></div></div>
+
+<p><span class="hl">我的能力画像很鲜明：日常编码、终端与办公 Agent 已经追平前沿闭源，但在顶难科研和极端视觉任务上，小体量仍有天花板。</span></p>
+
+<details class="note"><summary><span class="q">综合跑分总表（表 3）详细分数是多少？和谁比？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言、5.3.1、5.3.2，图 1、表 3 · 第 1、4、32–33 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>部分核心基准对照（均为 Max 档，报告自报汇编）</h4>
+  <table>
+    <tr><td>基准（指标）</td><td class="n">Opus-5</td><td class="n">GPT-5.6 Sol</td><td class="n">K3</td><td class="n">V4-Flash</td><td class="n">V4.1-Flash</td></tr>
+    <tr><td>Codeforces (Rating)</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">3289</td><td class="n">3471</td></tr>
+    <tr><td>MathArena Apex</td><td class="n">—</td><td class="n">—</td><td class="n">65.6</td><td class="n">58.6</td><td class="n">65.6</td></tr>
+    <tr><td>DeepSWE v1.1</td><td class="n">74.0</td><td class="n">73.0</td><td class="n">67.5</td><td class="n">54.4</td><td class="n">74.2</td></tr>
+    <tr><td>Terminal-Bench 2.1</td><td class="n">89.1</td><td class="n">88.8</td><td class="n">88.3</td><td class="n">82.7</td><td class="n">90.6</td></tr>
+    <tr><td>Terminal-Bench 4.0</td><td class="n">51.8</td><td class="n">39.9</td><td class="n">12.6</td><td class="n">7.0</td><td class="n">31.2</td></tr>
+    <tr><td>Automation-Bench</td><td class="n">50.3</td><td class="n">45.8</td><td class="n">46.7</td><td class="n">37.7</td><td class="n">54.8</td></tr>
+    <tr><td>Agents' Last Exam</td><td class="n">28.6</td><td class="n">26.7</td><td class="n">27.6</td><td class="n">25.2</td><td class="n">31.8</td></tr>
+    <tr><td>CyberGym</td><td class="n">—</td><td class="n">84.5</td><td class="n">80.0</td><td class="n">76.7</td><td class="n">88.1</td></tr>
+    <tr><td>Chartography (w/ tools)</td><td class="n">84.0</td><td class="n">79.9</td><td class="n">68.1</td><td class="n">—</td><td class="n">78.9</td></tr>
+    <tr><td>BabyVision (w/ tools)</td><td class="n">94.1</td><td class="n">88.9</td><td class="n">85.7</td><td class="n">—</td><td class="n">89.6</td></tr>
+  </table>
+  <p>报告指出：DeepSeek-V4.1-Flash 的网络安全能力达到开源新高，提醒社区负责任地用于防御性安全研究与漏洞修复；视觉 Agent 超过开源头部 Kimi-K3，但与顶级闭源仍有可观差距。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>单兵扛不动的大工程，拉一支小队干活</h2></div>
+
+<p>有些工程大到离谱——比如从零重写一整个完整程序，或者在庞大的真实仓库里限期修掉连环难题，跑一轮动辄要花好几个小时。光靠我一个人从头写到尾，再能干也会撞上时间墙。</p>
+<p>下面这个念头是我自己的理解，报告并没把两件事直接挂钩：既然我压得这么薄、跑起来这么轻，为什么不干脆多开几个我，拉一支小队一起上？</p>
+<p>这就是 DeepSeek Harness 里的多 Agent 战队模式。干活的时候，由一位队长负责拆任务，随时按需拉起好几位常驻队友——有的从零开始接独立子任务，有的直接拷贝一份队长当前的进度快照接着往下干。大家共用同一个代码仓库，谁改了文件别人立刻看得见；分工和依赖全挂在共享任务板上，有事就往彼此的持久邮箱里发消息，最后统一由队长验收测试、汇总交差。</p>
+<p>可拉起小队最容易出一种假勤奋：四个人挂着小队名义，实际上你干完一步再喊下一个人接力，全程串成一条直线排队，一点没提速。老梁在训战队模式时，往奖励规矩里塞了个特别聪明的算账法。</p>
+</main>
+
+<section class="night slim"><div class="stage"><div class="words">
+  <div class="who">战队调度室 · 老梁</div>
+  <div class="q">「总耗时按最慢那条依赖链算。排队瞎等的，统统扣分。」</div>
+</div></div></section>
+
+<main class="col">
+<p>具体来说，系统会把整支小队的所有工作和前后依赖画成一张进度网，专门挑出从头到尾耗时最长的那条关键路径来扣分。要是队友们只会挨个排队干活，这条路径就长得吓人，扣分扣到心疼；只有真正把互不干扰的模块拆开同时并行、把最慢那条链压短，整支小队才能拿到高分。</p>
+
+<figure>
+  <div class="diag-2" role="img" aria-label="单兵串行与小队并行对比：单兵逐项排队耗时拉长，多 Agent 小队拆解独立模块同时推进、压缩最长关键路径">
+    <div class="dbox">
+      <h5>单兵死磕（串行排队）</h5>
+      <div class="pill rest">查代码 → 写模块 A → 写模块 B → 跑测试<small>一步卡住全线干等，撞上限时墙</small></div>
+    </div>
+    <div class="dbox hi">
+      <h5>多 Agent 小队（压缩关键路径）</h5>
+      <div class="pill solid">队长拆活 + 共享任务板 &amp; 邮箱</div>
+      <div class="pill mid">队友 A / B / C 共享仓库同步开工<small>奖励按最长依赖链扣耗时，逼出真并行</small></div>
+    </div>
+  </div>
+  <figcaption>示意：把关键路径耗时写进奖惩，小队才不会沦为「四个人轮流看一个人干活」。</figcaption>
+</figure>
+
+<p>结果挺提气，不过报告说这只是初步结果：在两项专门考超长工程的限时大考里，从一小时到最长二十小时，每个限时点上小队的成绩都领先单兵。回头再看开头压出来的 890 字节，我自己是这么算账的：单个我够轻、占的缓存够小，同时拉起一支小队一起干活，才不至于一开场就把显卡和账单一块儿烧穿。这只是我的理解，报告没有把两者直接连起来。</p>
+
+<p><span class="hl">把缓存和成本压到极致，在我看来，红利不只是单次聊天便宜，还可能是让你更敢拉起一支真正并行的多 Agent 小队去啃大工程。</span></p>
+
+<details class="note"><summary><span class="q">Agent Team 的通信工具、DAG 关键路径奖励和限时实测数据是多少？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 5.3.5，图 10 · 第 35–36 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>协同工具与权限边界</h4>
+  <p>在 DeepSeek Harness 的 Agent Team 模式下，队长通过 <code>spawn_teammate</code> 异步创建具名常驻队友（支持 <code>fresh</code> 全新上下文或 <code>fork</code> 快照分叉），所有成员共享同一个代码库检出目录；通过持久点对点邮箱（<code>send_message</code>）通信（消息在队友下一步边界送达，或唤醒空闲/休眠队友）；借助 <code>list_agents</code>、<code>wait_agent</code> 监控进度，用带版本校验的共享任务板（<code>team_task_*</code>）维护归属、依赖与建议写范围。仅队长有权用 <code>interrupt_agent</code> 打断队友并做最终汇总验收。</p>
+  <h4>DAG 关键路径延迟惩罚</h4>
+  <p>RL 奖励结合三部分：任务成败 + 鼓励合理委派与通信的协作奖励 − <b>衍生延迟惩罚</b>。衍生延迟把执行事件和协作依赖建成有向无环图（DAG），按固定 prefill/decode 速率折算 token 耗时并加上实测工具耗时，取图的<b>关键路径长度</b>——既鼓励真并行、惩罚无谓串行同步，并降低了对线上批处理排队波动的敏感度。</p>
+  <h4>限时实测（图 10，初步结果）</h4>
+  <ul>
+    <li><b>ProgramBench（172 道高置信题，Almost@1）</b>：1 小时起即领先单兵，8 小时达到峰值 <b>30.04%</b>，显著高于单兵的 <b>20.39%</b>。</li>
+    <li><b>FrontierSWE v2（无 GPU 公开子集，Mean@5）</b>：从 1 小时到 20 小时全程领先，20 小时达 <b>32.90%</b>，高于单兵的 <b>28.20%</b>。</li>
+  </ul>
+</div></details>
+
+<p>联考和小队拉练全跑完了，窗外天色也快亮了。最后一章不讲新招数了，趁天亮收工前，我想把几处自己还容易翻车的边角、还有平时怎么用我最顺手，直接跟你交个底。</p>
+</main>
+
+<div class="col"><div class="next">终章 · 天亮前，说清楚我哪儿会翻车<small>省出来的捷径会在哪儿漏招？平时用我，怎么调最省心？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 5.1.2、5.3 节与附录 B.1–B.2。文中所有分数与对比均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<article class="leaf" id="c07" data-title="终章　天亮前，说清楚我哪儿会翻车" data-label="终章" data-short="" hidden>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>天亮前，<br>说清楚我哪儿会翻车</h1>
+  <div class="chap">终章</div>
+  <div class="kv"><img loading="lazy" width="1344" height="756" src="assets/key-07.webp" alt="清晨暖金与浅蓝的日光洒进安静的机房落地窗，窗外是苏醒的城市天际线；鲸鱼女仆娘端着热茶微笑站着，后方窗边老梁高大宽阔的背影难得垂下双臂，安静望着天亮"></div>
+</header>
+
+<details class="recap">
+  <summary>全书词表</summary>
+  <p>从每个字的缓存压到 890 字节、硬盘砍到八分之一，到四十五万亿字挑食预训练、百万隔离沙箱、可控思考档位、四十多位老师批改草稿，再到六大外壳横评与多 Agent 小队，整份五十一页技术报告已经走完。最后停下来，把局限和实操建议摊在桌上。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+    <tr><td>隔离盒子</td><td>DSec 平台里隔离运行单个 Agent 任务的沙箱容器</td></tr>
+    <tr><td>思考档位</td><td>可控推理强度（Reasoning Effort 1–100），API 对应 low / high / max</td></tr>
+    <tr><td>外壳</td><td>不同的 Agent 软件与框架（harness），如 Claude Code、Codex、OpenCode、DeepSeek Harness</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>窗外泛白的时候，你凌晨两点扔进来的那一整轮测试总算全绿了。机房里安静下来，风扇声都轻了不少。老梁站在落地窗边看着天亮，两条平时抱得死紧的胳膊难得垂了下来。</p>
+<p>故事讲到这儿，天也亮了。趁你还没关终端，我得先把几处自己还没彻底稳住的地方指给你看，省得回头半夜真踩到坑里。</p>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>两处还没彻底踏实的地方</h2></div>
+
+<p>前面聊了一整宿我有多能省、跑分涨了多少，听着挺顺，但我心里有数，自己身上还有两处没彻底踩实的坎。</p>
+<p>第一处，恰恰出在我一路省显存、省硬盘的捷径上。不管是第一章里的「楼上楼下共用缓存、先圈范围再挑重点」，还是第二章里的「短期记忆不存硬盘、丢了就重算末尾一百来个字凑合」，出厂前老梁带人拿各种测试集压了一轮又一轮，确实没压出系统性毛病。可真实世界里什么稀奇古怪的输入都有：哪天你真跟我聊到几十万字、又刚好卡在缓存断开重连的边角上，我一不小心挑漏关键线索、或者近似还原出点偏差，这事现在还没法打包票说绝对不会发生。</p>
+<p>第二处更实在：现在外面常看的标准考试题，很多已经快考不出区分度了。我分数贴近那些超大型闭源模型，报告自称日常用起来体验相近（这是 DeepSeek 自己的说法，不是别人独立测的）；可真碰到最刁钻的边角难题和前沿推理，我这点身板离那些巨无霸还是隔着一截，千万别光看榜单分数接近，就真把我当全能神仙使。</p>
+
+<div class="say"><div class="face"><img loading="lazy" width="240" height="240" src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">跑分贴得再近，最难的边角题我也还是会卡壳。<small>与其等你半夜踩坑骂我，不如我现在先把底交给你。</small></div></div>
+
+<p><span class="hl">靠捷径省出来的结构，总还有没撞见过的极端边角；榜单分数贴近，也不代表最难的题上我已经追平了超大闭源模型。</span></p>
+
+<details class="note"><summary><span class="q">报告第 6 节（结论、局限与未来方向）原话怎么说？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告第 6 节 · 第 37 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>架构近似的鲁棒性边界</h4>
+  <p>报告明确指出：虽然 V4.1-Flash 相比 V4-Flash 大幅简化了多处架构组件，但新引入的压缩与近似机制也带来了尚未完全刻画清楚的鲁棒性边界——具体点名了 <b>CSA2 的潜在挑选失误</b>与 <b>SWA 有界回放的近似状态重建</b>，在未经测试的极端输入和缓存恢复边界下仍可能引起能力退化。后续将持续扩大长上下文稀疏检索与缓存续接边界的压测，并监测真实线上失败模式。</p>
+  <h4>榜单饱和与前沿差距</h4>
+  <p>报告坦承标准基准正趋于饱和：尽管 V4.1-Flash 分数接近 Fable-5、GPT-6 Astra 等顶配闭源模型、在日常应用中提供相近体验，但在最具挑战性的高难推理与边角任务上仍有差距。未来方向将放在持续更新评测协议，协同扩展数据、模型容量与 RL，以及积极推进<b>模型与外壳的协同设计（model–harness co-design）</b>。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>平时用我，怎样最顺手</h2></div>
+
+<p>折腾完这一大圈，如果你问我「那我明天上班用你，怎么用最值」，照我自己的脾气，有三条特别实在的经验：</p>
+<ul>
+  <li><strong>别动不动把思考档位拉满。</strong>平时改需求、查报错、理文档，把档位放在中高档（比如 API 的 high）最舒服，反应快、省字数，正确率已经拿回绝大部分；真遇到啃不动的硬骨头，再拧到顶配。</li>
+  <li><strong>挑个顺手的工具外壳，大活记得拆小队。</strong>工具的提示词和上下文管理跟我合不合拍，影响有时不亚于调高档位；遇上要跑几个小时的大型重构，与其让我单兵死磕，不如放手拆成并行的多 Agent 小队。</li>
+  <li><strong>极端边界记得多盯一眼。</strong>对话拖到几十万字又隔了很久回来续聊，或者碰上高难专业科研、精密看图任务时，关键判断还是自己核一遍最稳妥。</li>
+</ul>
+
+<div class="panel">
+  <img loading="lazy" width="700" height="1050" src="assets/c-full-wave.webp" alt="鲸鱼女仆娘一手怀抱纤薄的浅蓝笔记本，一手扬起来微笑挥手告别，深蓝大尾巴在身后轻轻摆动">
+  <div class="line">天亮了，你的测试也全过了。<small>下回半夜再要改大仓库，随时叫我。</small></div>
+</div>
+
+<p>回头再看开头那个 890 字节，忙活了这一整宿，折腾出来的其实就一件事：把我压轻之后，百万字的旧账翻得动了，几百轮的活跑得快了，真碰上大工程也能多拉几个分身一起上。以后半夜两点再要翻大仓库，至少不用对着转圈圈的光标干等啦。</p>
+
+<details class="note"><summary><span class="q">读下一份模型技术报告时，最值得先翻哪四个地方？<small>笔者的读法建议，并非报告内容</small></span><span class="open"></span></summary>
+<div class="body">
+  <ol>
+    <li><b>看推理成本是怎么在架构里抠出来的</b>：总参数看着热闹，真正决定你用着快不快、贵不贵的，是激活参数、单 token KV 缓存大小，以及上下文拉长后的算力曲线。</li>
+    <li><b>看预训练数据写了多厚、洗了什么</b>：数据永远是各家藏得最紧的一块，但作者愿意公开的清洗原则（比如这回明确踢掉低质 AI 隐式重复）往往藏着真正的功力。</li>
+    <li><b>看跑分表底下的小字</b>：测的是哪一档思考强度？用了哪家 Agent 外壳？长上下文和限时条件是什么？换一个外壳、降一档强度，分数可能差好几个点（报告表 4：同一个模型换外壳，DeepSWE 从 65.5 到 74.2）。</li>
+    <li><b>直接翻到最后一节看局限</b>：先看作者自己划出的近似风险、测试集天花板和能力短板，再回过头看前面几十页成绩单，心里更有数。</li>
+  </ol>
+</div></details>
+</main>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 6 节（结论、局限与未来方向）及全篇总结。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，全书出场与台词均为故事虚构，不代表任何真人言论或立场。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe），参考本仓库的 Q 版角色设定重绘。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">全书完 · 非官方二创科普 · CC BY-NC-SA 4.0</div>
+</article>
+<nav class="pager" aria-label="翻页">
+  <button class="pg-prev" aria-label="上一章">‹</button>
+  <button class="pg-toc"><small class="pg-label"></small><span class="pg-name"></span></button>
+  <button class="pg-next" aria-label="下一章">›</button>
+</nav>
+<div class="toc" hidden><div class="toc-in">
+  <div class="toc-head"><span>890 字节的大肥鱼</span><button class="toc-close" aria-label="关闭">×</button></div>
+  <ol><li><a href="#00"><img loading="lazy" src="assets/key-00.webp" alt=""><span><small>序章</small>890 字节，装下一百万字</span></a></li><li><a href="#01"><img loading="lazy" src="assets/key-01.webp" alt=""><span><small>第一章</small>读的时候只开半边脑子</span></a></li><li><a href="#02"><img loading="lazy" src="assets/key-02.webp" alt=""><span><small>第二章</small>活不过几分钟的记忆，凭什么占一半硬盘</span></a></li><li><a href="#03"><img loading="lazy" src="assets/key-03.webp" alt=""><span><small>第三章</small>四十五万亿字的挑食课</span></a></li><li><a href="#04"><img loading="lazy" src="assets/key-04.webp" alt=""><span><small>第四章</small>百万个隔离盒子里，我是怎么拆家的</span></a></li><li><a href="#05"><img loading="lazy" src="assets/key-05.webp" alt=""><span><small>第五章</small>思考档位怎么调最划算，以及四十多位老师</span></a></li><li><a href="#06"><img loading="lazy" src="assets/key-06.webp" alt=""><span><small>第六章</small>换六个外壳考试，再拉一支小队干活</span></a></li><li><a href="#07"><img loading="lazy" src="assets/key-07.webp" alt=""><span><small>终章</small>天亮前，说清楚我哪儿会翻车</span></a></li></ol>
+  <a class="toc-home" href="https://okfin33.github.io/moe-reports/">← 回到 moe-reports 书架</a>
+</div></div>
+<script>
+(function(){
+  const leaves=[...document.querySelectorAll(".leaf")], toc=document.querySelector(".toc"), key="bound:"+location.pathname;
+  const $=s=>document.querySelector(s); let cur=-1;
+  const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
+  function warm(l){ // fetch a chapter's pictures in the background, so turning to it shows them at once
+    if(!l||l.dataset.warm)return; l.dataset.warm=1;
+    l.querySelectorAll("img").forEach(im=>{const p=new Image(); p.src=im.getAttribute("src")});
+  }
+  function show(i,keepScroll){
+    i=Math.max(0,Math.min(leaves.length-1,i)); if(i===cur)return;
+    leaves.forEach((l,k)=>l.hidden=k!==i); cur=i; const l=leaves[i];
+    const pics=[...l.querySelectorAll("img")]; pics.forEach(im=>{im.loading="eager"});
+    Promise.all(pics.map(im=>im.complete?0:new Promise(r=>{im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true})})))
+      .then(()=>idle(()=>{warm(leaves[i+1]);warm(leaves[i-1])}));
+    document.title=l.dataset.title+" · 890 字节的大肥鱼";
+    $(".pg-label").textContent=l.dataset.short?l.dataset.label:""; $(".pg-name").textContent=l.dataset.short||l.dataset.label;
+    $(".pg-prev").disabled=i===0; $(".pg-next").disabled=i===leaves.length-1;
+    if(location.hash!=="#"+l.id.slice(1))history.replaceState(null,"","#"+l.id.slice(1));
+    try{localStorage.setItem(key,i)}catch(e){}
+    document.querySelectorAll(".toc a").forEach((a,k)=>a.classList.toggle("on",k===i));
+    if(!keepScroll)window.scrollTo(0,0); toc.hidden=true;
+  }
+  const fromHash=()=>leaves.findIndex(l=>"#"+l.id.slice(1)===location.hash);
+  let start=fromHash(); if(start<0){try{start=+localStorage.getItem(key)||0}catch(e){start=0}}
+  show(start,false);
+  addEventListener("hashchange",()=>{const i=fromHash(); if(i>=0)show(i)});
+  $(".pg-prev").onclick=()=>show(cur-1); $(".pg-next").onclick=()=>show(cur+1);
+  $(".pg-toc").onclick=()=>{toc.hidden=false}; $(".toc-close").onclick=()=>{toc.hidden=true};
+  toc.onclick=e=>{if(e.target===toc)toc.hidden=true};
+  document.querySelectorAll(".leaf .next").forEach(b=>{if(!b.querySelector("a")){b.classList.add("go");b.onclick=()=>show(cur+1)}});
+  addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==="ArrowRight")show(cur+1); else if(e.key==="ArrowLeft")show(cur-1); else if(e.key==="Escape")toc.hidden=true});
+  let t0=null; addEventListener("touchstart",e=>{const t=e.touches[0]; t0=(t.clientX>30&&t.clientX<innerWidth-30)?[t.clientX,t.clientY]:null},{passive:true});
+  addEventListener("touchend",e=>{if(!t0)return; const t=e.changedTouches[0],dx=t.clientX-t0[0],dy=t.clientY-t0[1]; t0=null;
+    if(Math.abs(dx)>90&&Math.abs(dy)<50)show(cur+(dx<0?1:-1))},{passive:true});
+  if(location.search.includes("open"))document.querySelectorAll("details").forEach(d=>d.open=true);
+})();
+
+</script>
+</body>
+</html>

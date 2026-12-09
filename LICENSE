@@ -22,13 +22,16 @@ SOFTWARE.
 
 ---
 
-This licence covers the code, text and illustrations in this repository.
+This licence covers the code, text and illustrations in this repository, except as listed below.
 Third-party material keeps its own licence:
 
 - The DeepSeek, GPT and Claude chibis in cast/ are redrawn from designs by
   ZipZipPipe (https://space.bilibili.com/4168597; DeepSeek's original character
   by 上善无形, https://space.bilibili.com/4456176) and are licensed
   CC BY-NC-SA 4.0, as their author requires; no commercial use.
+- The book in books/deepseek-v4-1-flash/ (its text and illustrations) uses the
+  DeepSeek character as drawn by ZipZipPipe (original character by 上善无形) and
+  is therefore licensed CC BY-NC-SA 4.0, like the cast/ chibis; no commercial use.
 - MiniMax M4's look is "MiniMax Code 章鱼娘" from MiniMax's official desktop-pet
   plugin MiniMax Pet (github.com/MiniMax-AI/MiniMax-Code-MiniApps,
   plugins/minimax-ai/minimax-pet), Copyright (c) 2026 MiniMax, MIT licence:

@@ -1,0 +1,15 @@
+Use your image generation tool (never draw with code). Save each image as PNG at the exact path, highest resolution available.
+
+Character reference (keep her design identical in every image):
+- Design reference (chibi version of the community DeepSeek whale maid "蠢萌大肥鱼", based on designs by 上善无形 and ZipZipPipe, CC BY-NC-SA 4.0): cast/assets/chibi-deepseek.webp
+- Proportion, framing, and rendering style reference (match this exact anime gacha-illustration style, lineart weight, soft cel shading, and white-background portrait/bust framing — NOT her outfit or species): books/minimax-m4/assets/c-full.webp and books/minimax-m4/assets/c-bust-smug.webp
+
+THE CHARACTER (keep identical in every image): a cute, slightly derpy-charming ("蠢萌大肥鱼") teenage whale maid girl at normal anime proportions (about 6.5–7 heads tall). Long wavy hair fading smoothly from deep ocean navy at the top to sky/ice blue at the tips, with one bouncy navy ahoge on top; big expressive ocean-blue eyes with glossy highlights; two small dark-navy whale-fin ears sticking out from the sides of her head (pale cream underside); a white frilled lace maid headband with a small light-blue ribbon bow on the left side; a dark-navy long-sleeved Victorian maid dress with crisp white frilled cuffs, white collar/bib with a dark-navy bow tie and a small blue gem at the center, a fitted navy waist sash with gold buttons, a crisp white frilled apron with a tiny embroidered dark-navy whale icon on the lower right of the apron, white frilled socks, and dark-navy Mary Jane shoes; and a big, plump, glossy dark-navy whale tail (pale blue-grey underside) curving out playfully from behind her skirt. Personality: adorable, slightly goofy and food-motivated ("蠢萌大肥鱼"), lazy-clever, smug when she finds a shortcut, secretly super reliable.
+
+RENDERING STYLE for all character images: polished modern anime illustration matching books/minimax-m4/assets/c-full.webp — crisp thin warm-dark line art, soft cel shading with gentle gradients, glossy hair highlights, warm soft light, clean silhouette edges. Pure solid white background (#FFFFFF), no floor shadow, no text, no letters, no numbers, no logo, no watermark, no signature.
+
+Batch 1 (generate these two first):
+1. books/deepseek-v4-1-flash/production/out/c-full.png — portrait orientation (about 2:3), full body from head to shoes: standing in a lively slight three-quarter view, one hand resting proudly on her hip, the other hand giving a cheerful confident peace/point gesture near her cheek, bright playful slightly smug smile, her plump dark-navy whale tail curving prominently behind her skirt.
+2. books/deepseek-v4-1-flash/production/out/c-bust-smug.png — portrait orientation (about 3:4, matching the exact crop and head position of books/minimax-m4/assets/c-bust-smug.webp so the head is centered horizontally and around the upper 20-25% vertically): mid-thigh/waist-up portrait facing the viewer straight on, arms relaxed at sides, plump whale tail peeking out behind her skirt, playful smug grin with sparkling blue eyes ("hehe, I found a clever shortcut").
+
+When done, list each saved path with its pixel size.

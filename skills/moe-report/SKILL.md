@@ -74,7 +74,7 @@ compatibility: Works inside a clone of https://github.com/OKFin33/moe-reports. N
 1. 其余各章分批写，每批两三章，写完给用户看截图；用户没意见就继续。
 2. 全书写完：通读一遍查前后说法是否一致，再跑 `cite`、`fonts`、`book`、`single`（离线单文件版），`social`（发帖配图和链接预览图，改 `books/<书>/social.html` 选画面）。
 3. 问用户要不要发成网页。要发的话，网址写进 `source.json`，跑 `meta`，再按用户的 GitHub 账号说明怎么开 Pages。推送、公开、发帖都先问用户。
-4. 把书加进书架：README 的「书架」表格和 `shelf.html` 的书目卡片各加一本。书架上第一次有两本书时，网站根目录的 `index.html` 从「直接打开第一本」换成书架页（照 `shelf.html`）。
+4. 把书加进书架：网站首页（根目录的 `index.html`）加一张书目卡片，README 的「书架」表格加一行；书的 `source.json` 里 `home` 写网站首页的地址。
 
 ## 构建命令
 

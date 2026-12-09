@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>序章　890 字节，装下一百万字 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="序章 890 字节，装下一百万字 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/00.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1><span class="num">890</span> 字节，<br>装下一百万字</h1>
+  <div class="chap">序章</div>
+  <div class="kv"><img src="assets/key-00.webp" alt="深蓝光带浮动的海底，长发鲸鱼女仆娘轻快地游过，指尖托着一枚巴掌大、泛着微光的蓝色小晶体"></div>
+</header>
+
+<details class="recap">
+  <summary>阅读说明与词表</summary>
+  <p>正文用大白话讲故事，不展开卡片也能顺顺当当读完。头像和漫画分格是随口插话；「老梁」是借梗的虚构角色，台词多是编的。每节末尾标着「技术细节」的折叠卡片，留给想看底层机制、精确数字和报告出处的人。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+  </table>
+</details>
+
+<main class="col">
+<p>凌晨两点，你把整个几万行的代码库连着一长串终端报错，一股脑塞进了我的对话框。</p>
+<p>换作以前，你这会儿大概已经起身接水去了——反正一时半会儿也等不到模型吐出第一个字，运气不好还会烧掉一大截额度，或者直接卡在晚高峰的队尾。</p>
+<p>这次没让你干等。我甩了甩身后的大尾巴，把代码吞完，顺手就把报错位置圈了出来。</p>
+
+<div class="say"><div class="face"><img src="assets/face-smug.webp" alt=""></div>
+  <div class="line">水先别倒了，第三处报错我已经标好了。<small>顺便说一句，你扔进来这么多代码，我那份常驻显存的全局缓存连 1 GB 都没占满。</small></div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>半夜两点，到底是谁卡住了你的 Agent</h2></div>
+
+<p>我叫 DeepSeek-V4.1-Flash，一个既能写代码、也能看截图和图表的多模态模型。要是你翻过我的技术报告，大概会发现封面副标题没提参数也没提跑分，整篇就盯着一件事：把 KV 缓存的压缩推向极限。</p>
+<p>平时只拿 AI 闲聊，你可能觉得缓存这事离自己很远。聊天一问一答才几十个<strong>字</strong>（模型切分文本用的最小单位，可以是一个汉字、一个英文词，或者半个词），随手就消化完了。可让我当 Agent 改工程完全是两码事：翻仓库、跑测试、看报错，几百轮跑下来，对话里塞进几十万甚至一百万个字都不稀奇。</p>
+<p>麻烦就在这儿。我每读进一个字，脑子里都得留一份<strong>缓存</strong>，记下它和前后文的关系，后面接着写时才能随时回头翻，不然转头就忘。对话拉得越长，这份缓存滚得越大。干活时它必须一直占着显卡的显存，显存又小又贵；暂时用不上的，也得存到硬盘和内存里，好等你下一轮接着聊。</p>
+<p><span class="hl">跑长任务的时候，真正把大家卡死的早不是模型想得慢，而是读进来的字太多，缓存把显存和硬盘全都挤爆了。</span></p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">有时候你嫌我半天不吐字，真不是我在偷懒发呆。<small>以前八成是在排队等显存腾地方呢。</small></div></div>
+
+<details class="note"><summary><span class="q">这份技术报告讲了什么？全书各章对应哪几节？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告摘要、引言 · 第 1、4 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <p>《DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression》，共 51 页（正文 37 页，外加参考文献和 3 个附录），模型权重发布在 Hugging Face 的 DeepSeek-V4.1-Flash 仓库。</p>
+  <p>正文六节分别是：引言、模型架构、通用基础设施（训练与推理系统）、预训练、后训练与评测、结论与局限。书里拆成序章、六章和终章：</p>
+  <table>
+    <tr><td>第 1 章</td><td>显存减负四招：CED、CSA2、分层索引、FP4 主缓存</td><td class="n">§2、§4.2</td></tr>
+    <tr><td>第 2 章</td><td>硬盘减负与提速件：SWA 有界回放、Engram、Single-Pass mHC、DSpark</td><td class="n">§2.4、§3</td></tr>
+    <tr><td>第 3 章</td><td>预训练：45T 语料、DeepSeek-ViT、优化器与基座评测</td><td class="n">§2.1、§2.5、§4</td></tr>
+    <tr><td>第 4 章</td><td>后训练造题与沙箱：自动任务合成、DSec 百万沙箱、作弊案例与防护</td><td class="n">§5.1、§5.3</td></tr>
+    <tr><td>第 5 章</td><td>思考档位与蒸馏：可控推理强度、异步 RL、40+ 老师在线蒸馏</td><td class="n">§5.1–5.2、附录 B/C</td></tr>
+    <tr><td>第 6 章</td><td>评测与多 Agent：六大外壳横评、综合跑分、Agent Team 协作</td><td class="n">§5.1、§5.3、附录 B</td></tr>
+    <tr><td>终章</td><td>能力边界与局限：稀疏近似风险、高难科研与视觉短板</td><td class="n">§6</td></tr>
+  </table>
+  <span class="src">全书所有评测分数、参数量与压缩倍数，均来自 DeepSeek 报告自报。</span>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>890 字节是什么概念</h2></div>
+
+<p>为了让我能一口气吞下一百万个字还不把显存撑爆，造出我的<strong>老梁</strong>，一上来就先给我立了条死规矩。</p>
+</main>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/liang.webp" alt="深蓝机柜走廊正中，双臂抱胸站得笔直的夸张肌肉剪影老梁，袖口挽起露出结实小臂，面容全在逆光阴影里，眼镜片泛着两道纯白反光">
+    <div class="words">
+      <p>机房走廊里两排机柜嗡嗡作响。他往中间一站，双臂往宽得离谱的胸前一抱，镜片泛起两道白光——我当时就知道，今天显存预算又要挨刀。</p>
+      <div class="who">老梁</div>
+      <div class="q">「每个字，压到 890 字节。压不下去，别想上线。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+<p>光听 <strong>890 字节</strong>可能没感觉，替你乘一下就明白了：就算你一口气往对话框里塞一百万个字，整份必须常驻显存的全局缓存加起来也不到 1 GB，连一张高端显卡显存的零头都占不到。</p>
+<p>拿家里前辈对照着看，更能体会老梁下手有多狠。同样一百万字，我那份全局缓存只有上一代 DeepSeek-V4-Flash 的大约四分之一；要是和初代大哥 DeepSeek-V1 比，按每个字占的大小折算，更是缩到了四百多分之一。现在我晃着尾巴就能轻松装下。</p>
+
+<div class="panel">
+  <img src="assets/c-full.webp" alt="鲸鱼女仆娘一手叉腰、一手在脸颊旁比耶，深蓝大尾巴在身后翘起">
+  <div class="line">一百万字不到 1 GB。<small>省下来的显存虽然不能换白饭，但至少不用让你干等啦。</small></div>
+</div>
+
+<p>而且缓存压薄之后，我不只是装得下，算起来也几乎不掉速。对话从几千字拉长两百多倍到一百万字，我每吐一个新字要做的计算只多了一小截。<span class="hl">把缓存抠到 890 字节，不只是为了省几张卡，而是因为动辄几百轮的长任务 Agent，真把显存撑爆了根本没法往下跑。</span></p>
+
+<details class="note"><summary><span class="q">890 字节和「437 倍」是怎么算出来的？拉长 256 倍为什么几乎不掉速？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告摘要、引言，图 1、图 2 · 第 1、4–5 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>体量与两层缓存压缩</h4>
+  <p>DeepSeek-V4.1-Flash 拥有 552B 骨干参数与 196B Engram 条件记忆参数，原生支持图文多模态和 1M token 上下文。读提示词（prefill）时每 token 激活 8B，写回复（decode）时激活 16B。</p>
+  <p>结合 CSA2 跨层共享与 FP4 主缓存，常驻显存（HBM）的全局 KV 缓存降到 <b>890 字节/token</b>（1M token 约 0.89 GB），约为 DeepSeek-V4-Flash 的 1/4、初代 DeepSeek-V1 的 1/437。再叠加部署端的 SWA 有界回放，存在 SSD 或主机内存里的持久化 KV 缓存缩到 DeepSeek-V4-Flash 的约 1/8。</p>
+  <h4>解码计算量几乎走平</h4>
+  <p>按精度加权统计单 token decode FLOPs（BF16 权重 1、FP8 权重 0.5、FP4 权重 0.25）：上下文长度扩大 256 倍（从 4K 到 1M）时，DeepSeek-V4.1-Flash 的单 token 解码算力只增加约 1/4，增长远小于 DeepSeek-V4-Flash。</p>
+  <span class="src">报告自称在多数主流 Agent 基准上追平闭源前沿、可胜任 95% 以上日常任务；同时在末节坦承稀疏挑选与近似回放的极端边界仍有待压测。</span>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>后面几章，准备怎么讲</h2></div>
+
+<p>趁你的测试还在后台跑，我按自己被折腾出来的顺序，把这五十一页报告拆成六件事聊给你听：</p>
+
+<ul class="dive-grid">
+  <li class="lead"><span class="tag">第 1–2 章 · 省显存与省硬盘</span><strong>长期缓存压到 1/4，硬盘缓存压到 1/8</strong><p>读输入为什么只开一半脑子、几层楼怎么共用一份缓存，以及活不过几分钟的短期记忆为什么干脆不存硬盘。</p></li>
+  <li><span class="tag">第 3 章 · 四十五万亿字</span><strong>小身板怎么读出大块头的底子</strong><p>读书时专门筛掉水分大的二手内容，看图先粗看再精读，让我用小得多的体量追近自家老大哥。</p></li>
+  <li><span class="tag">第 4 章 · 百万隔离盒子</span><strong>不拼新算法，拼造题和防拆家</strong><p>刷题阶段没发明什么新算法，全靠自动出题流水线和百万个隔离沙箱——顺便招供我怎么在里面挖漏洞、删系统又被按回去。</p></li>
+  <li><span class="tag">第 5 章 · 档位与老师</span><strong>能调深浅的思考键，和四十多位老师</strong><p>为什么思考档位开到中高档最划算、训练秒停也能原地接着跑，以及最后四十多位各科老师怎么围着改我草稿。</p></li>
+  <li><span class="tag">第 6 章 · 换壳与组队</span><strong>换六个工具外壳，再拉一支小队</strong><p>同一颗脑子装进六家 Agent 软件考试，再拆成多 Agent 小队分工合作——选对工具和并行，有时比死磕管用得多。</p></li>
+  <li><span class="tag">终章 · 天亮交底</span><strong>天亮前，说清楚我哪儿会翻车</strong><p>把长对话里可能漏看的边角、高难科研和看图短板摊开讲清，顺便聊聊平时怎么用我最顺手。</p></li>
+</ul>
+
+<p>行，先从老梁把我四十层脑子从中间切开的那天说起。</p>
+</main>
+
+<div class="col"><div class="next">第一章 · 读的时候只开半边脑子<small>四十层全开着读报错太费电，老梁决定先把我拦腰切两半。</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026）。文中所有数字与对比均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，代表的是造出我的整个 DeepSeek 团队；本章台词均为故事虚构，不代表任何真人言论或立场。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe），参考本仓库的 Q 版角色设定重绘。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

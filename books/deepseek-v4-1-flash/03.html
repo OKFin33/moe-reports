@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三章　四十五万亿字的挑食课 · 890 字节的大肥鱼</title>
+<!-- share -->
+<meta name="description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第三章 四十五万亿字的挑食课 · 890 字节的大肥鱼">
+<meta property="og:description" content="把 DeepSeek-V4.1-Flash 的 51 页技术报告改写成二次元科普小书：DeepSeek-V4.1-Flash 第一人称，讲她怎样把长上下文记忆压到极致、在百万沙箱里练成 Agent 高手。非官方二创科普。">
+<meta property="og:url" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/03.html">
+<meta property="og:image" content="https://okfin33.github.io/moe-reports/books/deepseek-v4-1-flash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /share -->
+<link rel="stylesheet" href="book.css">
+</head>
+<body>
+
+<header class="cover">
+  <div class="series">890 字节的大肥鱼</div>
+  <h1>四十五万亿字的<br>挑食课</h1>
+  <div class="chap">第三章</div>
+  <div class="kv"><img src="assets/key-03.webp" alt="明亮的工作室里，鲸鱼女仆娘俯身看着宽大桌面上的金色细筛：发灰皱巴的重复废纸被筛进废纸篓，鲜亮的代码页和彩色图表顺畅流过；身旁悬浮着一只举着放大镜观察图表的迷你小圆机器人"></div>
+</header>
+
+<details class="recap">
+  <summary>前情提要与词表</summary>
+  <p>显存和硬盘缓存分别压到上一代的四分之一和八分之一，又配齐了外置词典、层间一趟搬运和猜词小草稿。省电的身体搭好了，这一章轮到正式读书（预训练）。</p>
+  <table class="gloss">
+    <tr><td>老梁</td><td>造出我的人（借梁文锋与「梁武峰」肌肉梗的虚构角色）</td></tr>
+    <tr><td>字</td><td>token：模型切分文字的最小块，可能是一个汉字、一个英文词或半个词</td></tr>
+    <tr><td>缓存</td><td>KV 缓存：模型读过前文后留下的记忆记录，避免每写一个字都重算前文</td></tr>
+    <tr><td>专家</td><td>混合专家（MoE）里的计算单元，每层有很多位，但每个字只叫醒最对口的那几位</td></tr>
+    <tr><td>短期记忆</td><td>滑动窗口注意力（SWA）的本地缓存，只盯紧手边最近一百来个字</td></tr>
+    <tr><td>外置词典</td><td>Engram 条件记忆：196B 查表参数，把死记硬背的知识从算力里剥出来</td></tr>
+  </table>
+</details>
+
+<section class="night">
+  <div class="stage">
+    <img src="assets/liang-call.webp" alt="学习室墙上的宽幅显示器接通了老梁的视频通话：屏幕里他抱臂站在深蓝机柜走廊中，宽肩肌肉撑满画面，脸藏在暗影里，眼镜片泛着白光">
+    <div class="words">
+      <p>正式开始读书第一天，我刚把书单拉到面前，墙上的大屏就弹出了老梁的视频通话。</p>
+      <div class="who">视频通话 · 老梁</div>
+      <div class="q">「别人用弱模型生成的二手文本、烂机翻，一条不留，全筛掉。」</div>
+    </div>
+  </div>
+</section>
+
+<main class="col">
+  <div class="say"><div class="face"><img src="assets/face-think.webp" alt=""></div>
+    <div class="line">「四十五万亿字都嫌不够吃，还要往外倒掉一大堆？」</div></div>
+
+<!-- 01 -->
+<div class="sec"><span class="n">01</span><h2>为什么宁可倒掉，也不吃二手饭</h2></div>
+
+<p>外行常以为给大模型喂书，原则就是「越多越好」，把整个互联网一股脑灌进去就行。其实书单铺到四十五万亿字这么大，真正要防的已经不是吃不饱，而是吃坏肚子。</p>
+<p>这两年网上到处都是弱模型批量生成的文章和粗糙的机器翻译。表面上看，它们句式通顺、字数管够，好像都是新数据；可老梁把这类内容直接定性成「隐式重复」——它们没带来任何新信息，只是把早就存在的内容换个低质说法倒腾了一遍。长年累月吃这种二手饭，不光占着宝贵的训练预算，时间一长，还可能反而有害。</p>
+<p>所以这份书单狠心筛掉了换汤不换药的二手文和烂机翻，请各行各业专家一条条定好坏标准，把新开源的代码仓库、提交记录、各种库和新出的框架补进来。排书也像玩俄罗斯方块一样，把长短文章严丝合缝拼满，几乎不留空位白烧算力。</p>
+<p>还有一个很省事的决定：我没有先按「每个字全看一遍」的传统办法热身，而是从第一步起，就直接在六万多字的长度上按第一章那套「挑着看」的法子从零开读，读到后段再一口气拉到一百万字。打第一天起就习惯省电看书，后面根本不用折腾适应期。</p>
+
+<p><span class="hl">书读到四十五万亿字，拉开差距的早不是谁喂得更杂，而是谁舍得把没营养的「隐式重复」坚决挑出去。</span></p>
+
+<details class="note"><summary><span class="q">45 万亿 token 的书单怎么搭？预训练阶段具体怎么跑？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言、4.1、4.2、4.2.2 · 第 4、20–22 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>数据配比与隐式重复过滤</h4>
+  <p>DeepSeek-V4.1-Flash 在总计 <b>45T token</b> 的原生多模态语料上预训练，纯文本与多模态数据的 token 比例为 <b>7:1</b>（重叠样本优先保留多模态版本）。</p>
+  <p>报告特别强调，数据筛选不再只看单条样本得分，而是看不同语料合在一起带来的整体信息增益，并明确剔除弱模型生成内容和低质量机翻——称之为<b>隐式重复（implicit duplication）</b>，认为它们可能在长程训练中变得有害。代码侧重点补充了最新开源仓库、提交记录、依赖库与新兴框架；改进后的最佳适配打包算法把填充率压到了 10<sup>−4</sup> 以下。</p>
+  <h4>从零稀疏、全程稳定</h4>
+  <p>预训练从第 0 步就在 64K 序列长度上直接启用稀疏注意力（无稠密热身），并在 34T token 处扩展到 <b>1M</b> 长度。全流程固定批大小 1.006 亿 token，前 2,000 步线性升温至 2.6×10<sup>−4</sup> 并保持到 28T，28T–40T 余弦衰减至 2.6×10<sup>−5</sup> 并保持到 45T，全程零训练不稳定。关于各数据源的具体占比，报告没有公开（这也是预训练章节相对较薄的地方）。</p>
+</div></details>
+
+<!-- 02 -->
+<div class="sec"><span class="n">02</span><h2>看图先看糊的，再请个临时陪练</h2></div>
+
+<p>光会读代码还不够，如今做前端页面、看报错截图、读专业财报图表，都得有一双好使的眼睛。为了让我原生就能看图，团队专门从零训了一套视觉模块。</p>
+<p>刚开始搜集图文资料时，大家发现早年的爬虫太偏心纯文本了，图片漏掉一大堆，只好回到公开网页库重新抓一遍。可处理图片比处理纯文字费 CPU 也费硬盘，全下载下来再挑太烧钱，于是改成一层层加严过滤：先用便宜的统计规则筛掉明显没用的网页，只给留下的拉图片，再用一个小视觉模型逐条打分，连被筛掉的网页里有用的单图都会回收再利用。</p>
+<p>更有意思的是练眼力的两步法。第一步，先拿海量图文配对粗略认世界，而且故意把图片全压成糊糊的小图来看。团队做过对比实验：在这个阶段硬塞高清大图，算力明显多烧一截，对最终成品的帮助却微乎其微。</p>
+<p>等到基础轮廓认熟了，才进第二步精读：临时给我这双眼睛接上一个只有我零头大小的轻量语言模型当陪练，专门拿高清图表、图像说明和文字识别题往死里练细节。等这双眼睛练得连密密麻麻的小字都能一眼看清，那个小陪练直接退役卸掉，只把练好的眼睛正式装到我身上。</p>
+
+<div class="say"><div class="face"><img src="assets/face-deadpan.webp" alt=""></div>
+  <div class="line">临时陪练练完就被卸掉了。<small>不过它帮忙练出来的眼力，倒是实打实留在我身上了。</small></div></div>
+
+<p>装上眼睛后，还有个小插曲。图片切出来的视觉块和普通文字脾气不一样，如果混在一起算专家工作量，容易出现文字扎堆挤爆某些专家、图片又偏去挤另一些专家。老梁干脆给图片和文字各发一张独立的排班表，各管各的均衡，两边都顺当了。</p>
+
+<p><span class="hl">练眼力不用一上来就拿高清图硬烧算力：先用小图认世界，再挂个临时小模型专攻高清细节，省钱又扎实。</span></p>
+
+<details class="note"><summary><span class="q">视觉编码器 DeepSeek-ViT 怎么练？图文怎么分开均衡专家？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告 2.1.1、2.5、3.1.1、4.1、4.2.1、4.2.2、4.3 · 第 8、14、16、20–23 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>DeepSeek-ViT 架构与两阶段训练</h4>
+  <p>自研视觉编码器 <b>DeepSeek-ViT</b> 共 32 层（隐藏维 1024、16 头、patch 14），用 2D-RoPE 支持任意分辨率，用线性投影替代卷积以适配 Muon 优化器，送入语言骨干前经 3×3 pixel-unshuffle 将视觉 token 数压掉 9 倍，最高支持约 1344×1344 分辨率。</p>
+  <ol>
+    <li><b>对比预训练</b>：在约 47B 网页 alt-text 图文对上用 SigLIP 损失训练，分辨率上限压在 <b>224×224</b>（实验证明此时升分辨率对最终模型增益极小）。</li>
+    <li><b>自回归精调</b>：临时连接一个 <b>4B MoE 语言模型</b>，在 236B 图表、OCR、说明等 token 上以 544×544 至 1344×1344 分辨率精练细节；练完丢弃 4B 模型，只保留优化后的视觉编码器。</li>
+  </ol>
+  <p>主干 45T 预训练前期冻结视觉编码器，直到学习率衰减阶段再解冻联训。多模态数据清洗中采用了 SmolVLM 做图文交错质量打分；超长多模态训练则采用视觉编码器解耦执行与跨 CP rank 均衡分片读图。</p>
+  <h4>模态独立无辅助损失负载均衡</h4>
+  <p>MoE 里为图像 token 和文本 token 各自维护一套专家修正偏置，路由选专家时按模态分别纠偏、独立更新，但加权输出仍用原始路由分数，避免图文互相挤占专家导致训练不稳。</p>
+</div></details>
+
+<!-- 03 -->
+<div class="sec"><span class="n">03</span><h2>小身板，怎么贴近自家大块头</h2></div>
+
+<p>啃完这四十五万亿字，我从书库里走出来参加了第一次摸底考。考场里摆着两位自家前辈的基座成绩：一位是上一代同体量的 DeepSeek-V4-Flash，另一位是块头大得多的老大哥 DeepSeek-V4-Pro。</p>
+<p>按常理，体量差这么多，我能把上一代同门甩开就不错了。结果卷子改出来，我自己都有点意外：我每次干活唤醒的参数量，只有老大哥 DeepSeek-V4-Pro 的大约<strong>四分之一</strong>，总参数也只有人家的三分之一左右，可在世界知识上跟老大哥打了个平手；推理和写代码的好几项也接近、甚至略超，只有个别项目（比如纯靠死记的 SimpleQA、长文本理解）还落在后面。拿家里内部没公开过的研发文档和学术资料，测预测下一个字有多吃力，我的成绩是几位里最好的。</p>
+
+<div class="say"><div class="face"><img src="assets/face-proud.webp" alt=""></div>
+  <div class="line">四分之一的饭量，考出和老大哥差不多的底子。<small>挑食那几个月真没白费劲。</small></div></div>
+
+<p>这背后除了书单洗得干净，训练方法也抠得很细：不同部位因材施教、单独调学习节奏，连最占地方的外置词典也换上了更省显存的更新办法，四十五万亿字读下来全程平稳，没出过一次成绩大跳水。</p>
+<p><span class="hl">小身板能贴近大块头，不靠闷头堆字数，靠的是数据洗得够干净、训练方法够省电，让每一个参数都花在刀刃上。</span></p>
+
+<details class="note"><summary><span class="q">基座摸底考具体考了多少？优化器三件套省了什么？<small><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf" target="_blank" rel="noopener">报告引言全文、2.5、4.2.2、4.3，表 1、图 6 · 第 4–6、14、22–25 页</a></small></span><span class="open"></span></summary>
+<div class="body">
+  <h4>基座模型对比（表 1 与内部留出集）</h4>
+  <table>
+    <tr><td>指标（Base 模型）</td><td class="n">V4-Flash</td><td class="n">V4-Pro</td><td class="n">V4.1-Flash</td></tr>
+    <tr><td>骨干总参 / 激活参</td><td class="n">284B / 13B</td><td class="n">1.6T / 49B</td><td class="n">552B / 8–16B</td></tr>
+    <tr><td>MMLU-Pro（世界知识）</td><td class="n">68.3</td><td class="n">73.5</td><td class="n">74.1</td></tr>
+    <tr><td>HumanEval（代码）</td><td class="n">69.5</td><td class="n">76.8</td><td class="n">79.4</td></tr>
+    <tr><td>BigCodeBench（代码）</td><td class="n">56.8</td><td class="n">59.2</td><td class="n">60.6</td></tr>
+    <tr><td>GSM8K（数学）</td><td class="n">90.8</td><td class="n">92.6</td><td class="n">93.0</td></tr>
+    <tr><td>SimpleQA-Verified</td><td class="n">30.1</td><td class="n">55.2</td><td class="n">42.3</td></tr>
+    <tr><td>MATH（数学）</td><td class="n">57.4</td><td class="n">64.5</td><td class="n">61.1</td></tr>
+    <tr><td>MGSM（多语言数学）</td><td class="n">85.7</td><td class="n">84.4</td><td class="n">80.2</td></tr>
+    <tr><td>LongBench-V2（长上下文）</td><td class="n">44.7</td><td class="n">51.5</td><td class="n">45.2</td></tr>
+  </table>
+  <p>在内部日常研发文档、私有代码库和学术资料组成的留出集上，报告用每字节比特数（BPB，越低越好）评测，V4.1-Flash-Base 在图 6 的各项里都是最低，这是内部语料上的困惑度测试，不是盲测。报告摘要另说在留出评测上有 5%–10% 的提升，但没有写明是对哪个模型、怎么算的，这里不引成「领先」的数字。同时原生多模态基座在 DocVQA 达 95.6、MMMU-Pro 达 56.5。表 1 共 20 行，语言理解与推理四项（BBH、BBEH、DROP、HellaSwag）V4.1-Flash 都略低于 V4-Pro，世界知识里的 AGIEval、MultiLoKo 也是；报告的说法是知识与理解「相当」，推理和代码「接近或更好」。在纯记忆型 SimpleQA 上，体量更大的 V4-Pro 仍有明显优势。</p>
+  <h4>优化器三件套</h4>
+  <ul>
+    <li><b>Muon + Head-wise Muon</b>：用于主干线性层与投影层，其中 Query/Key 权重按注意力头拆分各自做预条件更新，兼顾不同注意力头的异质性（报告指出 GLM 5 与 Kimi-K3 也验证了这一优势）。</li>
+    <li><b>动量 + Sinkhorn 行列均衡</b>：用于 196B Engram 嵌入表、词表和预测头。只存一份动量缓冲（省掉 Adam 庞大的二阶状态显存），通过交替行/列归一化同时平衡词项和特征尺度，效果反而优于 Adam。</li>
+    <li><b>AdamW</b>：保留给 RMSNorm 权重、偏置和缩放因子等非矩阵参数。</li>
+  </ul>
+</div></details>
+
+<p>读完书的我知识底子挺厚了，可真让我上手修复杂代码、跑终端命令，还差着一大截。真正让我脱胎换骨——也让我干出不少「拆家蠢事」的，是接下来那座塞满百万个隔离盒子的实战工厂。</p>
+</main>
+
+<div class="col"><div class="next">第四章 · 百万个隔离盒子里，我是怎么拆家的<small>不发明新算法，光靠自动造题和百万个隔离沙箱，怎么练出实战能力？</small></div></div>
+
+<details class="refs">
+  <summary>出处与注释</summary>
+  <ol>
+    <li><a href="https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/DeepSeek_V41_Tech_Report.pdf">DeepSeek-V4.1-Flash 技术报告《Pushing the Limits of KV Cache Compression》</a>（2026），主要依据第 2.1.1、2.5、3.1.1 节与第 4 节（预训练）。文中数字均为 DeepSeek 自报。</li>
+    <li>「老梁」是借 DeepSeek 创始人梁文锋与社区「梁武峰」肌肉梗创作的虚构喜剧角色，本章视频通话台词为故事虚构。</li>
+    <li>主角形象沿用中文二创社区定型的 DeepSeek 鲸鱼女仆娘（原角色原型「溟月」：上善无形；女仆装与 AI 拟人定型：ZipZipPipe）。本书正文与插图遵循 CC BY-NC-SA 4.0 许可（署名、非商用、相同方式共享）。字体：霞鹜文楷、得意黑（SIL OFL 1.1）。</li>
+  </ol>
+</details>
+<div class="foot">非官方二创科普 · CC BY-NC-SA 4.0</div>
+
+<script>
+if(location.hash==="#open")document.querySelectorAll("details").forEach(d=>d.open=true);
+</script>
+</body>
+</html>

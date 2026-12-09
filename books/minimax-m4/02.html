@@ -94,7 +94,7 @@
 
 <details class="note"><summary><span class="q">工位之间到底差在哪？外面的工位怎么接进来？<small><a href="https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf" target="_blank" rel="noopener">报告 5.1、6.2.4、6.4.4，图 16 · 第 27、37–38、53 页</a></small></span><span class="open"></span></summary>
 <div class="body">
-  <p>报告自己说，各家工位的工具格式、提示写法、控制循环、上下文压缩策略都不一样；把不同命令行工位上的记录混在一起练，能减少对某一种交互方式的依赖，换工位时更稳。中训练在几十种外部工位上练，同时对自家的 MiniMax Code 做了针对性优化。报告没有专门做「同一个任务只换工位」的对照；图 16 顺带把 DeepSWE 分别放在 mini-SWE-agent 和 OpenCode 上跑了五档，两条曲线不一样，但没给具体数字。</p>
+  <p>报告自己说，各家工位的工具格式、提示写法、控制循环、上下文压缩策略都不一样；把不同命令行工位上的记录混在一起练，能减少对某一种交互方式的依赖，换工位时更稳。中训练在几十种外部工位上练，同时对自家的 MiniMax Code 做了针对性优化。报告没有专门做「同一个任务只换工位」的对照。图 16 虽然在 mini-SWE-agent 和 OpenCode 两个工位上都跑了 DeepSWE，比的却是两种扣分方式，不是工位之间的差别。</p>
   <p>到了集训，外面的工位也能原样接进来：训练平台 Forge 在模型门口放了一个兼容 OpenAI 和 Anthropic 接口的网关，配合 AFlow，把 Claude Code、Codex、OpenCode、MiniMax Code 这些现成的外壳接进训练，不用改它们的代码。</p>
 </div></details>
 
