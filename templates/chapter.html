@@ -12,7 +12,8 @@
 <header class="cover">
   <div class="series">书名</div>
   <h1>章名第一行<br>第二行</h1>
-  <div class="chap">第N章 · 这一段人生</div>
+  <!-- 章号，「·」后是翻页栏上的短名（两三个字，可省）。章名只写在 h1 和 <title> 里，这里不重复写成副标题，否则目录和翻页栏会是两个标题。 -->
+  <div class="chap">第N章 · 短名</div>
   <div class="kv"><img src="assets/key-NN.webp" alt="主视觉的文字描述"></div>
 </header>
 
@@ -39,6 +40,7 @@
 <main class="col">
   <!-- 台词：头像，只管情绪和笑点 -->
   <div class="say"><div class="face"><img src="assets/face-shock.webp" alt=""></div><div class="line">「台词。」</div></div>
+  <!-- <small> 是另起的一句（补一刀、吐槽），浅色小字另起一行；不要把一句话从逗号处劈进 <small>。 -->
 
 <!-- 一节 -->
 <div class="sec"><span class="n">01</span><h2>这一节的问题</h2></div>

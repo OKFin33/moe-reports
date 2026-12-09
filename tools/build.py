@@ -11,7 +11,8 @@
   faces                 crop round-avatar faces from every <book>/assets/c-bust-*.webp into face-*.webp
   book                  bind all chapters into <book>/index.html, one chapter per page, with a pager and a contents panel
   gloss                 copy the glossary in <book>/world.md into each chapter's recap table (terms up to that chapter)
-  shots [PAGE]          screenshot pages into <book>/production/shots/ with Google Chrome: NN.png (1280px) and NN-m.png (390px phone)
+  shots [PAGE]          screenshot pages (or one, `shots 03`) into <book>/production/shots/ with Google Chrome: NN.png (1280px),
+                        NN-m.png (390px phone), blank space trimmed, and NN-top.png, the first desktop screen to show someone
   single                pack the bound index.html, its stylesheet, fonts and pictures into one offline file in <book>/production/out/
   social                render <book>/social.html (post images and the link card) into <book>/production/out/social/;
                         the link card is also copied to <book>/share.png for link previews
@@ -436,9 +437,20 @@ def gloss():
         new = re.sub(r'(<table class="gloss">).*?(\s*</table>)', lambda m: m.group(1) + body + m.group(2), s, count=1, flags=re.S)
         if new != s: open(p, "w", encoding="utf-8").write(new); print("gloss", os.path.basename(p))
 
+def _trim(png, top=None):
+    """Cut the blank space under the page off a screenshot; with top, also save its first screen to that file."""
+    from PIL import Image, ImageChops
+    im = Image.open(png).convert("RGB"); w, h = im.size
+    box = ImageChops.difference(im, Image.new("RGB", im.size, im.getpixel((w - 1, h - 1)))).getbbox()
+    if box: im = im.crop((0, 0, w, min(h, box[3] + 40)))
+    im.save(png)
+    if top: im.crop((0, 0, w, min(im.size[1], 1600))).save(top)
+
 def shots(page=None):
+    """NN.png (1280px) and NN-m.png (390px phone), blank space trimmed, plus NN-top.png, the first desktop screen."""
     import tempfile
     d = os.path.join(BOOK, "production", "shots"); os.makedirs(d, exist_ok=True)
+    if page and not page.endswith(".html"): page += ".html"  # `shots 07` means 07.html
     pages = [os.path.join(BOOK, page)] if page else sorted(p for p in glob.glob(os.path.join(BOOK, "*.html")) if not p.endswith("social.html"))
     for p in pages:
         out = os.path.join(d, os.path.basename(p).replace(".html", ".png"))
@@ -450,6 +462,7 @@ def shots(page=None):
                 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--virtual-time-budget=4000",
                                 "--allow-file-access-from-files", f"--user-data-dir={tmp}/profile", f"--window-size={size}",
                                 f"--screenshot={o}", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                _trim(o, out[:-4] + "-top.png" if o == out else None)
                 print("shot", o)
 
 LEGEND = """这是给 agent 读的文本版，由网页版逐页转出，内容和网页版一致。每行开头的方括号说明这段文字是什么：
@@ -500,10 +513,14 @@ def _find(n, pred):
         for k in x.kids: go(k)
     go(n); return out
 
+WARN = []
+
 def _main_and_small(n):
     """A line with its small-print aside split off: ('main', ['aside', ...])."""
     asides = [_clean(_txt(x)) for x in _find(n, lambda x: x.tag == "small")]
     main = _clean("".join(_txt(k) for k in n.kids if isinstance(k, str) or k.tag != "small"))
+    if asides and main and main[-1] in "，、：；—" and not n.has("q"):  # the small print should be a sentence of its own
+        WARN.append("one sentence split into <small>: %s|%s" % (main[-20:], asides[0][:20]))
     return main, [a for a in asides if a]
 
 def _known(x):
@@ -602,6 +619,7 @@ def text():
     open(os.path.join(BOOK, "book.md"), "w", encoding="utf-8").write("\n".join(head) + "\n" + "\n\n".join(chapters) + "\n")
     odd = sum(c.count("[其他]") for c in chapters)
     print("text", os.path.join(BOOK, "book.md"), "%d characters" % sum(map(len, chapters)) + (", %d unlabelled lines ([其他])" % odd if odd else ""))
+    for w in WARN: print("check:", w)
     llms()
 
 def llms():
